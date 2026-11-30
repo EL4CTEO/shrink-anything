@@ -3,7 +3,8 @@
   "version": "0.1.1",
   "description": "Delete the dead code, dead files and unused dependencies in any codebase, and prove with its own tests that nothing broke.",
   "author": {
-    "name": "EL4CTEO"
+    "name": "EL4CTEO",
+    "url": "https://github.com/EL4CTEO"
   },
   "homepage": "https://github.com/EL4CTEO/shrink-anything",
   "repository": "https://github.com/EL4CTEO/shrink-anything",
@@ -14,6 +15,8 @@
     "duplicates",
     "refactoring",
     "cleanup",
-    "tests"
+    "tests",
+    "mcp",
+    "cli"
   ]
 }
