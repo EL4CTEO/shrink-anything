@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+- Fixed (Windows): `npm` now resolves to `npm.cmd`, and `cmd /c` is no longer mangled by Git Bash into `cmd C:/`, which made the check a no-op ([#4](https://github.com/EL4CTEO/shrink-anything/issues/4), thanks @Cipher208).
+- Fixed: a `'''` char literal no longer leaves a stray quote in the lexed code (#2, thanks @bluzername).
+- Fixed: a regex after `yield`, `else`, `do`, `instanceof`, `new`, `await`, `throw` is read as a regex (#3, thanks @bluzername).
+- Codex: installable via marketplace; skill docs list every command and MCP tool (#5, thanks @GamerDubz).
+
 ## 0.1.1
 
 - Fixed: names with non-ASCII letters (`résumé_title`, `dаta_format`) were reported dead and cut while still called. Mentions are now split exactly where definitions are (Unicode `\w`) ([#1](https://github.com/EL4CTEO/shrink-anything/issues/1)).
