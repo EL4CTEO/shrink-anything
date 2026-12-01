@@ -110,7 +110,10 @@ fn rust_raw(b: &[u8], i: usize) -> Option<usize> {
 fn rust_char(b: &[u8], i: usize) -> Option<usize> {
     let next = *b.get(i + 1)?;
     if next == b'\\' {
-        return b[i + 2..].iter().take(12).position(|&c| c == b'\'').map(|p| i + 2 + p + 1);
+        // Skip the escaped byte itself: for '\'' it is the quote we're looking for, and would
+        // close the literal one byte early, leaving the real closing quote to start a bogus one.
+        let start = (i + 3).min(b.len());
+        return b[start..].iter().take(12).position(|&c| c == b'\'').map(|p| start + p + 1);
     }
     let len = match next {
         0x00..0x80 => 1,
@@ -350,6 +353,15 @@ mod tests {
         let out = code("a.rs", "fn f<'a>(x: &'a str) -> char { let s = r#\"a \" {\"#; '{' }\n");
         assert!(out.contains("fn f<'a>(x: &'a str)"));
         assert_eq!(out.matches('{').count(), 1, "{out}");
+    }
+
+    #[test]
+    fn rust_char_literal_for_a_quote() {
+        // '\'' used to leave the real closing quote unblanked, which then opened a bogus char
+        // literal right where "keep()" starts and ate part of the line.
+        let out = code("a.rs", "fn f(c: char) -> bool { c == '\\'' }\nfn keep() {}\n");
+        assert!(out.contains("fn keep()"), "{out}");
+        assert!(!out.contains('\''), "{out}");
     }
 
     #[test]
