@@ -25,9 +25,10 @@ pub fn which(name: &str) -> Option<PathBuf> {
         return p.is_file().then_some(p);
     }
     let exts: Vec<String> = if cfg!(windows) {
-        let mut e = vec![String::new()];
+        // extensions first: npm's bare `npm` is a sh script that can't be spawned, `npm.cmd` is the real shim
         let pathext = std::env::var("PATHEXT").unwrap_or_else(|_| ".EXE;.CMD;.BAT;.COM".into());
-        e.extend(pathext.split(';').filter(|s| !s.is_empty()).map(|s| s.to_ascii_lowercase()));
+        let mut e: Vec<String> = pathext.split(';').filter(|s| !s.is_empty()).map(|s| s.to_ascii_lowercase()).collect();
+        e.push(String::new());
         e
     } else {
         vec![String::new()]
@@ -43,8 +44,26 @@ pub fn which(name: &str) -> Option<PathBuf> {
     None
 }
 
+/// Git Bash (MSYS) turns an argument `/c` into `C:/` before we see it, so `cmd /c "npm test"` arrives as
+/// `cmd C:/ "npm test"`. Put the switch back.
+pub fn unmangle_cmd(argv: &[String]) -> Vec<String> {
+    let is_cmd = Path::new(&argv[0]).file_stem().is_some_and(|s| s.eq_ignore_ascii_case("cmd"));
+    let mut out = argv.to_vec();
+    if is_cmd && let Some(a) = out.get_mut(1) {
+        let b = a.as_bytes();
+        if b.len() == 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && (b[2] == b'/' || b[2] == b'\\') {
+            let letter = a[..1].to_ascii_lowercase();
+            if letter == "c" || letter == "k" {
+                *a = format!("/{letter}");
+            }
+        }
+    }
+    out
+}
+
 /// A command from an argv. One argument with spaces in it is a shell line; npm-style .cmd shims go through cmd.exe.
 pub fn command(argv: &[String]) -> Command {
+    let argv = &unmangle_cmd(argv);
     let shell_line = argv.len() == 1 && argv[0].contains(char::is_whitespace);
     if shell_line {
         if cfg!(windows) {
@@ -149,6 +168,15 @@ mod tests {
         assert_eq!(delta(100, 100), "");
         assert_eq!(delta(1000, 996), "-0.4%");
         assert_eq!(tail("a\nb\nc\n", 2), "b\nc");
+    }
+
+    #[test]
+    fn git_bash_mangled_cmd_switch_is_restored() {
+        let v = |a: &[&str]| a.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        assert_eq!(unmangle_cmd(&v(&["cmd", "C:/", "npm test"])), v(&["cmd", "/c", "npm test"]));
+        assert_eq!(unmangle_cmd(&v(&["cmd.exe", "K:\\", "x"])), v(&["cmd.exe", "/k", "x"]));
+        assert_eq!(unmangle_cmd(&v(&["cmd", "/c", "npm test"])), v(&["cmd", "/c", "npm test"]));
+        assert_eq!(unmangle_cmd(&v(&["tool", "C:/", "x"])), v(&["tool", "C:/", "x"]));
     }
 
     #[test]

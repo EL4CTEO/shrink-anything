@@ -180,7 +180,7 @@ fn main() -> ExitCode {
 
 fn configure(ctx: &mut Ctx, command: Vec<String>, cut: &CutArgs) {
     if !command.is_empty() {
-        ctx.state.check = command;
+        ctx.state.check = util::unmangle_cmd(&command);
     }
     if !cut.size.is_empty() {
         ctx.state.size = cut.size.clone();
