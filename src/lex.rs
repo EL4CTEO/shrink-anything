@@ -137,7 +137,23 @@ fn js_regex(b: &[u8], i: usize) -> Option<usize> {
         while w > 0 && is_ident(b[w - 1]) {
             w -= 1;
         }
-        matches!(&b[w..k], b"return" | b"typeof" | b"case" | b"in" | b"of" | b"void" | b"delete")
+        matches!(
+            &b[w..k],
+            b"return"
+                | b"typeof"
+                | b"case"
+                | b"in"
+                | b"of"
+                | b"void"
+                | b"delete"
+                | b"instanceof"
+                | b"new"
+                | b"else"
+                | b"do"
+                | b"yield"
+                | b"await"
+                | b"throw"
+        )
     };
     if !starts_expression {
         return None;
@@ -370,6 +386,19 @@ mod tests {
             code("a.js", "const u = s.replace(/\\/\\//g, 'x'); keep();\nconst t = \x60a $\x7bb} //c\x60; keep2();\n");
         assert!(out.contains("keep()") && out.contains("keep2()"), "{out}");
         assert_eq!(code("a.js", "const half = a / 2; // c\n").trim_end(), "const half = a / 2;");
+    }
+
+    #[test]
+    fn js_regex_after_more_keywords() {
+        // a regex straight after yield/else/do/instanceof/new/await/throw used to be read as
+        // division, so its own contents (here a brace) leaked into the "code" view instead of
+        // being blanked like every other regex.
+        let out = code("a.js", "function* g() { yield /{z}/.test(s); }\n");
+        assert_eq!(out.matches('{').count(), 1, "{out}");
+        let out = code("a.js", "if (a) { b(); } else /{z}/.test(s);\n");
+        assert_eq!(out.matches('{').count(), 1, "{out}");
+        // plain division next to those same words must still stay division
+        assert_eq!(code("a.js", "const x = f() / 2;\n").trim_end(), "const x = f() / 2;");
     }
 
     #[test]
