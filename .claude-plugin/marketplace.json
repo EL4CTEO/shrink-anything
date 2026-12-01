@@ -7,7 +7,17 @@
     {
       "name": "shrink-anything",
       "source": "./",
-      "description": "Make a codebase smaller and prove with its own tests that nothing broke."
+      "description": "Make a codebase smaller and prove with its own tests that nothing broke.",
+      "keywords": [
+        "dead-code",
+        "dependencies",
+        "duplicates",
+        "refactoring",
+        "cleanup",
+        "tests",
+        "mcp",
+        "cli"
+      ]
     }
   ],
   "description": "shrink-anything: make a codebase smaller and prove with its own tests that nothing broke."

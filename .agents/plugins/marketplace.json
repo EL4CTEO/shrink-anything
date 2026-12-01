@@ -1,0 +1,20 @@
+{
+  "name": "shrink-anything",
+  "interface": {
+    "displayName": "shrink-anything"
+  },
+  "plugins": [
+    {
+      "name": "shrink-anything",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

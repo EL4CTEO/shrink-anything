@@ -1,0 +1,39 @@
+{
+  "name": "shrink-anything",
+  "version": "0.1.1",
+  "description": "Delete the dead code, dead files and unused dependencies in any codebase, and prove with its own tests that nothing broke.",
+  "author": {
+    "name": "EL4CTEO",
+    "url": "https://github.com/EL4CTEO"
+  },
+  "homepage": "https://github.com/EL4CTEO/shrink-anything",
+  "repository": "https://github.com/EL4CTEO/shrink-anything",
+  "license": "MIT",
+  "keywords": [
+    "dead-code",
+    "dependencies",
+    "duplicates",
+    "refactoring",
+    "cleanup",
+    "tests",
+    "mcp",
+    "cli"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "shrink-anything",
+    "shortDescription": "Less code, same tests",
+    "longDescription": "shrink-anything finds dead code, dead files, unused dependencies and duplicated code across many languages, deletes what it can prove unused, and keeps each cut only if the project's own check still passes with at least as many tests as before. Use the CLI (scan, cut, task, verify, undo, report, weigh, status, doctor, go) or the built-in MCP server (shrink_scan, shrink_cut, shrink_task, shrink_verify, shrink_undo, shrink_report, shrink_weigh, shrink_status). Bad cuts are bisected and put back; undo restores files byte for byte. Libraries keep public names unless you pass --aggressive.",
+    "category": "Developer Tools",
+    "developerName": "EL4CTEO",
+    "websiteURL": "https://github.com/EL4CTEO/shrink-anything",
+    "supportURL": "https://github.com/EL4CTEO/shrink-anything/issues",
+    "logo": "./.claude-plugin/icon.png",
+    "defaultPrompt": [
+      "Scan this repo for dead code with shrink-anything",
+      "Shrink this project: shrink-anything cut -- npm test",
+      "Weigh dist and cut dead weight with shrink-anything"
+    ]
+  }
+}

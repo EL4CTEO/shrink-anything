@@ -94,11 +94,22 @@ shrink-anything cut --size dist -- "npm run build && npm test"
 
 Assets in folders served as-is (`public/`, `static/`) need `--aggressive`.
 
-## Agents
+## Agent marketplace
 
-- **Claude Code plugin**: `/plugin marketplace add EL4CTEO/shrink-anything`, `/plugin install shrink-anything@shrink-anything`, then `/shrink-anything:shrink npm test`
-- **MCP server** (built in): `claude mcp add shrink-anything -- shrink-anything mcp`. Tools: `shrink_scan`, `shrink_cut`, `shrink_task`, `shrink_verify`, `shrink_undo`, `shrink_report`, `shrink_weigh`, `shrink_status`.
-- **Skill**: [`skills/shrink-anything`](skills/shrink-anything/SKILL.md)
+Primary entry: [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json). Add the marketplace from this repo, then install `shrink-anything@shrink-anything`. Claude Code and Codex manifests are also included.
+
+```sh
+# Claude Code
+claude plugin marketplace add EL4CTEO/shrink-anything
+claude plugin install shrink-anything@shrink-anything
+# then /shrink-anything:shrink npm test
+
+# Codex
+codex plugin marketplace add EL4CTEO/shrink-anything
+codex plugin add shrink-anything@shrink-anything
+```
+
+MCP server (built in): `claude mcp add shrink-anything -- shrink-anything mcp`. Tools: `shrink_scan`, `shrink_cut`, `shrink_task`, `shrink_verify`, `shrink_undo`, `shrink_report`, `shrink_weigh`, `shrink_status`. Skill: [`skills/shrink-anything`](skills/shrink-anything/SKILL.md).
 
 ## License
 
