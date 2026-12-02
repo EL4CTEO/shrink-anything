@@ -82,7 +82,7 @@ fn verdict(ix: &Index, file: &Parsed, d: &Def) -> Verdict {
     let private = match spec.private {
         Private::Keyword(word) => has_word(&d.header, word) || d.header.contains(&format!("#{name}")),
         Private::Underscore => name.starts_with('_'),
-        Private::Lowercase => name.starts_with(|c: char| c.is_lowercase() || c == '_'),
+        Private::Lowercase => !name.starts_with(char::is_uppercase),
         Private::NotPub => !d.header.starts_with("pub") || d.header.starts_with("pub(") || !lib,
         Private::Never => false,
     };

@@ -98,13 +98,13 @@ const BASE: Spec = Spec {
     syntax: &[],
 };
 
-const JS_FUNCTION: &str = r"^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s*\*?\s*(?P<name>[A-Za-z_]\w*)";
-const JS_ARROW: &str = r"^\s*(?:export\s+)?(?:const|let|var)\s+(?P<name>[A-Za-z_]\w*)\s*(?::[^=]+)?=\s*(?:async\s+)?(?:function\b|(?:\([^)]*\)|[A-Za-z_]\w*)\s*(?::\s*[^=]+?)?\s*=>)";
-const JS_CONST: &str = r"^(?:export\s+)?const\s+(?P<name>[A-Za-z_]\w*)\s*(?::[^=]+)?=[^=>]";
-const JS_CLASS: &str = r"^\s*(?:export\s+)?(?:default\s+)?(?:abstract\s+)?class\s+(?P<name>[A-Za-z_]\w*)";
-const JS_METHOD: &str = r"^\s+(?:(?:public|private|protected|static|async|readonly|get|set)\s+)*(?P<name>#?[A-Za-z_]\w*)\s*(?:<[^>(]*>)?\([^)]*\)\s*(?::\s*[^{;=]+)?\{\s*$";
+const JS_FUNCTION: &str = r"^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s*\*?\s*(?P<name>[^\W\d]\w*)";
+const JS_ARROW: &str = r"^\s*(?:export\s+)?(?:const|let|var)\s+(?P<name>[^\W\d]\w*)\s*(?::[^=]+)?=\s*(?:async\s+)?(?:function\b|(?:\([^)]*\)|[^\W\d]\w*)\s*(?::\s*[^=]+?)?\s*=>)";
+const JS_CONST: &str = r"^(?:export\s+)?const\s+(?P<name>[^\W\d]\w*)\s*(?::[^=]+)?=[^=>]";
+const JS_CLASS: &str = r"^\s*(?:export\s+)?(?:default\s+)?(?:abstract\s+)?class\s+(?P<name>[^\W\d]\w*)";
+const JS_METHOD: &str = r"^\s+(?:(?:public|private|protected|static|async|readonly|get|set)\s+)*(?P<name>#?[^\W\d]\w*)\s*(?:<[^>(]*>)?\([^)]*\)\s*(?::\s*[^{;=]+)?\{\s*$";
 const TS_TYPE: &str =
-    r"^\s*(?:export\s+)?(?:declare\s+)?(?:const\s+)?(?:interface|enum|type|namespace)\s+(?P<name>[A-Za-z_]\w*)";
+    r"^\s*(?:export\s+)?(?:declare\s+)?(?:const\s+)?(?:interface|enum|type|namespace)\s+(?P<name>[^\W\d]\w*)";
 const JS_KEEP: &[&str] = &[
     "constructor",
     "render",
@@ -196,8 +196,8 @@ pub static SPECS: &[Spec] = &[
         triple: true,
         block: Block::Indent,
         defs: &[
-            (r"^\s*(?:async\s+)?def\s+(?P<name>[A-Za-z_]\w*)\s*\(", Function),
-            (r"^\s*class\s+(?P<name>[A-Za-z_]\w*)", Type),
+            (r"^\s*(?:async\s+)?def\s+(?P<name>[^\W\d]\w*)\s*\(", Function),
+            (r"^\s*class\s+(?P<name>[^\W\d]\w*)", Type),
             (r"^(?P<name>[A-Z][A-Z0-9_]{2,})\s*(?::[^=]+)?=[^=]", Const),
         ],
         keep: &["main", "setUp", "tearDown", "setUpClass", "tearDownClass", "setup_module", "teardown_module"],
@@ -273,11 +273,11 @@ pub static SPECS: &[Spec] = &[
         exts: &["go"],
         quotes: "\"'\x60",
         defs: &[
-            (r"^func\s+(?P<name>[A-Za-z_]\w*)\s*[(\[]", Function),
-            (r"^func\s+\([^)]*\)\s+(?P<name>[A-Za-z_]\w*)\s*[(\[]", Method),
-            (r"^func\s+\(\s*\w*\s*\*?\s*(?P<name>[A-Za-z_]\w*)(?:\[[^\]]*\])?\s*\)", Attached),
-            (r"^type\s+(?P<name>[A-Za-z_]\w*)\s", Type),
-            (r"^(?:const|var)\s+(?P<name>[A-Za-z_]\w*)\b[^(]*$", Const),
+            (r"^func\s+(?P<name>[^\W\d]\w*)\s*[(\[]", Function),
+            (r"^func\s+\([^)]*\)\s+(?P<name>[^\W\d]\w*)\s*[(\[]", Method),
+            (r"^func\s+\(\s*\w*\s*\*?\s*(?P<name>[^\W\d]\w*)(?:\[[^\]]*\])?\s*\)", Attached),
+            (r"^type\s+(?P<name>[^\W\d]\w*)\s", Type),
+            (r"^(?:const|var)\s+(?P<name>[^\W\d]\w*)\b[^(]*$", Const),
         ],
         keep: &["main", "init", "String", "Error", "MarshalJSON", "UnmarshalJSON", "ServeHTTP", "Len", "Less", "Swap"],
         keep_prefixes: &["Test", "Benchmark", "Example", "Fuzz"],
