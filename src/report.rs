@@ -162,7 +162,7 @@ fn svg(r: &Report) -> String {
         s,
         r##"<line x1="72" y1="520" x2="1128" y2="520" stroke="#30363d" stroke-width="2"/>
 <text x="72" y="566" font-size="26" fill="#e6edf3"><tspan fill="#3fb950" font-weight="700">✓</tspan> {}</text>
-<text x="1128" y="566" font-size="22" fill="#8b949e" text-anchor="end" font-family="{MONO}">{}</text>
+<text x="1128" y="566" font-size="22" fill="#8b949e" text-anchor="end" font-family="{MONO}" direction="ltr" unicode-bidi="plaintext">{}</text>
 </svg>
 "##,
         xml(&tests_line(r)),
