@@ -513,10 +513,7 @@ mod tests {
     #[test]
     fn unicode_and_arabic_identifiers_are_matched() {
         let py = "def حساب_الضريبة(المبلغ):\n    return المبلغ * 2\n\nclass مستخدم_النظام:\n    pass\n";
-        assert_eq!(
-            spans("m.py", py),
-            [("حساب_الضريبة".to_string(), 0, 1), ("مستخدم_النظام".to_string(), 3, 4)]
-        );
+        assert_eq!(spans("m.py", py), [("حساب_الضريبة".to_string(), 0, 1), ("مستخدم_النظام".to_string(), 3, 4)]);
         let js = "export function احسب_المجموع(أ, ب) {\n  return أ + ب;\n}\n";
         assert_eq!(spans("a.js", js), [("احسب_المجموع".to_string(), 0, 2)]);
         let go = "func معالجة_الطلب() int {\n\treturn 1\n}\n";

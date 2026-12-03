@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- Fixed: function, method and type names that start with a non-ASCII letter (Arabic and other scripts) are found in Python, JS/TS and Go, consistent with the lexer (#6, thanks @mlubbad).
+- Fixed: Go methods in caseless scripts are treated as unexported unless they start with an uppercase letter (#6).
+- Fixed: the SVG report's check command no longer reorders right-to-left text (#6).
+
 ## 0.1.2
 
 - Fixed (Windows): `npm` now resolves to `npm.cmd`, and `cmd /c` is no longer mangled by Git Bash into `cmd C:/`, which made the check a no-op ([#4](https://github.com/EL4CTEO/shrink-anything/issues/4), thanks @Cipher208).

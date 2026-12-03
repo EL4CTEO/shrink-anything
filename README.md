@@ -111,6 +111,10 @@ codex plugin add shrink-anything@shrink-anything
 
 MCP server (built in): `claude mcp add shrink-anything -- shrink-anything mcp`. Tools: `shrink_scan`, `shrink_cut`, `shrink_task`, `shrink_verify`, `shrink_undo`, `shrink_report`, `shrink_weigh`, `shrink_status`. Skill: [`skills/shrink-anything`](skills/shrink-anything/SKILL.md).
 
+## Contributors
+
+<a href="https://github.com/EL4CTEO/shrink-anything/graphs/contributors"><img src="https://contrib.rocks/image?repo=EL4CTEO/shrink-anything" alt="Contributors"></a>
+
 ## License
 
 MIT
