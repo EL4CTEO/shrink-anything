@@ -142,6 +142,85 @@ fn names_with_non_ascii_letters_are_not_cut_while_called() {
     assert!(names.contains(&"build") && names.contains(&"show"), "nothing calls these: {names:?}");
 }
 
+fn candidates(json: &str) -> Vec<serde_json::Value> {
+    serde_json::from_str::<serde_json::Value>(json).unwrap()["candidates"].as_array().unwrap().clone()
+}
+
+/// A name that only a doc mentions is not used, but it is not safe to cut either: someone wrote it down.
+#[test]
+fn a_name_in_the_docs_needs_review_instead_of_being_safe() {
+    let p = Project::new("docs");
+    fs::create_dir_all(p.0.join("docs")).unwrap();
+    fs::write(
+        p.0.join("docs/COVERAGE.md"),
+        "# Coverage\n\n- `dead_two`: unused on purpose\n- dead_on is a prefix, not a match\n",
+    )
+    .unwrap();
+    let (ok, json) = p.run(&["scan", "--all", "--json"]);
+    assert!(ok, "{json}");
+    let found = candidates(&json);
+    let two = found.iter().find(|c| c["name"] == "dead_two").expect("still listed");
+    assert_eq!(two["tier"], "risky");
+    assert!(two["why"].as_str().unwrap().contains("docs/COVERAGE.md"), "{two}");
+    let other = found.iter().find(|c| c["name"] == "secretly_used").unwrap();
+    assert_eq!(other["tier"], "safe", "not named in any doc");
+
+    if python() {
+        let (ok, out) = p.run(&["cut", "--", "python", "-m", "unittest"]);
+        assert!(ok, "{out}");
+        assert!(p.read("lib.py").contains("def dead_two"), "needs review, so cut leaves it");
+    }
+}
+
+#[test]
+fn excluded_paths_are_never_reported_or_edited() {
+    let p = Project::new("exclude");
+    let frozen = "def frozen_dead():\n    return 1\n";
+    fs::create_dir_all(p.0.join("frozen")).unwrap();
+    fs::write(p.0.join("frozen/old.py"), frozen).unwrap();
+    let in_scan = |args: &[&str]| {
+        let (ok, json) = p.run(args);
+        assert!(ok, "{json}");
+        candidates(&json)
+            .iter()
+            .map(|c| format!("{}:{}", c["path"].as_str().unwrap(), c["name"].as_str().unwrap()))
+            .collect::<Vec<_>>()
+    };
+    // the whole file is dead, so it is one file candidate
+    assert!(in_scan(&["scan", "--json"]).iter().any(|c| c.starts_with("frozen/old.py")));
+    let names = in_scan(&["scan", "--json", "--exclude", "frozen/", "--exclude", "*_nothing.py"]);
+    assert!(
+        !names.iter().any(|c| c.starts_with("frozen/")) && names.iter().any(|c| c.ends_with(":dead_two")),
+        "{names:?}"
+    );
+
+    let (ok, out) = p.run(&["scan", "--json", "--exclude", "{a"]);
+    assert!(!ok && out.contains("bad --exclude pattern"), "{out}");
+
+    if python() {
+        let (ok, out) =
+            p.run(&["cut", "--exclude", "frozen/", "--exclude", "test_*.py", "--", "python", "-m", "unittest"]);
+        assert!(ok, "{out}");
+        assert_eq!(p.read("frozen/old.py"), frozen, "excluded file is untouched");
+        assert!(!p.read("lib.py").contains("dead_two"), "the rest is still cut");
+        // the choice is remembered for the commands that scan again
+        let (ok, json) = p.run(&["scan", "--json"]);
+        assert!(ok && !json.contains("frozen/old.py"), "{json}");
+    }
+}
+
+#[test]
+fn an_excluded_file_still_counts_as_a_user() {
+    let p = Project::new("exclude-user");
+    fs::write(p.0.join("helper.py"), "def only_frozen_calls_me():\n    return 2\n").unwrap();
+    fs::write(p.0.join("frozen.py"), "import helper\n\n\ndef entry():\n    return helper.only_frozen_calls_me()\n")
+        .unwrap();
+    let (ok, json) = p.run(&["scan", "--json", "--exclude", "frozen.py"]);
+    assert!(ok, "{json}");
+    let names: Vec<_> = candidates(&json).iter().map(|c| c["name"].as_str().unwrap().to_string()).collect();
+    assert!(!names.contains(&"only_frozen_calls_me".to_string()), "{names:?}");
+}
+
 fn mcp(dir: &Path, messages: &[serde_json::Value]) -> Vec<serde_json::Value> {
     let mut child =
         Command::new(BIN).arg("mcp").current_dir(dir).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();

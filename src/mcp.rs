@@ -20,6 +20,7 @@ fn tools() -> Value {
     let path = json!({ "type": "string", "description": "Project folder (default: the server's working folder)" });
     let check = json!({ "type": "array", "items": { "type": "string" },
         "description": "The command that proves the project works, e.g. [\"npm\", \"test\"] or [\"cargo\", \"test\"]. One item with spaces is run as a shell line. Remembered once given." });
+    let exclude = json!({ "type": "array", "items": { "type": "string" }, "description": "Paths never reported or edited, in .gitignore syntax, e.g. [\"games/\", \"*.lock.py\"]. Saved for later calls." });
     let library = json!({ "type": "boolean", "description": "true: it's a library, keep public names. false: it's an app. Default: guessed per language." });
     let tool = |name: &str, description: &str, properties: Value, required: Value| {
         json!({ "name": name, "description": description,
@@ -29,13 +30,13 @@ fn tools() -> Value {
         tool(
             "shrink_scan",
             "List what could go, without changing anything: dead code, dead files, unused dependencies (tier safe or risky) and duplicated code.",
-            json!({ "path": path, "library": library }),
+            json!({ "path": path, "library": library, "exclude": exclude }),
             json!([])
         ),
         tool(
             "shrink_cut",
             "Delete the safe candidates and run the check: what passes stays, what breaks is put back. Reversible with shrink_undo.",
-            json!({ "check": check, "path": path, "library": library,
+            json!({ "check": check, "path": path, "library": library, "exclude": exclude,
                     "aggressive": { "type": "boolean", "description": "Also cut risky candidates (public members, library exports)" },
                     "only": { "type": "array", "items": { "type": "string", "enum": ["code", "file", "dep", "asset"] } },
                     "max_runs": { "type": "integer", "default": 40, "description": "Budget of check runs" } }),
@@ -99,7 +100,9 @@ fn call(params: &Value) -> Result<Value> {
     }
     Ok(match params["name"].as_str().unwrap_or_default() {
         "shrink_scan" => {
-            let s = scan::scan(&root, library)?;
+            let exclude =
+                if args["exclude"].is_array() { strings(&args["exclude"]) } else { ctx.state.exclude.clone() };
+            let s = scan::scan(&root, library, &exclude)?;
             json!({ "metrics": s.metrics, "tokens": s.metrics.tokens(), "languages": s.languages, "library": s.library,
                     "candidates": s.candidates.iter().take(200).map(brief).collect::<Vec<_>>(),
                     "more_candidates": s.candidates.len().saturating_sub(200),
@@ -116,6 +119,9 @@ fn call(params: &Value) -> Result<Value> {
                     _ => None,
                 })
                 .collect();
+            if args["exclude"].is_array() {
+                ctx.state.exclude = strings(&args["exclude"]);
+            }
             let opts = cut::Opts {
                 aggressive: args["aggressive"].as_bool().unwrap_or(false),
                 only,
@@ -131,7 +137,7 @@ fn call(params: &Value) -> Result<Value> {
                     "size_before": o.size_before, "size_after": o.size_after })
         }
         "shrink_task" => {
-            let s = scan::scan(&root, library)?;
+            let s = scan::scan(&root, library, &ctx.state.exclude)?;
             match agent::task(&s, &ctx.state.check) {
                 Some(task) => json!({ "task": task }),
                 None => json!({ "task": null, "note": "nothing left that needs judgment" }),

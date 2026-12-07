@@ -199,8 +199,12 @@ pub fn find(ix: &Index) -> Vec<Candidate> {
                 edits.push(Edit::Remove { path: ix.files[*fi].entry.rel.clone(), start, end });
             }
         }
+        // prose can't prove a name is used (docs go stale), but a person should look before it goes
+        let risk = risk
+            .map(String::from)
+            .or_else(|| ix.doc_names.get(name).map(|doc| format!("named in {doc}, so it may be kept on purpose")));
         let mentions = if total == 1 { "its only mention is".to_string() } else { format!("all {total} mentions are") };
-        let why = match risk {
+        let why = match &risk {
             Some(risk) => format!("{mentions} its own definition, but it is {risk}"),
             None => format!("{mentions} its own definition"),
         };

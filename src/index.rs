@@ -80,6 +80,8 @@ pub struct Index {
     /// The part of counts that comes from files that declare dependencies: naming a package there isn't using it.
     pub manifest_counts: HashMap<String, u32>,
     pub prefixes: HashSet<String>,
+    /// Every word in a doc file (README, .md, .rst, .txt), with the first doc that has it. Not a use.
+    pub doc_names: HashMap<String, String>,
     /// Folder names that appear in path-like strings: loaded by path, not by import.
     pub path_names: HashSet<String>,
     pub lib: Lib,
@@ -151,6 +153,7 @@ impl Index {
         let mut manifest_counts: HashMap<String, u32> = HashMap::new();
         let mut prefixes = HashSet::new();
         let mut path_names = HashSet::new();
+        let mut doc_names: HashMap<String, String> = HashMap::new();
         for (file, file_counts, file_prefixes, parts) in parsed {
             let manifest = file.entry.role == Role::Text && file.entry.manifest();
             for (name, n) in file_counts {
@@ -158,6 +161,13 @@ impl Index {
                     *manifest_counts.entry(name.clone()).or_insert(0) += n;
                 }
                 *counts.entry(name).or_insert(0) += n;
+            }
+            if file.entry.role == Role::Doc {
+                lex::idents(&file.entry.text, |t| {
+                    if !doc_names.contains_key(t) {
+                        doc_names.insert(t.to_string(), file.entry.rel.clone());
+                    }
+                });
             }
             prefixes.extend(file_prefixes);
             path_names.extend(parts);
@@ -174,6 +184,7 @@ impl Index {
             counts,
             manifest_counts,
             prefixes,
+            doc_names,
             path_names,
             lib,
         })

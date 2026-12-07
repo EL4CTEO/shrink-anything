@@ -42,6 +42,8 @@ Or step by step:
 | `report` | markdown + SVG card for your PR |
 | `status` · `doctor` | current state · installed parsers, package managers, agents |
 
+`scan` and `cut` take `--exclude <glob>` (repeatable, `.gitignore` syntax) for paths that must never be reported or edited, e.g. `cut --exclude 'games/' --exclude 'contracts/*.sol' -- npm test`. Excluded files still count as users of the code they call. `cut` remembers the list for the commands after it.
+
 `--agent` takes `claude`, `codex`, or any command that reads a prompt on stdin. Without it, hand `.shrink/TASK.md` to any agent.
 
 ## How it stays safe
@@ -52,7 +54,7 @@ Or step by step:
 - **Bad cuts are isolated.** Cuts go in batches; a failing batch is split until the one breaking cut is found and put back.
 - **Parsed first.** Edited files go through the language's own parser (Python, Node, Ruby, PHP, Lua, Bash) before your check runs.
 - **Tests are never touched**, and `undo` restores every file byte for byte.
-- **Unprovable cuts are skipped.** Public methods, library exports, framework-registered classes and convention-loaded files go to your agent, or need `--aggressive`.
+- **Unprovable cuts are skipped.** Public methods, library exports, framework-registered classes and convention-loaded files go to your agent, or need `--aggressive`. So do names that only a doc (`.md`, `.rst`, `.txt`) mentions: they stay listed, with the doc's name as the reason.
 
 No tests means a scan, not a cut you should trust.
 

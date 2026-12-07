@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added: `--exclude <glob>` on `scan` and `cut` (and `go`), repeatable, `.gitignore` syntax. Matching files are never reported or edited, still count as users of the code they call, and the list is saved in `.shrink/state.json`. The MCP `shrink_scan` and `shrink_cut` tools take an `exclude` array.
+- Changed: dead code whose name appears as a whole word in a `.md`, `.markdown`, `.rst`, `.txt` or `.adoc` file is now risky instead of safe, with that file named in the reason. Docs still don't count as uses.
+
 ## 0.1.3
 
 - Fixed: function, method and type names that start with a non-ASCII letter (Arabic and other scripts) are found in Python, JS/TS and Go, consistent with the lexer (#6, thanks @mlubbad).
