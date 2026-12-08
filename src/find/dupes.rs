@@ -102,11 +102,16 @@ pub fn find(ix: &Index) -> Vec<DupeGroup> {
             }
             buf.clear();
             normalize_into(file.refs(), "", buf);
-            Some(util::fast_hash(buf.as_bytes()))
+            // a file of comments, or an empty __init__.py, is the same as every other one
+            (buf.len() >= MIN_CHARS).then(|| util::fast_hash(buf.as_bytes()))
         })
         .collect();
     let mut whole = vec![false; ix.files.len()];
     for files in repeated(hashes.iter().enumerate().filter_map(|(fi, h)| h.map(|h| (h, fi)))) {
+        // tests are never touched: a copy that only tests have is nobody's to merge
+        if files.iter().all(|fi| ix.files[*fi].entry.test) {
+            continue;
+        }
         let lines = ix.files[files[0]].line_count();
         for &fi in &files {
             whole[fi] = true;
@@ -151,6 +156,7 @@ pub fn find(ix: &Index) -> Vec<DupeGroup> {
         })
         .collect();
     let mut code = repeated(bodies.into_iter().flatten());
+    code.retain(|g| g.iter().any(|(fi, _)| !ix.files[*fi].entry.test));
     // biggest first, so a duplicated class hides its duplicated methods
     code.sort_by_key(|g| std::cmp::Reverse(ix.files[g[0].0].defs[g[0].1].end - ix.files[g[0].0].defs[g[0].1].line));
     let mut covered: Vec<(usize, usize, usize)> = Vec::new();

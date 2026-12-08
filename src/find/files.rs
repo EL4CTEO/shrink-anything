@@ -212,7 +212,7 @@ fn parent(dir: &str) -> &str {
 
 /// Whether a file's folder, or any folder above it, holds code that loads files by path. A loader at the
 /// very top of the repo (a build script that globs) only counts for the files next to it and one level down.
-fn under_loader(loader_dirs: &HashSet<&str>, dir: &str) -> bool {
+pub fn under_loader(loader_dirs: &HashSet<&str>, dir: &str) -> bool {
     let mut at = dir;
     loop {
         if loader_dirs.contains(at) && (!at.is_empty() || !dir.contains('/')) {

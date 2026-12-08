@@ -489,7 +489,17 @@ pub fn remove(text: &str, eco: Eco, section: &str, name: &str) -> Result<String>
         Eco::Npm => remove_npm(text, section, name),
         Eco::Cargo | Eco::Pyproject => remove_toml(text, eco, section, name),
         Eco::Requirements => {
-            Ok(text.split_inclusive('\n').filter(|line| requirement_name(line) != Some(name)).collect())
+            // a requirement can run over several lines (`pkg==1 \` then `--hash=...`): they go together
+            let mut continued = false;
+            let mut out = String::new();
+            for line in text.split_inclusive('\n') {
+                if continued || requirement_name(line) == Some(name) {
+                    continued = line.trim_end().ends_with('\\');
+                    continue;
+                }
+                out.push_str(line);
+            }
+            Ok(out)
         }
     }
 }
@@ -546,6 +556,9 @@ mod tests {
         assert!(out.contains("requests>=2") && !out.contains("six"));
         let req = "requests>=2\n# pinned\nsix==1.16  # old\n-r other.txt\n";
         assert_eq!(remove(req, Eco::Requirements, "", "six").unwrap(), "requests>=2\n# pinned\n-r other.txt\n");
+        let hashed =
+            "six==1.16 \\\n    --hash=sha256:aa \\\n    --hash=sha256:bb\nrequests==2 \\\n    --hash=sha256:cc\n";
+        assert_eq!(remove(hashed, Eco::Requirements, "", "six").unwrap(), "requests==2 \\\n    --hash=sha256:cc\n");
     }
 
     #[test]
