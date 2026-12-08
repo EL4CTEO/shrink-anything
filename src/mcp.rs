@@ -20,7 +20,7 @@ fn tools() -> Value {
     let path = json!({ "type": "string", "description": "Project folder (default: the server's working folder)" });
     let check = json!({ "type": "array", "items": { "type": "string" },
         "description": "The command that proves the project works, e.g. [\"npm\", \"test\"] or [\"cargo\", \"test\"]. One item with spaces is run as a shell line. Remembered once given." });
-    let exclude = json!({ "type": "array", "items": { "type": "string" }, "description": "Paths never reported or edited, in .gitignore syntax, e.g. [\"games/\", \"*.lock.py\"]. Saved for later calls." });
+    let exclude = json!({ "type": "array", "items": { "type": "string" }, "description": "Paths never reported or edited, in .gitignore syntax, e.g. [\"games/\", \"*.lock.py\"]. shrink_cut saves them for the calls after it; shrink_scan only applies them to that scan." });
     let library = json!({ "type": "boolean", "description": "true: it's a library, keep public names. false: it's an app. Default: guessed per language." });
     let tool = |name: &str, description: &str, properties: Value, required: Value| {
         json!({ "name": name, "description": description,
@@ -89,12 +89,40 @@ fn strings(v: &Value) -> Vec<String> {
     v.as_array().map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default()
 }
 
+/// An argument that has the wrong type is an error the caller can read, not a silent default.
+fn check_types(args: &Value) -> Result<()> {
+    let expect = |key: &str, ok: fn(&Value) -> bool, what: &str| -> Result<()> {
+        let v = &args[key];
+        anyhow::ensure!(v.is_null() || ok(v), "argument `{key}` must be {what}");
+        Ok(())
+    };
+    let list = |v: &Value| v.as_array().is_some_and(|a| a.iter().all(Value::is_string));
+    expect("path", Value::is_string, "a string")?;
+    expect(
+        "check",
+        |v| v.is_string() || v.as_array().is_some_and(|a| a.iter().all(Value::is_string)),
+        "an array of strings",
+    )?;
+    expect("exclude", list, "an array of strings")?;
+    expect("only", list, "an array of strings")?;
+    expect("paths", list, "an array of strings")?;
+    expect("library", Value::is_boolean, "true or false")?;
+    expect("aggressive", Value::is_boolean, "true or false")?;
+    expect("all", Value::is_boolean, "true or false")?;
+    expect("force", Value::is_boolean, "true or false")?;
+    expect("max_runs", Value::is_u64, "a whole number")
+}
+
 fn call(params: &Value) -> Result<Value> {
     let args = &params["arguments"];
+    check_types(args)?;
     let root = crate::util::absolute(&args["path"].as_str().map(PathBuf::from).unwrap_or_else(|| PathBuf::from(".")));
     let library = args["library"].as_bool();
     let mut ctx = Ctx::open(&root)?;
-    let check = strings(&args["check"]);
+    let check = match args["check"].as_str() {
+        Some(line) => vec![line.to_string()],
+        None => strings(&args["check"]),
+    };
     if !check.is_empty() {
         ctx.state.check = check;
     }
@@ -220,12 +248,22 @@ pub fn serve() -> Result<()> {
     ui::set_quiet(true);
     let stdin = std::io::stdin();
     let mut stdout = std::io::stdout().lock();
-    for line in stdin.lock().lines() {
-        let line = line?;
+    let mut input = stdin.lock();
+    let mut bytes = Vec::new();
+    loop {
+        bytes.clear();
+        if input.read_until(b'\n', &mut bytes)? == 0 {
+            break;
+        }
+        // a byte that isn't UTF-8 is a parse error for that line, not the end of the server
+        let line = String::from_utf8_lossy(&bytes);
         if line.trim().is_empty() {
             continue;
         }
         let reply = match serde_json::from_str::<Value>(&line) {
+            Ok(msg) if !msg.is_object() => Some(
+                json!({ "jsonrpc": "2.0", "id": null, "error": { "code": -32600, "message": "a request is one JSON object per line" } }),
+            ),
             Ok(msg) => handle(&msg),
             Err(e) => {
                 Some(json!({ "jsonrpc": "2.0", "id": null, "error": { "code": -32700, "message": e.to_string() } }))
@@ -242,6 +280,15 @@ pub fn serve() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_wrongly_typed_argument_is_an_error_not_a_default() {
+        for (key, value) in [("exclude", json!("lib.py")), ("path", json!(5)), ("library", json!("yes"))] {
+            let params = json!({ "name": "shrink_scan", "arguments": { key: value } });
+            let err = call(&params).unwrap_err().to_string();
+            assert!(err.contains(key), "{err}");
+        }
+    }
 
     #[test]
     fn handshake_and_listing() {

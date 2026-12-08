@@ -133,9 +133,17 @@ fn excluder(root: &Path, patterns: &[String]) -> Result<Option<Gitignore>> {
     }
     let mut builder = GitignoreBuilder::new(root);
     for pattern in patterns {
+        // games\g.py and ./games/ are how people write paths: say them the way .gitignore does
+        let pattern = pattern.replace('\\', "/");
+        let pattern = pattern.strip_prefix("./").unwrap_or(&pattern);
         builder.add_line(None, pattern).with_context(|| format!("bad --exclude pattern {pattern:?}"))?;
     }
     Ok(Some(builder.build()?))
+}
+
+/// Whether a path (from the project root, with forward slashes) is one the user keeps out of reach.
+pub fn is_excluded(root: &Path, patterns: &[String], rel: &str) -> bool {
+    excluder(root, patterns).ok().flatten().is_some_and(|g| g.matched_path_or_any_parents(rel, false).is_ignore())
 }
 
 /// library: Some(true) treats the project as a library, Some(false) as an app, None guesses per language.

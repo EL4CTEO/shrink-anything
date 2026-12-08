@@ -2,7 +2,7 @@
 name = "shrink-anything"
 version = "0.5.5"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.89"
 description = "Delete the code, files and dependencies your app doesn't use, and prove with your own tests that nothing broke."
 license = "MIT"
 readme = "README.md"

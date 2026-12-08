@@ -215,6 +215,7 @@ fn put_back(root: &Path, changed: &[(String, Option<String>, bool)]) -> Result<(
 
 /// Hands the task to an agent and keeps its work only if the check agrees.
 pub fn work(ctx: &mut Ctx, agent: &str, attempts: usize, library: Option<bool>) -> Result<AgentOutcome> {
+    let _lock = ctx.lock()?;
     let scanned = scan::scan(&ctx.root, library, &ctx.state.exclude)?;
     let before = scanned.metrics;
     if write_task(ctx, &scanned)?.is_none() {

@@ -312,6 +312,9 @@ fn run(cmd: Cmd, root: &Path) -> Result<()> {
             Ok(())
         }
         Cmd::Status => {
+            if !ctx.interrupted().is_empty() {
+                ui::warn("a cut was interrupted and left files changed: run shrink-anything undo to put them back");
+            }
             show::status(&ctx);
             Ok(())
         }

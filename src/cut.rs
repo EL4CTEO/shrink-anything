@@ -237,11 +237,14 @@ fn bisect(
         let active: Vec<&Candidate> = kept.iter().chain(&batch).map(|i| &candidates[*i]).collect();
         let changed = match ws.apply(&active, rec) {
             Ok(changed) => changed,
+            // a write may have gone through for one file and failed for the next: the disk is not what it was
             Err(e) if batch.len() == 1 => {
+                dirty = true;
                 put_back.push(PutBack { candidate: candidates[batch[0]].clone(), reason: format!("{e:#}") });
                 continue;
             }
             Err(_) => {
+                dirty = true;
                 let (a, b) = batch.split_at(batch.len() / 2);
                 stack.push(b.to_vec());
                 stack.push(a.to_vec());
@@ -280,7 +283,10 @@ fn bisect(
 /// Go ships its own unused-dependency remover. Returns how many requirements it dropped.
 fn go_mod_tidy(gate: &mut Gate, rec: &mut Recorder) -> Result<usize> {
     let root = &gate.ctx.root;
-    if !root.join("go.mod").is_file() || util::which("go").is_none() {
+    if !root.join("go.mod").is_file()
+        || util::which("go").is_none()
+        || scan::is_excluded(root, &gate.ctx.state.exclude, "go.mod")
+    {
         return Ok(0);
     }
     let requires = |text: &str| text.lines().filter(|l| l.contains(" v") && !l.trim_start().starts_with("go ")).count();
@@ -302,13 +308,32 @@ fn go_mod_tidy(gate: &mut Gate, rec: &mut Recorder) -> Result<usize> {
 }
 
 pub fn cut(ctx: &mut Ctx, opts: &Opts) -> Result<Outcome> {
+    let _lock = ctx.lock()?;
+    ensure!(
+        ctx.interrupted().is_empty(),
+        "an earlier cut was interrupted and left files changed: run shrink-anything undo to put them back first"
+    );
     ctx.save()?;
+    let run_id = ctx.next_run();
+    let mut rec = Recorder::new(ctx, run_id);
+    match run_cut(ctx, opts, &mut rec, run_id) {
+        Ok(outcome) => Ok(outcome),
+        // whatever went wrong, no edit stays behind that no run knows about
+        Err(e) => match rec.restore(None) {
+            Ok(()) => {
+                rec.discard();
+                Err(e.context("every change was put back"))
+            }
+            Err(r) => Err(e.context(format!("and putting files back failed ({r:#}): run shrink-anything undo"))),
+        },
+    }
+}
+
+fn run_cut(ctx: &mut Ctx, opts: &Opts, rec: &mut Recorder, run_id: u32) -> Result<Outcome> {
     let base = baseline(ctx)?;
     let size_before = ctx.measure_size();
     let mut scanned = scan::scan(&ctx.root, opts.library, &ctx.state.exclude)?;
     let before = scanned.metrics;
-    let run_id = ctx.next_run();
-    let mut rec = Recorder::new(ctx, run_id);
     let mut gate = Gate {
         ctx,
         timeout: Duration::from_secs_f64(base.secs * 5.0 + 60.0),
@@ -347,7 +372,7 @@ pub fn cut(ctx: &mut Ctx, opts: &Opts) -> Result<Outcome> {
         let already = put_back.len();
         for batch in [dependencies, rest] {
             if !batch.is_empty() {
-                bisect(&mut ws, &candidates, &mut kept, batch, &mut gate, &mut rec, &mut put_back)?;
+                bisect(&mut ws, &candidates, &mut kept, batch, &mut gate, rec, &mut put_back)?;
             }
         }
         rejected.extend(put_back[already..].iter().map(|p| p.candidate.id.clone()));
@@ -365,7 +390,7 @@ pub fn cut(ctx: &mut Ctx, opts: &Opts) -> Result<Outcome> {
         scanned = scan::scan(&gate.ctx.root, opts.library, &gate.ctx.state.exclude)?;
     }
     let tidied =
-        if opts.only.is_empty() || opts.only.contains(&CandKind::Dep) { go_mod_tidy(&mut gate, &mut rec)? } else { 0 };
+        if opts.only.is_empty() || opts.only.contains(&CandKind::Dep) { go_mod_tidy(&mut gate, rec)? } else { 0 };
 
     let (check_runs, untested, mut tests) = (gate.runs, gate.untested, gate.last_tests);
     let changed_anything = !kept_all.is_empty() || tidied > 0;
@@ -381,6 +406,7 @@ pub fn cut(ctx: &mut Ctx, opts: &Opts) -> Result<Outcome> {
     }
     if !changed_anything {
         rec.restore(None)?;
+        rec.discard();
         return Ok(Outcome {
             before,
             after: before,
