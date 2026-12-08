@@ -89,7 +89,9 @@ impl Ctx {
         let state = match fs::read_to_string(&path) {
             Ok(text) => serde_json::from_str(&text)
                 .with_context(|| format!("{} is damaged; delete it to start over", path.display()))?,
-            Err(_) => State::default(),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => State::default(),
+            // a state we couldn't read is not an empty one: starting fresh would forget every run
+            Err(e) => return Err(e).with_context(|| format!("couldn't read {}", path.display())),
         };
         Ok(Ctx { root: root.to_path_buf(), dir, state })
     }
