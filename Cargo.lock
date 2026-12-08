@@ -370,12 +370,14 @@ dependencies = [
 
 [[package]]
 name = "shrink-anything"
-version = "0.1.3"
+version = "0.5.5"
 dependencies = [
  "aho-corasick",
  "anyhow",
  "clap",
+ "foldhash",
  "ignore",
+ "memchr",
  "rayon",
  "regex",
  "regex-syntax",

@@ -32,10 +32,14 @@ jobs:
           cache: false
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --check
-      - run: cargo clippy --all-targets -- -D warnings
-      - run: cargo test
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
       - run: node --test npm/shrink-anything/bin/shrink-anything.test.js
-      - run: cargo build --release
+      - run: cargo build --release --locked
+      - if: matrix.os == 'ubuntu-latest'
+        run: |
+          node npm/check-versions.mjs
+          cargo package --locked --no-verify
       - name: end to end, Python
         working-directory: examples/bloated-py
         run: |

@@ -63,6 +63,12 @@ pub fn count_tests(output: &str) -> Option<u64> {
             total += c.get(1).and_then(|m| m.as_str().parse::<u64>().ok()).unwrap_or(1);
         }
     }
+    // unittest counts a skipped test in "Ran N tests" and says so in "OK (skipped=2)"
+    static SKIPPED: OnceLock<Regex> = OnceLock::new();
+    let skipped = SKIPPED.get_or_init(|| Regex::new(r"\b(?:OK|FAILED) \([^)]*skipped=(\d+)").expect("pattern"));
+    if let Some(n) = skipped.captures(&text).and_then(|c| c[1].parse::<u64>().ok()) {
+        total = total.saturating_sub(n);
+    }
     any.then_some(total)
 }
 
@@ -158,6 +164,7 @@ mod tests {
         assert_eq!(count_tests("\x1b[32m  14 passing\x1b[0m (9ms)"), Some(14));
         assert_eq!(count_tests("# tests 7\n# pass 7\n# fail 0"), Some(7));
         assert_eq!(count_tests("Ran 9 tests in 0.01s\n\nOK"), Some(9));
+        assert_eq!(count_tests("Ran 3 tests in 0.1s\n\nOK (skipped=1)\n"), Some(2));
         assert_eq!(count_tests("ok  \texample.com/a\t0.21s\nok  \texample.com/b\t(cached)"), Some(2));
         assert_eq!(count_tests("OK (3 tests, 5 assertions)"), Some(3));
         assert_eq!(count_tests("8 examples, 0 failures"), Some(8));

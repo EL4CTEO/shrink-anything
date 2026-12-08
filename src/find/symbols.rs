@@ -8,10 +8,57 @@ use crate::candidate::{CandKind, Candidate, Edit, Tier};
 use crate::defs::{Decor, Def};
 use crate::index::{Index, Parsed};
 use crate::lang::{Kind, Private};
-use crate::lex::count_word;
+use crate::lex::{self, count_word};
+use crate::util::FastMap;
+use crate::walk::Role;
+use rayon::prelude::*;
 use regex::Regex;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 use std::sync::OnceLock;
+
+/// Names that Next, SvelteKit, Remix and friends read from a module's exports: nothing in the repo calls them.
+const FRAMEWORK_EXPORTS: &[&str] = &[
+    "metadata",
+    "dynamic",
+    "revalidate",
+    "runtime",
+    "dynamicParams",
+    "fetchCache",
+    "preferredRegion",
+    "maxDuration",
+    "generateStaticParams",
+    "generateMetadata",
+    "generateViewport",
+    "viewport",
+    "GET",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE",
+    "HEAD",
+    "OPTIONS",
+    "handle",
+    "handleError",
+    "handleFetch",
+    "load",
+    "actions",
+    "prerender",
+    "ssr",
+    "csr",
+    "trailingSlash",
+    "getStaticProps",
+    "getServerSideProps",
+    "getStaticPaths",
+    "loader",
+    "action",
+    "links",
+    "meta",
+    "headers",
+    "ErrorBoundary",
+    "HydrateFallback",
+    "middleware",
+    "config",
+];
 
 enum Verdict {
     Safe,
@@ -64,6 +111,15 @@ fn verdict(ix: &Index, file: &Parsed, d: &Def) -> Verdict {
     if ix.prefixes.iter().any(|p| name.starts_with(p.as_str())) {
         return Verdict::Keep; // "handle_" + x somewhere builds names like this one
     }
+    if ix.suffixes.iter().any(|s| name.ends_with(s.as_str())) {
+        return Verdict::Keep; // x + "_exporter" somewhere builds names like this one
+    }
+    if matches!(spec.name, "JavaScript" | "TypeScript")
+        && d.header.starts_with("export")
+        && FRAMEWORK_EXPORTS.contains(&name)
+    {
+        return Verdict::Keep;
+    }
     if ["Test", "Tests", "TestCase", "Spec"].iter().any(|s| name.ends_with(s)) || d.header.contains("export default") {
         return Verdict::Keep; // run by a test runner, or imported under whatever name the importer picks
     }
@@ -77,6 +133,11 @@ fn verdict(ix: &Index, file: &Parsed, d: &Def) -> Verdict {
     }
     if d.kind == Kind::Const && (d.indent > 0 || has_side_effects(file.lines_code(d.line, d.end))) {
         return Verdict::Keep;
+    }
+    if matches!(spec.name, "Lua" | "Luau")
+        && (d.header.contains(&format!(".{name}")) || d.header.contains(&format!(":{name}")))
+    {
+        return Verdict::Risky("a field of a table: code outside this repo may call it by name");
     }
     let lib = ix.lib.is(spec.name);
     let private = match spec.private {
@@ -119,7 +180,7 @@ fn verdict(ix: &Index, file: &Parsed, d: &Def) -> Verdict {
         return Verdict::Risky("exported from a library: its users aren't in this repo");
     }
     let dir = file.entry.dir();
-    if dir.split('/').any(|part| crate::find::files::CONVENTION_DIRS.contains(&part)) {
+    if dir.split('/').any(crate::find::files::is_convention_dir) {
         return Verdict::Risky("in a folder a framework loads by convention");
     }
     let stem = file.entry.name().split('.').next().unwrap_or_default().to_ascii_lowercase();
@@ -147,79 +208,108 @@ fn merge(ranges: &mut Vec<(usize, usize)>) {
     *ranges = out;
 }
 
+/// The candidate for one name, if every mention of it sits inside its own definitions.
+fn candidate(ix: &Index, name: &str, members: &[(usize, &Def)]) -> Option<Candidate> {
+    if name.len() < 3 {
+        return None;
+    }
+    let total = ix.counts.get(name).copied().unwrap_or(0);
+    let mut by_file: BTreeMap<usize, Vec<(usize, usize)>> = BTreeMap::new();
+    for (fi, d) in members {
+        by_file.entry(*fi).or_default().push((d.start, d.end));
+    }
+    let mut inside = 0;
+    for (fi, ranges) in &mut by_file {
+        merge(ranges);
+        inside += ranges.iter().map(|&(s, e)| count_word(ix.files[*fi].lines(s, e), name)).sum::<u32>();
+    }
+    if inside < total {
+        return None; // mentioned somewhere else: alive
+    }
+    let mut real: Vec<&(usize, &Def)> = members.iter().filter(|(_, d)| d.kind != Kind::Attached).collect();
+    if real.is_empty() {
+        return None;
+    }
+    let mut risk = None;
+    for (fi, d) in &real {
+        match verdict(ix, &ix.files[*fi], d) {
+            Verdict::Keep => return None,
+            Verdict::Risky(why) => risk = risk.or(Some(why)),
+            Verdict::Safe => {}
+        }
+    }
+    real.sort_by_key(|(fi, d)| (&ix.files[*fi].entry.rel, d.line));
+    let (first_file, first) = real[0];
+    let path = ix.files[*first_file].entry.rel.clone();
+    let mut edits = Vec::new();
+    let mut lines = 0;
+    for (fi, ranges) in &by_file {
+        for &(start, end) in ranges {
+            lines += end - start + 1;
+            edits.push(Edit::Remove { path: ix.files[*fi].entry.rel.clone(), start, end });
+        }
+    }
+    let mentions = if total == 1 { "its only mention is".to_string() } else { format!("all {total} mentions are") };
+    let why = match risk {
+        Some(risk) => format!("{mentions} its own definition, but it is {risk}"),
+        None => format!("{mentions} its own definition"),
+    };
+    Some(Candidate {
+        id: format!("code:{path}:{name}"),
+        kind: CandKind::Symbol,
+        tier: if risk.is_some() { Tier::Risky } else { Tier::Safe },
+        name: name.to_string(),
+        path,
+        line: first.line + 1,
+        lines,
+        bytes: 0,
+        why,
+        edits,
+    })
+}
+
+/// Prose can't prove a name is used (docs go stale), but a person should look before a name someone
+/// wrote down goes: a safe candidate that a doc names becomes risky, with the first such doc in the reason.
+fn flag_named_in_docs(ix: &Index, found: &mut [Candidate]) {
+    let safe: FastMap<&str, usize> =
+        found.iter().enumerate().filter(|(_, c)| c.tier == Tier::Safe).map(|(i, c)| (c.name.as_str(), i)).collect();
+    if safe.is_empty() {
+        return;
+    }
+    let hits: Vec<Vec<usize>> = ix
+        .files
+        .par_iter()
+        .map(|f| {
+            let mut hits = Vec::new();
+            if f.entry.role == Role::Doc {
+                lex::idents(&f.entry.text, |word| hits.extend(safe.get(word)));
+            }
+            hits
+        })
+        .collect();
+    let mut doc_of: Vec<Option<usize>> = vec![None; found.len()];
+    for (fi, hits) in hits.iter().enumerate() {
+        for &i in hits {
+            doc_of[i].get_or_insert(fi);
+        }
+    }
+    for (c, doc) in found.iter_mut().zip(doc_of) {
+        if let Some(fi) = doc {
+            c.why = format!("{}, but it is named in {}, so it may be kept on purpose", c.why, ix.files[fi].entry.rel);
+            c.tier = Tier::Risky;
+        }
+    }
+}
+
 pub fn find(ix: &Index) -> Vec<Candidate> {
-    let mut groups: HashMap<&str, Vec<(usize, &Def)>> = HashMap::new();
+    let mut groups: FastMap<&str, Vec<(usize, &Def)>> = FastMap::default();
     for (fi, file) in ix.files.iter().enumerate() {
         for d in &file.defs {
             groups.entry(d.name.as_str()).or_default().push((fi, d));
         }
     }
-    let mut out = Vec::new();
-    for (name, members) in groups {
-        if name.len() < 3 {
-            continue;
-        }
-        let total = ix.counts.get(name).copied().unwrap_or(0);
-        let mut by_file: BTreeMap<usize, Vec<(usize, usize)>> = BTreeMap::new();
-        for (fi, d) in &members {
-            by_file.entry(*fi).or_default().push((d.start, d.end));
-        }
-        let mut inside = 0;
-        for (fi, ranges) in &mut by_file {
-            merge(ranges);
-            inside += ranges.iter().map(|&(s, e)| count_word(ix.files[*fi].lines(s, e), name)).sum::<u32>();
-        }
-        if inside < total {
-            continue; // mentioned somewhere else: alive
-        }
-        let mut real: Vec<&(usize, &Def)> = members.iter().filter(|(_, d)| d.kind != Kind::Attached).collect();
-        if real.is_empty() {
-            continue;
-        }
-        let mut risk = None;
-        let mut keep = false;
-        for (fi, d) in &real {
-            match verdict(ix, &ix.files[*fi], d) {
-                Verdict::Keep => keep = true,
-                Verdict::Risky(why) => risk = risk.or(Some(why)),
-                Verdict::Safe => {}
-            }
-        }
-        if keep {
-            continue;
-        }
-        real.sort_by_key(|(fi, d)| (&ix.files[*fi].entry.rel, d.line));
-        let (first_file, first) = real[0];
-        let path = ix.files[*first_file].entry.rel.clone();
-        let mut edits = Vec::new();
-        let mut lines = 0;
-        for (fi, ranges) in &by_file {
-            for &(start, end) in ranges {
-                lines += end - start + 1;
-                edits.push(Edit::Remove { path: ix.files[*fi].entry.rel.clone(), start, end });
-            }
-        }
-        // prose can't prove a name is used (docs go stale), but a person should look before it goes
-        let risk = risk
-            .map(String::from)
-            .or_else(|| ix.doc_names.get(name).map(|doc| format!("named in {doc}, so it may be kept on purpose")));
-        let mentions = if total == 1 { "its only mention is".to_string() } else { format!("all {total} mentions are") };
-        let why = match &risk {
-            Some(risk) => format!("{mentions} its own definition, but it is {risk}"),
-            None => format!("{mentions} its own definition"),
-        };
-        out.push(Candidate {
-            id: format!("code:{path}:{name}"),
-            kind: CandKind::Symbol,
-            tier: if risk.is_some() { Tier::Risky } else { Tier::Safe },
-            name: name.to_string(),
-            path,
-            line: first.line + 1,
-            lines,
-            bytes: 0,
-            why,
-            edits,
-        });
-    }
-    out
+    let mut found: Vec<Candidate> =
+        groups.into_par_iter().filter_map(|(name, members)| candidate(ix, name, &members)).collect();
+    flag_named_in_docs(ix, &mut found);
+    found
 }

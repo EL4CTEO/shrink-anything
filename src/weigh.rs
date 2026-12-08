@@ -80,7 +80,7 @@ pub fn weigh(root: &Path, paths: &[String]) -> Result<Weight> {
         let mut by_hash: HashMap<u64, Vec<String>> = HashMap::new();
         for path in same_size {
             if let Ok(content) = std::fs::read(root.join(path)) {
-                by_hash.entry(util::hash(&content)).or_default().push(path.to_string());
+                by_hash.entry(util::fast_hash(&content)).or_default().push(path.to_string());
             }
         }
         duplicates.extend(by_hash.into_values().filter(|g| g.len() > 1).map(|mut g| {

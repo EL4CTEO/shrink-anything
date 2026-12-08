@@ -105,6 +105,13 @@ pub fn find(ix: &Index) -> Result<(Vec<Candidate>, Vec<DupeGroup>)> {
         }
         let mut needles = vec![stem.to_string()];
         needles.extend(series_of(stem).map(String::from));
+        // written in a URL, my photo.png is my%20photo.png
+        if stem.contains(' ') {
+            needles.push(stem.replace(' ', "%20"));
+        }
+        // themed-dark.png and themed-light.png are picked by a theme next to the themed one the page names
+        let theme = ["-dark", "-light", "_dark", "_light", ".dark", ".light"].iter().find_map(|s| stem.strip_suffix(s));
+        needles.extend(theme.filter(|base| base.len() >= 3).map(String::from));
         // the folder's name right before a quote or an interpolation: "img/flags/" + code, flags/{{ code }}.svg
         let folder = dir.rsplit('/').next().unwrap_or_default();
         if folder.len() >= 3 {
@@ -124,12 +131,10 @@ pub fn find(ix: &Index) -> Result<(Vec<Candidate>, Vec<DupeGroup>)> {
         }
         let asset = &ix.assets[*ai];
         let (dir, name) = asset.rel.rsplit_once('/').unwrap_or(("", &asset.rel));
-        let dir_name = dir.rsplit('/').next().unwrap_or_default();
-        let parent = dir.rsplit_once('/').map_or("", |(up, _)| up);
         // A folder that's only copied into the build doesn't make its files used; one read by pattern does.
-        let risk = if ix.path_names.contains(&format!("*{dir_name}")) {
+        let risk = if dir.split('/').any(|part| ix.path_names.contains(&format!("*{part}"))) {
             Some("in a folder that code reads by pattern")
-        } else if loader_dirs.contains(dir) || loader_dirs.contains(parent) {
+        } else if crate::find::files::under_loader(&loader_dirs, dir) {
             Some("next to code that loads files by path")
         } else if dir.split('/').any(|part| ["public", "static", "www", "wwwroot", "htdocs", "web"].contains(&part)) {
             Some("in a folder served as it is: a page outside this repo may link to it")
@@ -164,7 +169,7 @@ pub fn find(ix: &Index) -> Result<(Vec<Candidate>, Vec<DupeGroup>)> {
         let mut by_hash: HashMap<u64, Vec<usize>> = HashMap::new();
         for ai in same_size {
             if let Ok(content) = std::fs::read(ix.root.join(&ix.assets[ai].rel)) {
-                by_hash.entry(util::hash(&content)).or_default().push(ai);
+                by_hash.entry(util::fast_hash(&content)).or_default().push(ai);
             }
         }
         for same in by_hash.into_values().filter(|g| g.len() > 1) {

@@ -89,7 +89,9 @@ impl Ctx {
         let state = match fs::read_to_string(&path) {
             Ok(text) => serde_json::from_str(&text)
                 .with_context(|| format!("{} is damaged; delete it to start over", path.display()))?,
-            Err(_) => State::default(),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => State::default(),
+            // a state we couldn't read is not an empty one: starting fresh would forget every run
+            Err(e) => return Err(e).with_context(|| format!("couldn't read {}", path.display())),
         };
         Ok(Ctx { root: root.to_path_buf(), dir, state })
     }
@@ -100,12 +102,84 @@ impl Ctx {
         if !ignore.exists() {
             fs::write(ignore, "*\n")?;
         }
-        fs::write(self.dir.join("state.json"), serde_json::to_string_pretty(&self.state)? + "\n")?;
+        // written next to it and renamed over it, so a kill never leaves half a state.json
+        let tmp = self.dir.join("state.json.tmp");
+        fs::write(&tmp, serde_json::to_string_pretty(&self.state)? + "\n")?;
+        fs::rename(&tmp, self.dir.join("state.json"))?;
         Ok(())
     }
 
+    /// Takes the project's lock, so two runs can't edit it at once. The OS drops it if the process dies.
+    pub fn lock(&self) -> Result<fs::File> {
+        self.lock_within(std::time::Duration::from_millis(1500))
+    }
+
+    /// Like `lock`, but waits up to `wait` for the project to be free: a process that was started a moment
+    /// ago (a check, an agent) can still hold the descriptor of the last lock until its exec finishes.
+    pub fn lock_within(&self, wait: std::time::Duration) -> Result<fs::File> {
+        fs::create_dir_all(&self.dir)?;
+        let file = fs::OpenOptions::new().create(true).write(true).truncate(false).open(self.dir.join("lock"))?;
+        let until = std::time::Instant::now() + wait;
+        loop {
+            match file.try_lock() {
+                Ok(()) => return Ok(file),
+                Err(fs::TryLockError::WouldBlock) if std::time::Instant::now() < until => {
+                    std::thread::sleep(std::time::Duration::from_millis(20));
+                }
+                Err(fs::TryLockError::WouldBlock) => {
+                    bail!("another shrink-anything run is working on this project (it holds .shrink/lock)")
+                }
+                Err(fs::TryLockError::Error(e)) => return Err(e.into()),
+            }
+        }
+    }
+
+    /// A run id nobody used: not in the state, and no backups of an earlier run under it.
     pub fn next_run(&self) -> u32 {
-        self.state.runs.iter().map(|r| r.id).max().unwrap_or(0) + 1
+        let mut id = self.state.runs.iter().map(|r| r.id).max().unwrap_or(0) + 1;
+        while self.undo_dir(id).exists() {
+            id += 1;
+        }
+        id
+    }
+
+    /// Runs that were started and never finished (the process was killed): they changed files and left
+    /// their originals in .shrink/undo/<id>, but the state doesn't know them.
+    pub fn interrupted(&self) -> Vec<u32> {
+        let Ok(entries) = fs::read_dir(self.dir.join("undo")) else { return Vec::new() };
+        let mut ids: Vec<u32> = entries
+            .flatten()
+            .filter_map(|e| e.file_name().to_string_lossy().parse::<u32>().ok())
+            .filter(|id| self.undo_dir(*id).join(JOURNAL).is_file() && !self.state.runs.iter().any(|r| r.id == *id))
+            .collect();
+        ids.sort_unstable();
+        ids
+    }
+
+    /// Puts back the files of every interrupted run. Returns how many files it restored.
+    pub fn recover(&self) -> Result<usize> {
+        let mut restored = 0;
+        for id in self.interrupted() {
+            let dir = self.undo_dir(id);
+            let touched: BTreeMap<String, bool> = serde_json::from_str(&fs::read_to_string(dir.join(JOURNAL))?)
+                .with_context(|| format!("the journal of run {id} is damaged"))?;
+            let mut failed = Vec::new();
+            for (rel, existed) in &touched {
+                match restore_file(&self.root, &dir, rel, *existed) {
+                    Ok(()) => restored += 1,
+                    Err(e) => failed.push(format!("{rel}: {e:#}")),
+                }
+            }
+            if !failed.is_empty() {
+                bail!(
+                    "couldn't put back every file of an interrupted run (backups stay in {}): {}",
+                    dir.display(),
+                    failed.join("; ")
+                );
+            }
+            fs::remove_dir_all(&dir)?;
+        }
+        Ok(restored)
     }
 
     fn undo_dir(&self, run: u32) -> PathBuf {
@@ -122,6 +196,9 @@ impl Ctx {
         self.state.runs.iter().filter(|r| !r.undone)
     }
 }
+
+/// Lists the files a run has touched, written as it goes: if the run is killed, this is what brings them back.
+const JOURNAL: &str = "unfinished.shrink-journal";
 
 /// Keeps the original of every file a run changes, so the run can be taken back.
 pub struct Recorder {
@@ -148,7 +225,24 @@ impl Recorder {
             fs::copy(&abs, &to).with_context(|| format!("couldn't back up {rel}"))?;
         }
         self.touched.insert(rel.to_string(), existed);
-        Ok(())
+        self.write_journal()
+    }
+
+    fn write_journal(&self) -> Result<()> {
+        fs::create_dir_all(&self.dir)?;
+        let tmp = self.dir.join(format!("{JOURNAL}.tmp"));
+        fs::write(&tmp, serde_json::to_string(&self.touched)?).context("couldn't write the journal")?;
+        fs::rename(&tmp, self.dir.join(JOURNAL)).context("couldn't write the journal")
+    }
+
+    /// The run is in the state now: its backups are an undo, not an unfinished job.
+    pub fn seal(&self) {
+        let _ = fs::remove_file(self.dir.join(JOURNAL));
+    }
+
+    /// Forgets the run: its backups are no longer needed (everything was put back).
+    pub fn discard(&self) {
+        let _ = fs::remove_dir_all(&self.dir);
     }
 
     /// Records a file whose original text is already in hand (the agent changed it before we could copy it).
@@ -162,7 +256,7 @@ impl Recorder {
             fs::write(to, text)?;
         }
         self.touched.insert(rel.to_string(), original.is_some());
-        Ok(())
+        self.write_journal()
     }
 
     /// Puts files back as they were before the run.
@@ -177,7 +271,7 @@ impl Recorder {
     }
 
     /// The files that really changed, with what they hash to now.
-    pub fn finish(self) -> Vec<Touched> {
+    pub fn finish(&self) -> Vec<Touched> {
         let mut out = Vec::new();
         for (rel, existed) in &self.touched {
             let now = fs::read(self.root.join(rel)).ok();
@@ -206,6 +300,13 @@ fn restore_file(root: &Path, undo: &Path, rel: &str, existed: bool) -> Result<()
 
 /// Takes back the last run (or every run). Refuses if a file changed since, unless forced.
 pub fn undo(ctx: &mut Ctx, all: bool, force: bool) -> Result<Vec<Run>> {
+    let _lock = ctx.lock()?;
+    let recovered = ctx.recover()?;
+    if recovered > 0 {
+        // that was the undo: the last finished run is a different thing, and stays
+        crate::ui::ok(format!("put back {recovered} files from a cut that was interrupted"));
+        return Ok(Vec::new());
+    }
     let mut ids: Vec<u32> = ctx.live_runs().map(|r| r.id).collect();
     ids.reverse();
     if !all {
@@ -227,8 +328,14 @@ pub fn undo(ctx: &mut Ctx, all: bool, force: bool) -> Result<Vec<Run>> {
             );
         }
         let dir = ctx.undo_dir(id);
-        for t in &run.files {
-            restore_file(&ctx.root, &dir, &t.path, t.existed)?;
+        // every file gets its turn, so one missing backup doesn't strand the rest
+        let failed: Vec<String> = run
+            .files
+            .iter()
+            .filter_map(|t| restore_file(&ctx.root, &dir, &t.path, t.existed).err().map(|e| format!("{e:#}")))
+            .collect();
+        if !failed.is_empty() {
+            bail!("run {id} could only be partly taken back: {}", failed.join("; "));
         }
         if let Some(r) = ctx.state.runs.iter_mut().find(|r| r.id == id) {
             r.undone = true;
@@ -273,6 +380,50 @@ pub mod tests {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.0);
         }
+    }
+
+    #[test]
+    fn an_interrupted_run_is_found_and_put_back() {
+        let tmp = TempDir::new("interrupted");
+        tmp.write("a.py", "one\n");
+        let ctx = Ctx::open(&tmp.0).unwrap();
+        let mut rec = Recorder::new(&ctx, 1);
+        rec.backup("a.py").unwrap();
+        rec.backup("new.py").unwrap();
+        tmp.write("a.py", "changed\n");
+        tmp.write("new.py", "made\n");
+        // the process is killed here: the state never heard of run 1
+        assert_eq!(ctx.interrupted(), [1]);
+        assert_eq!(ctx.next_run(), 2, "a new run must not write over the backups");
+        assert_eq!(ctx.recover().unwrap(), 2);
+        assert_eq!(tmp.read("a.py"), "one\n");
+        assert!(!tmp.0.join("new.py").exists());
+        assert!(ctx.interrupted().is_empty());
+    }
+
+    #[test]
+    fn a_run_that_is_in_the_state_is_not_unfinished() {
+        let tmp = TempDir::new("sealed");
+        tmp.write("a.py", "one\n");
+        let ctx = Ctx::open(&tmp.0).unwrap();
+        let mut rec = Recorder::new(&ctx, 1);
+        rec.backup("a.py").unwrap();
+        assert_eq!(ctx.interrupted(), [1]);
+        rec.seal();
+        // the state not knowing the run (it was lost) must not make an old undo look like a killed cut
+        assert!(ctx.interrupted().is_empty());
+        assert!(ctx.undo_dir(1).join("a.py").exists(), "the backup stays: it is the undo");
+    }
+
+    #[test]
+    fn only_one_run_holds_the_project() {
+        let tmp = TempDir::new("lock");
+        let ctx = Ctx::open(&tmp.0).unwrap();
+        let first = ctx.lock().unwrap();
+        let refused = ctx.lock_within(std::time::Duration::ZERO).unwrap_err();
+        assert!(refused.to_string().contains("another shrink-anything run"));
+        drop(first);
+        assert!(ctx.lock().is_ok());
     }
 
     #[test]

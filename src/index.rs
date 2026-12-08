@@ -2,11 +2,11 @@
 
 use crate::defs::{self, Def};
 use crate::lex;
+use crate::util::{FastMap, FastSet};
 use crate::walk::{self, FileEntry, Role};
 use aho_corasick::AhoCorasick;
 use anyhow::Result;
 use rayon::prelude::*;
-use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 pub struct Parsed {
@@ -76,24 +76,20 @@ pub struct Index {
     pub files: Vec<Parsed>,
     pub assets: Vec<walk::Asset>,
     /// How often each identifier appears outside comments, across the project.
-    pub counts: HashMap<String, u32>,
+    pub counts: FastMap<String, u32>,
     /// The part of counts that comes from files that declare dependencies: naming a package there isn't using it.
-    pub manifest_counts: HashMap<String, u32>,
-    pub prefixes: HashSet<String>,
-    /// Every word in a doc file (README, .md, .rst, .txt), with the first doc that has it. Not a use.
-    pub doc_names: HashMap<String, String>,
+    pub manifest_counts: FastMap<String, u32>,
+    pub prefixes: FastSet<String>,
+    /// Ends of names built at run time: "_exporter" in name + "_exporter".
+    pub suffixes: FastSet<String>,
     /// Folder names that appear in path-like strings: loaded by path, not by import.
-    pub path_names: HashSet<String>,
+    pub path_names: FastSet<String>,
     pub lib: Lib,
 }
 
-fn parse(entry: FileEntry) -> (Parsed, HashMap<String, u32>, Vec<String>, Vec<String>) {
-    let mut counts = HashMap::new();
-    let mut count = |text: &str| lex::idents(text, |t| *counts.entry(t.to_string()).or_insert(0) += 1);
+/// Lexes one file: its definitions, plus the dynamic name prefixes and path parts its strings hold.
+fn parse(entry: FileEntry) -> (Parsed, Strings) {
     let Some(lang) = entry.lang else {
-        if entry.role != Role::Doc {
-            count(&entry.text);
-        }
         let parsed = Parsed {
             entry,
             code: String::new(),
@@ -102,18 +98,65 @@ fn parse(entry: FileEntry) -> (Parsed, HashMap<String, u32>, Vec<String>, Vec<St
             line_at: Vec::new(),
             dynamic: false,
         };
-        return (parsed, counts, Vec::new(), Vec::new());
+        return (parsed, Strings::default());
     };
     let lexed = lex::lex(&entry.text, lang.spec);
-    count(&lexed.refs);
     let raw: Vec<&str> = entry.text.split('\n').collect();
     let code: Vec<&str> = lexed.code.split('\n').collect();
     let defs = if entry.generated { Vec::new() } else { defs::find(lang, &raw, &code) };
-    let mut line_at = vec![0];
-    line_at.extend(entry.text.bytes().enumerate().filter(|(_, b)| *b == b'\n').map(|(i, _)| i + 1));
+    let mut line_at = Vec::with_capacity(raw.len());
+    line_at.push(0);
+    line_at.extend(memchr::memchr_iter(b'\n', entry.text.as_bytes()).map(|i| i + 1));
     let dynamic = lang.spec.dynamic.iter().any(|m| lexed.code.contains(m));
     let parsed = Parsed { entry, code: lexed.code, refs: lexed.refs, defs, line_at, dynamic };
-    (parsed, counts, lexed.prefixes, lexed.path_parts)
+    (parsed, Strings { prefixes: lexed.prefixes, suffixes: lexed.suffixes, path_parts: lexed.path_parts })
+}
+
+/// What a file's strings say about names and folders reached at run time.
+#[derive(Default)]
+struct Strings {
+    prefixes: Vec<String>,
+    suffixes: Vec<String>,
+    path_parts: Vec<String>,
+}
+
+/// How often each identifier appears, across the project and in the files that declare dependencies.
+#[derive(Default)]
+struct Counts {
+    all: FastMap<String, u32>,
+    manifest: FastMap<String, u32>,
+}
+
+impl Counts {
+    fn add(&mut self, file: &Parsed) {
+        // prose names things without using them
+        if file.entry.role == Role::Doc {
+            return;
+        }
+        let manifest = file.entry.role == Role::Text && file.entry.manifest();
+        lex::idents(file.refs(), |t| {
+            match self.all.get_mut(t) {
+                Some(n) => *n += 1,
+                None => {
+                    self.all.insert(t.to_string(), 1);
+                }
+            }
+            if manifest {
+                *self.manifest.entry(t.to_string()).or_insert(0) += 1;
+            }
+        });
+    }
+
+    fn merge(self, other: Counts) -> Counts {
+        let (mut big, small) = if self.all.len() >= other.all.len() { (self, other) } else { (other, self) };
+        for (name, n) in small.all {
+            *big.all.entry(name).or_insert(0) += n;
+        }
+        for (name, n) in small.manifest {
+            *big.manifest.entry(name).or_insert(0) += n;
+        }
+        big
+    }
 }
 
 fn detect_lib(root: &Path, files: &[Parsed]) -> Lib {
@@ -149,30 +192,22 @@ impl Index {
         let walked = walk::walk(root)?;
         let parsed: Vec<_> = walked.files.into_par_iter().map(parse).collect();
         let mut files = Vec::with_capacity(parsed.len());
-        let mut counts: HashMap<String, u32> = HashMap::new();
-        let mut manifest_counts: HashMap<String, u32> = HashMap::new();
-        let mut prefixes = HashSet::new();
-        let mut path_names = HashSet::new();
-        let mut doc_names: HashMap<String, String> = HashMap::new();
-        for (file, file_counts, file_prefixes, parts) in parsed {
-            let manifest = file.entry.role == Role::Text && file.entry.manifest();
-            for (name, n) in file_counts {
-                if manifest {
-                    *manifest_counts.entry(name.clone()).or_insert(0) += n;
-                }
-                *counts.entry(name).or_insert(0) += n;
-            }
-            if file.entry.role == Role::Doc {
-                lex::idents(&file.entry.text, |t| {
-                    if !doc_names.contains_key(t) {
-                        doc_names.insert(t.to_string(), file.entry.rel.clone());
-                    }
-                });
-            }
-            prefixes.extend(file_prefixes);
-            path_names.extend(parts);
+        let mut prefixes = FastSet::default();
+        let mut suffixes = FastSet::default();
+        let mut path_names = FastSet::default();
+        for (file, strings) in parsed {
+            prefixes.extend(strings.prefixes);
+            suffixes.extend(strings.suffixes);
+            path_names.extend(strings.path_parts);
             files.push(file);
         }
+        let Counts { all: counts, manifest: manifest_counts } = files
+            .par_iter()
+            .fold(Counts::default, |mut acc, f| {
+                acc.add(f);
+                acc
+            })
+            .reduce(Counts::default, Counts::merge);
         let lib = match library {
             Some(all) => Lib { all, langs: Vec::new() },
             None => detect_lib(root, &files),
@@ -184,7 +219,7 @@ impl Index {
             counts,
             manifest_counts,
             prefixes,
-            doc_names,
+            suffixes,
             path_names,
             lib,
         })

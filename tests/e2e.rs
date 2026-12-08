@@ -221,6 +221,125 @@ fn an_excluded_file_still_counts_as_a_user() {
     assert!(!names.contains(&"only_frozen_calls_me".to_string()), "{names:?}");
 }
 
+/// Candidate ids of a scan, for "is this named in the report" checks.
+fn ids(p: &Project) -> Vec<String> {
+    let (ok, json) = p.run(&["scan", "--all", "--json"]);
+    assert!(ok, "{json}");
+    candidates(&json).iter().map(|c| c["id"].as_str().unwrap().to_string()).collect()
+}
+
+fn write(p: &Project, rel: &str, text: impl AsRef<[u8]>) {
+    let path = p.0.join(rel);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(path, text).unwrap();
+}
+
+/// Files that something reaches without writing their file name: a Ruby class by its constant, a view
+/// by its dotted name, a React Native screen by the name without .ios.
+#[test]
+fn files_reached_by_constant_view_name_or_platform_are_not_dead() {
+    let p = Project::new("file-names");
+    write(&p, "src/payment_processor.rb", "class PaymentProcessor\n  def self.call\n    1\n  end\nend\n");
+    write(&p, "src/checkout.rb", "def checkout\n  PaymentProcessor.call\nend\n");
+    write(&p, "src/orphan_thing.rb", "class OrphanThing\n  def go\n    2\n  end\nend\n");
+    write(&p, "ui/Button.ios.js", "export default function Button() { return 1 }\n");
+    write(&p, "ui/screen.js", "import Button from './Button'\nexport const screen = () => Button()\n");
+    write(&p, "resources/views/show.blade.php", "<h1>{{ $post }}</h1>\n");
+    write(&p, "resources/routes.php", "<?php\nfunction show_post() { return view('posts.show'); }\n");
+    let found = ids(&p);
+    let has = |id: &str| found.iter().any(|f| f == id);
+    assert!(!has("file:src/payment_processor.rb"), "{found:?}");
+    assert!(!has("file:ui/Button.ios.js"), "{found:?}");
+    assert!(!has("file:resources/views/show.blade.php"), "{found:?}");
+    assert!(has("file:src/orphan_thing.rb"), "a file nobody names is still found: {found:?}");
+}
+
+/// Code that is read but not UTF-8, a folder that merely happens to be called env, and a script with no
+/// extension all use things: a dependency or a helper they name must not look unused.
+#[test]
+fn what_odd_files_and_folders_use_stays() {
+    let p = Project::new("odd-files");
+    write(
+        &p,
+        "package.json",
+        r#"{
+  "name": "x",
+  "private": true,
+  "dependencies": {
+    "left-pad": "1.3.0",
+    "commander": "12.0.0",
+    "unused-thing": "1.0.0",
+    "@emotion/react": "11.0.0",
+    "@mui/material": "5.0.0"
+  }
+}
+"#,
+    );
+    write(&p, "src/legacy.js", b"// caf\xe9\nconst pad = require('left-pad');\n");
+    write(&p, "bin/cli", "#!/usr/bin/env node\nrequire('commander');\n");
+    write(&p, "src/env/index.js", "import { slugify } from '../utils/slugify';\nexport const env = slugify('x');\n");
+    write(&p, "src/utils/slugify.js", "export function slugify(s) { return s; }\n");
+    let found = ids(&p);
+    let has = |id: &str| found.iter().any(|f| f.ends_with(id));
+    assert!(!has(":left-pad"), "named in a latin-1 file: {found:?}");
+    assert!(!has(":commander"), "named in an extensionless script: {found:?}");
+    assert!(!has(":@emotion/react"), "a peer of @mui/material: {found:?}");
+    assert!(has(":unused-thing"), "still found: {found:?}");
+    assert!(!found.iter().any(|f| f == "file:src/utils/slugify.js"), "src/env is code, not build output: {found:?}");
+}
+
+/// A virtualenv is not the project, wherever it sits and whatever manifest is beside it.
+#[test]
+fn a_virtualenv_is_not_scanned() {
+    let p = Project::new("venv");
+    write(&p, "backend/requirements.txt", "flask\n");
+    write(&p, "backend/env/pyvenv.cfg", "home = /usr/bin\n");
+    write(&p, "backend/env/lib/site-packages/foo/util.py", "def helper():\n    return 1\n");
+    write(&p, "backend/app.py", "print('hi')\n");
+    let found = ids(&p);
+    assert!(!found.iter().any(|f| f.contains("site-packages")), "{found:?}");
+}
+
+/// After a cut is killed, undo puts its files back and leaves the last finished run alone.
+#[test]
+fn undo_after_a_killed_cut_does_not_undo_the_run_before_it() {
+    let p = Project::new("killed");
+    let (ok, out) = p.run(&["cut", "--", "python", "-c", "pass"]);
+    assert!(ok, "{out}");
+    let finished = p.read("lib.py");
+    // a second cut that never got to say it was done: its journal is there, the state doesn't know it
+    let undo = p.0.join(".shrink/undo/2");
+    fs::create_dir_all(&undo).unwrap();
+    fs::write(undo.join("lib.py"), "ORIGINAL\n").unwrap();
+    fs::write(undo.join("unfinished.shrink-journal"), r#"{"lib.py":true}"#).unwrap();
+    let (_, status) = p.run(&["status"]);
+    assert!(status.contains("interrupted"), "{status}");
+    let (ok, out) = p.run(&["undo"]);
+    assert!(ok, "{out}");
+    assert_eq!(p.read("lib.py"), "ORIGINAL\n");
+    let (_, status) = p.run(&["status"]);
+    assert!(!status.contains("interrupted"), "{status}");
+    assert!(!status.contains("undone"), "the finished run must stay: {status}");
+    assert_ne!(finished, "ORIGINAL\n");
+}
+
+/// A docs page called constraints.txt is prose, and a go.mod replace line is not a dependency.
+#[test]
+fn prose_and_replace_lines_are_not_dependencies() {
+    let p = Project::new("not-deps");
+    write(
+        &p,
+        "docs/ref/constraints.txt",
+        "Constraints\n===========\n\nA constraint is a rule.\ntimespan is a word here.\n",
+    );
+    write(&p, "go.mod", "module x\n\ngo 1.22\n\nrequire github.com/a/b v1.0.0\n\nreplace github.com/a/b => ../b\n");
+    let (ok, json) = p.run(&["scan", "--all", "--json"]);
+    assert!(ok, "{json}");
+    let v: serde_json::Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(v["metrics"]["deps"], 1, "{json}");
+    assert!(!json.contains("constraints.txt"), "{json}");
+}
+
 fn mcp(dir: &Path, messages: &[serde_json::Value]) -> Vec<serde_json::Value> {
     let mut child =
         Command::new(BIN).arg("mcp").current_dir(dir).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();

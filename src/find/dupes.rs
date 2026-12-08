@@ -3,9 +3,9 @@
 
 use crate::index::Index;
 use crate::lang::Kind;
-use crate::util;
+use crate::util::{self, FastMap};
+use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 
 const MIN_LINES: usize = 6;
 const MIN_CHARS: usize = 160;
@@ -40,47 +40,82 @@ pub struct DupeGroup {
     pub copies: Vec<Copy>,
 }
 
-/// Code with whitespace squeezed out and its own name replaced, so two copies under different names match.
-fn normalize(text: &str, name: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    let mut word = String::new();
-    let flush = |word: &mut String, out: &mut String| {
-        if !word.is_empty() {
-            out.push_str(if word.as_str() == name { "\u{1}" } else { word.as_str() });
-            out.push(' ');
-            word.clear();
-        }
-    };
-    for c in text.chars() {
+/// Appends code with whitespace squeezed out and its own name replaced, so two copies under different names match.
+fn normalize_into(text: &str, name: &str, out: &mut String) {
+    fn push_word(out: &mut String, word: &str, name: &str) {
+        out.push_str(if word == name { "\u{1}" } else { word });
+        out.push(' ');
+    }
+    let mut word_start = None;
+    for (i, c) in text.char_indices() {
         if crate::lex::is_word(c) {
-            word.push(c);
-        } else {
-            flush(&mut word, &mut out);
-            if !c.is_whitespace() {
-                out.push(c);
+            word_start.get_or_insert(i);
+            continue;
+        }
+        if let Some(start) = word_start.take() {
+            push_word(out, &text[start..i], name);
+        }
+        if !c.is_whitespace() {
+            out.push(c);
+        }
+    }
+    if let Some(start) = word_start {
+        push_word(out, &text[start..], name);
+    }
+}
+
+#[cfg(test)]
+fn normalize(text: &str, name: &str) -> String {
+    let mut out = String::new();
+    normalize_into(text, name, &mut out);
+    out
+}
+
+/// Groups of two or more members that share a key, in the order their first member appears.
+fn repeated<T>(keyed: impl IntoIterator<Item = (u64, T)>) -> Vec<Vec<T>> {
+    let mut seen: FastMap<u64, usize> = FastMap::default();
+    let mut groups: Vec<Vec<T>> = Vec::new();
+    for (key, member) in keyed {
+        match seen.get(&key) {
+            Some(&g) => groups[g].push(member),
+            None => {
+                seen.insert(key, groups.len());
+                groups.push(vec![member]);
             }
         }
     }
-    flush(&mut word, &mut out);
-    out
+    groups.retain(|g| g.len() > 1);
+    groups
 }
 
 pub fn find(ix: &Index) -> Vec<DupeGroup> {
     let mut groups: Vec<DupeGroup> = Vec::new();
 
     // whole files
-    let mut by_text: HashMap<u64, Vec<usize>> = HashMap::new();
-    for (fi, file) in ix.files.iter().enumerate() {
-        let e = &file.entry;
-        if e.lang.is_none() || e.generated || file.line_count() < MIN_LINES {
+    let hashes: Vec<Option<u64>> = ix
+        .files
+        .par_iter()
+        .map_init(String::new, |buf, file| {
+            let e = &file.entry;
+            if e.lang.is_none() || e.generated || file.line_count() < MIN_LINES {
+                return None;
+            }
+            buf.clear();
+            normalize_into(file.refs(), "", buf);
+            // a file of comments, or an empty __init__.py, is the same as every other one
+            (buf.len() >= MIN_CHARS).then(|| util::fast_hash(buf.as_bytes()))
+        })
+        .collect();
+    let mut whole = vec![false; ix.files.len()];
+    for files in repeated(hashes.iter().enumerate().filter_map(|(fi, h)| h.map(|h| (h, fi)))) {
+        // tests are never touched: a copy that only tests have is nobody's to merge
+        if files.iter().all(|fi| ix.files[*fi].entry.test) {
             continue;
         }
-        by_text.entry(util::hash(normalize(file.refs(), "").as_bytes())).or_default().push(fi);
-    }
-    let mut whole: Vec<usize> = Vec::new();
-    for files in by_text.into_values().filter(|f| f.len() > 1) {
         let lines = ix.files[files[0]].line_count();
-        whole.extend(&files);
+        for &fi in &files {
+            whole[fi] = true;
+        }
         groups.push(DupeGroup {
             kind: "file".into(),
             lines,
@@ -94,25 +129,34 @@ pub fn find(ix: &Index) -> Vec<DupeGroup> {
     }
 
     // definitions
-    let mut by_body: HashMap<u64, Vec<(usize, usize)>> = HashMap::new();
-    for (fi, file) in ix.files.iter().enumerate() {
-        if file.entry.generated || whole.contains(&fi) {
-            continue;
-        }
-        for (di, d) in file.defs.iter().enumerate() {
-            if !matches!(d.kind, Kind::Function | Kind::Method | Kind::Type) || d.end - d.line + 1 < MIN_LINES {
-                continue;
+    let bodies: Vec<Vec<(u64, (usize, usize))>> = ix
+        .files
+        .par_iter()
+        .enumerate()
+        .map_init(String::new, |buf, (fi, file)| {
+            if file.entry.generated || whole[fi] {
+                return Vec::new();
             }
-            // the name is only replaced on its own line: f() { g.f() } and h() { g.h() } are different code
-            let text = file.lines(d.line, d.end);
-            let (head, rest) = text.split_once('\n').unwrap_or((text, ""));
-            let body = normalize(head, &d.name) + &normalize(rest, "");
-            if body.len() >= MIN_CHARS {
-                by_body.entry(util::hash(body.as_bytes())).or_default().push((fi, di));
+            let mut found = Vec::new();
+            for (di, d) in file.defs.iter().enumerate() {
+                if !matches!(d.kind, Kind::Function | Kind::Method | Kind::Type) || d.end - d.line + 1 < MIN_LINES {
+                    continue;
+                }
+                // the name is only replaced on its own line: f() { g.f() } and h() { g.h() } are different code
+                let text = file.lines(d.line, d.end);
+                let (head, rest) = text.split_once('\n').unwrap_or((text, ""));
+                buf.clear();
+                normalize_into(head, &d.name, buf);
+                normalize_into(rest, "", buf);
+                if buf.len() >= MIN_CHARS {
+                    found.push((util::fast_hash(buf.as_bytes()), (fi, di)));
+                }
             }
-        }
-    }
-    let mut code: Vec<Vec<(usize, usize)>> = by_body.into_values().filter(|g| g.len() > 1).collect();
+            found
+        })
+        .collect();
+    let mut code = repeated(bodies.into_iter().flatten());
+    code.retain(|g| g.iter().any(|(fi, _)| !ix.files[*fi].entry.test));
     // biggest first, so a duplicated class hides its duplicated methods
     code.sort_by_key(|g| std::cmp::Reverse(ix.files[g[0].0].defs[g[0].1].end - ix.files[g[0].0].defs[g[0].1].line));
     let mut covered: Vec<(usize, usize, usize)> = Vec::new();
