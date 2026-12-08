@@ -215,7 +215,7 @@ fn put_back(root: &Path, changed: &[(String, Option<String>, bool)]) -> Result<(
 
 /// Hands the task to an agent and keeps its work only if the check agrees.
 pub fn work(ctx: &mut Ctx, agent: &str, attempts: usize, library: Option<bool>) -> Result<AgentOutcome> {
-    let scanned = scan::scan(&ctx.root, library)?;
+    let scanned = scan::scan(&ctx.root, library, &ctx.state.exclude)?;
     let before = scanned.metrics;
     if write_task(ctx, &scanned)?.is_none() {
         ui::ok("nothing left that needs an agent");
@@ -273,7 +273,7 @@ pub fn work(ctx: &mut Ctx, agent: &str, attempts: usize, library: Option<bool>) 
             for (path, text, _) in &changed {
                 rec.backup_text(path, text.as_deref())?;
             }
-            let after = scan::scan(&ctx.root, library)?.metrics;
+            let after = scan::scan(&ctx.root, library, &ctx.state.exclude)?.metrics;
             if ctx.state.baseline.is_none() {
                 ctx.state.baseline =
                     Some(Baseline { metrics: before, tests: base.tests, size: size_before, at: util::now() });

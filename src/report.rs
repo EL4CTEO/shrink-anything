@@ -177,7 +177,7 @@ pub fn report(ctx: &Ctx, library: Option<bool>) -> Result<Report> {
         .baseline
         .as_ref()
         .context("nothing has been cut yet: run shrink-anything cut -- <your test command> first")?;
-    let after = scan::scan(&ctx.root, library)?.metrics;
+    let after = scan::scan(&ctx.root, library, &ctx.state.exclude)?.metrics;
     let count = |kind: CandKind| ctx.live_runs().flat_map(|r| r.cuts.iter()).filter(|c| c.kind == kind).count();
     let last = ctx.live_runs().last();
     let mut r = Report {

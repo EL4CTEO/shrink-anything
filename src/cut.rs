@@ -305,7 +305,7 @@ pub fn cut(ctx: &mut Ctx, opts: &Opts) -> Result<Outcome> {
     ctx.save()?;
     let base = baseline(ctx)?;
     let size_before = ctx.measure_size();
-    let mut scanned = scan::scan(&ctx.root, opts.library)?;
+    let mut scanned = scan::scan(&ctx.root, opts.library, &ctx.state.exclude)?;
     let before = scanned.metrics;
     let run_id = ctx.next_run();
     let mut rec = Recorder::new(ctx, run_id);
@@ -362,7 +362,7 @@ pub fn cut(ctx: &mut Ctx, opts: &Opts) -> Result<Outcome> {
             break;
         }
         kept_all.extend(kept.iter().map(|i| candidates[*i].clone()));
-        scanned = scan::scan(&gate.ctx.root, opts.library)?;
+        scanned = scan::scan(&gate.ctx.root, opts.library, &gate.ctx.state.exclude)?;
     }
     let tidied =
         if opts.only.is_empty() || opts.only.contains(&CandKind::Dep) { go_mod_tidy(&mut gate, &mut rec)? } else { 0 };
@@ -395,7 +395,7 @@ pub fn cut(ctx: &mut Ctx, opts: &Opts) -> Result<Outcome> {
             run: None,
         });
     }
-    let after = scan::scan(&ctx.root, opts.library)?.metrics;
+    let after = scan::scan(&ctx.root, opts.library, &ctx.state.exclude)?.metrics;
     let size_after = ctx.measure_size();
     let mut cuts: Vec<CutRecord> = kept_all
         .iter()

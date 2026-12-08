@@ -4,7 +4,8 @@ use crate::candidate::{CandKind, Candidate, Edit, Tier};
 use crate::find::{self, dupes::DupeGroup};
 use crate::index::Index;
 use crate::walk::Role;
-use anyhow::Result;
+use anyhow::{Context, Result};
+use ignore::gitignore::{Gitignore, GitignoreBuilder};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -125,14 +126,32 @@ fn drop_nested(candidates: &mut Vec<Candidate>) {
     candidates.retain(|_| keep.next().unwrap_or(true));
 }
 
+/// Paths the user keeps out of reach, in .gitignore syntax. None: nothing excluded.
+fn excluder(root: &Path, patterns: &[String]) -> Result<Option<Gitignore>> {
+    if patterns.is_empty() {
+        return Ok(None);
+    }
+    let mut builder = GitignoreBuilder::new(root);
+    for pattern in patterns {
+        builder.add_line(None, pattern).with_context(|| format!("bad --exclude pattern {pattern:?}"))?;
+    }
+    Ok(Some(builder.build()?))
+}
+
 /// library: Some(true) treats the project as a library, Some(false) as an app, None guesses per language.
-pub fn scan(root: &Path, library: Option<bool>) -> Result<Scan> {
+/// exclude: .gitignore-style patterns. Excluded files are still read for mentions, but nothing in them
+/// (or edited together with them) is reported, and no duplicate group touches them.
+pub fn scan(root: &Path, library: Option<bool>, exclude: &[String]) -> Result<Scan> {
+    let excluded = excluder(root, exclude)?;
+    let is_excluded =
+        |rel: &str| excluded.as_ref().is_some_and(|g| g.matched_path_or_any_parents(rel, false).is_ignore());
     let ix = Index::build(root, library)?;
     let (dep_count, mut candidates) = find::deps::find(&ix)?;
     candidates.extend(find::files::find(&ix)?);
     candidates.extend(find::symbols::find(&ix));
     let (dead_assets, same_assets) = find::assets::find(&ix)?;
     candidates.extend(dead_assets);
+    candidates.retain(|c| !is_excluded(&c.path) && !c.edits.iter().any(|e| is_excluded(e.path())));
     drop_nested(&mut candidates);
     candidates.sort_by(|a, b| {
         (a.tier, a.kind as u8, std::cmp::Reverse(a.lines as u64 + a.bytes), &a.path, a.line).cmp(&(
@@ -148,5 +167,6 @@ pub fn scan(root: &Path, library: Option<bool>) -> Result<Scan> {
         if ix.lib.all { vec!["everything".to_string()] } else { ix.lib.langs.iter().map(|l| l.to_string()).collect() };
     let mut duplicates = find::dupes::find(&ix);
     duplicates.extend(same_assets);
+    duplicates.retain(|d| !d.copies.iter().any(|c| is_excluded(&c.path)));
     Ok(Scan { metrics, languages, library, candidates, duplicates })
 }

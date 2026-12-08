@@ -27,6 +27,8 @@ You handle what needs judgment. The same steps are MCP tools: `shrink_scan`, `sh
 6. **Report**: `shrink-anything report`. Tell the user lines, files, dependencies and tokens before and after,
    and how to undo (`shrink-anything undo`, or `--all`). Optional: `weigh dist`, `status`, `doctor`.
 
+Protected paths: `--exclude <glob>` (repeatable, `.gitignore` syntax) on `scan` and `cut` keeps matching files out of every report and edit. Names that only a doc mentions are listed as risky, with the doc as the reason.
+
 Mode: `--lib` keeps public names (library); `--app` treats the repo as an application. Default is guessed per language.
 
 ## Don't

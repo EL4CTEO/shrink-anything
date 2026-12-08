@@ -72,6 +72,9 @@ struct CutArgs {
     /// Only these kinds: code, file, dep, asset
     #[arg(long, value_delimiter = ',')]
     only: Vec<CandKind>,
+    /// Never report or edit paths matching this glob (.gitignore syntax, repeatable): --exclude 'games/' --exclude '*.lock.py'
+    #[arg(long)]
+    exclude: Vec<String>,
     /// Stop after this many runs of the check
     #[arg(long, default_value_t = 40)]
     max_runs: usize,
@@ -112,6 +115,9 @@ enum Cmd {
         /// List every candidate, with why
         #[arg(long)]
         all: bool,
+        /// Leave out paths matching this glob (.gitignore syntax, repeatable)
+        #[arg(long)]
+        exclude: Vec<String>,
         #[command(flatten)]
         mode: Mode,
     },
@@ -185,6 +191,9 @@ fn configure(ctx: &mut Ctx, command: Vec<String>, cut: &CutArgs) {
     if !cut.size.is_empty() {
         ctx.state.size = cut.size.clone();
     }
+    if !cut.exclude.is_empty() {
+        ctx.state.exclude = cut.exclude.clone();
+    }
     if cut.fix.is_some() {
         ctx.state.fix = cut.fix.clone();
     }
@@ -202,7 +211,7 @@ fn options(cut: &CutArgs, mode: &Mode) -> cut::Opts {
 
 /// Writes the task for whatever the cut left, and says how to hand it over.
 fn leftovers(ctx: &Ctx, library: Option<bool>) -> Result<()> {
-    let scanned = scan::scan(&ctx.root, library)?;
+    let scanned = scan::scan(&ctx.root, library, &ctx.state.exclude)?;
     if let Some(path) = agent::write_task(ctx, &scanned)? {
         ui::line(format!(
             "  left for a reviewer: {} duplicates, {} to look at ({})",
@@ -219,8 +228,9 @@ fn run(cmd: Cmd, root: &Path) -> Result<()> {
     if matches!(cmd, Cmd::Mcp) {
         return mcp::serve();
     }
-    if let Cmd::Scan { json: true, mode, .. } = &cmd {
-        println!("{}", serde_json::to_string_pretty(&scan::scan(root, mode.library())?)?);
+    if let Cmd::Scan { json: true, mode, exclude, .. } = &cmd {
+        let exclude = if exclude.is_empty() { Ctx::open(root)?.state.exclude } else { exclude.clone() };
+        println!("{}", serde_json::to_string_pretty(&scan::scan(root, mode.library(), &exclude)?)?);
         return Ok(());
     }
     ui::banner();
@@ -243,8 +253,9 @@ fn run(cmd: Cmd, root: &Path) -> Result<()> {
             }
             Ok(())
         }
-        Cmd::Scan { all, mode, .. } => {
-            show::scan(&scan::scan(root, mode.library())?, all, !ctx.state.check.is_empty());
+        Cmd::Scan { all, mode, exclude, .. } => {
+            let exclude = if exclude.is_empty() { &ctx.state.exclude } else { &exclude };
+            show::scan(&scan::scan(root, mode.library(), exclude)?, all, !ctx.state.check.is_empty());
             Ok(())
         }
         Cmd::Cut { cut, mode, command } => {
@@ -266,7 +277,7 @@ fn run(cmd: Cmd, root: &Path) -> Result<()> {
             Ok(())
         }
         Cmd::Task { agent: None, mode, .. } => {
-            let scanned = scan::scan(root, mode.library())?;
+            let scanned = scan::scan(root, mode.library(), &ctx.state.exclude)?;
             match agent::write_task(&ctx, &scanned)? {
                 Some(path) => {
                     ui::ok(format!("wrote {}: hand it to your agent, then run shrink-anything verify", path.display()));
@@ -318,6 +329,11 @@ mod tests {
         let Cmd::Cut { cut, command, .. } = cli.cmd else { panic!("not cut") };
         assert_eq!(command, ["npm", "test"]);
         assert_eq!(cut.only, [CandKind::Symbol, CandKind::Dep]);
+        let cli =
+            Cli::try_parse_from(["shrink-anything", "cut", "--exclude", "games/", "--exclude", "*.lock.py", "--", "x"])
+                .unwrap();
+        let Cmd::Cut { cut, .. } = cli.cmd else { panic!("not cut") };
+        assert_eq!(cut.exclude, ["games/", "*.lock.py"]);
         assert!(Cli::try_parse_from(["shrink-anything", "go"]).is_err(), "go needs a check");
         assert!(Cli::try_parse_from(["shrink-anything", "scan", "--lib", "--app"]).is_err());
         assert!(matches!(

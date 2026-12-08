@@ -61,6 +61,9 @@ pub struct State {
     /// A shell line run after every edit, before the check (a formatter, an import fixer).
     #[serde(default)]
     pub fix: Option<String>,
+    /// Paths (.gitignore syntax) that are never reported or edited.
+    #[serde(default)]
+    pub exclude: Vec<String>,
     /// Build outputs to weigh before and after.
     #[serde(default)]
     pub size: Vec<String>,
