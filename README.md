@@ -42,7 +42,9 @@ Or step by step:
 | `report` | markdown + SVG card for your PR |
 | `status` · `doctor` | current state · installed parsers, package managers, agents |
 
-`scan` and `cut` take `--exclude <glob>` (repeatable, `.gitignore` syntax) for paths that must never be reported or edited, e.g. `cut --exclude 'games/' --exclude 'contracts/*.sol' -- npm test`. Excluded files still count as users of the code they call. `cut` remembers the list for the commands after it.
+`scan` and `cut` take `--exclude <glob>` (repeatable, `.gitignore` syntax) for paths that must never be reported or edited, e.g. `cut --exclude 'games/' --exclude 'contracts/*.sol' -- npm test`. Excluded files still count as users of the code they call. `cut` remembers the list for the commands after it. `go` takes it too.
+
+`cut` and `go` also take `--only code,file,dep,asset`, `--fix "<cmd>"` (a formatter or import fixer, run after each edit and before the check), `--max-runs N` (default 40), `--rounds N` (default 4) and `--size <path>`. `go` and `task` take `--attempts N`. `undo --force` restores files edited since the cut. `-C <dir>` picks the project folder for any command.
 
 `--agent` takes `claude`, `codex`, or any command that reads a prompt on stdin. Without it, hand `.shrink/TASK.md` to any agent.
 

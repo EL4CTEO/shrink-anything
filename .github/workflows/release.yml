@@ -91,8 +91,9 @@ jobs:
         with:
           pattern: bin-*
           path: dist
+      # staged, not published: approve them with `npm stage list` and `npm stage approve <id>` (asks for 2FA)
       - if: env.NODE_AUTH_TOKEN != ''
-        run: node npm/publish.mjs "${GITHUB_REF_NAME#v}" dist
+        run: node npm/publish.mjs "${GITHUB_REF_NAME#v}" dist --stage
 
   crates:
     needs: build

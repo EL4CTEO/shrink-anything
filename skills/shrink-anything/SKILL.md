@@ -29,6 +29,8 @@ You handle what needs judgment. The same steps are MCP tools: `shrink_scan`, `sh
 
 Protected paths: `--exclude <glob>` (repeatable, `.gitignore` syntax) on `scan` and `cut` keeps matching files out of every report and edit. Names that only a doc mentions are listed as risky, with the doc as the reason.
 
+Narrowing: `--only code,file,dep,asset` limits the kinds; `--fix "<cmd>"` runs a formatter or import fixer after each edit, before the check. `undo --force` restores files edited since the cut.
+
 Mode: `--lib` keeps public names (library); `--app` treats the repo as an application. Default is guessed per language.
 
 ## Don't
