@@ -16,6 +16,50 @@ use regex::Regex;
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
+/// Names that Next, SvelteKit, Remix and friends read from a module's exports: nothing in the repo calls them.
+const FRAMEWORK_EXPORTS: &[&str] = &[
+    "metadata",
+    "dynamic",
+    "revalidate",
+    "runtime",
+    "dynamicParams",
+    "fetchCache",
+    "preferredRegion",
+    "maxDuration",
+    "generateStaticParams",
+    "generateMetadata",
+    "generateViewport",
+    "viewport",
+    "GET",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE",
+    "HEAD",
+    "OPTIONS",
+    "handle",
+    "handleError",
+    "handleFetch",
+    "load",
+    "actions",
+    "prerender",
+    "ssr",
+    "csr",
+    "trailingSlash",
+    "getStaticProps",
+    "getServerSideProps",
+    "getStaticPaths",
+    "loader",
+    "action",
+    "links",
+    "meta",
+    "headers",
+    "ErrorBoundary",
+    "HydrateFallback",
+    "middleware",
+    "config",
+];
+
 enum Verdict {
     Safe,
     Risky(&'static str),
@@ -67,6 +111,15 @@ fn verdict(ix: &Index, file: &Parsed, d: &Def) -> Verdict {
     if ix.prefixes.iter().any(|p| name.starts_with(p.as_str())) {
         return Verdict::Keep; // "handle_" + x somewhere builds names like this one
     }
+    if ix.suffixes.iter().any(|s| name.ends_with(s.as_str())) {
+        return Verdict::Keep; // x + "_exporter" somewhere builds names like this one
+    }
+    if matches!(spec.name, "JavaScript" | "TypeScript")
+        && d.header.starts_with("export")
+        && FRAMEWORK_EXPORTS.contains(&name)
+    {
+        return Verdict::Keep;
+    }
     if ["Test", "Tests", "TestCase", "Spec"].iter().any(|s| name.ends_with(s)) || d.header.contains("export default") {
         return Verdict::Keep; // run by a test runner, or imported under whatever name the importer picks
     }
@@ -80,6 +133,11 @@ fn verdict(ix: &Index, file: &Parsed, d: &Def) -> Verdict {
     }
     if d.kind == Kind::Const && (d.indent > 0 || has_side_effects(file.lines_code(d.line, d.end))) {
         return Verdict::Keep;
+    }
+    if matches!(spec.name, "Lua" | "Luau")
+        && (d.header.contains(&format!(".{name}")) || d.header.contains(&format!(":{name}")))
+    {
+        return Verdict::Risky("a field of a table: code outside this repo may call it by name");
     }
     let lib = ix.lib.is(spec.name);
     let private = match spec.private {

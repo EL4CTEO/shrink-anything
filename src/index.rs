@@ -80,13 +80,15 @@ pub struct Index {
     /// The part of counts that comes from files that declare dependencies: naming a package there isn't using it.
     pub manifest_counts: FastMap<String, u32>,
     pub prefixes: FastSet<String>,
+    /// Ends of names built at run time: "_exporter" in name + "_exporter".
+    pub suffixes: FastSet<String>,
     /// Folder names that appear in path-like strings: loaded by path, not by import.
     pub path_names: FastSet<String>,
     pub lib: Lib,
 }
 
 /// Lexes one file: its definitions, plus the dynamic name prefixes and path parts its strings hold.
-fn parse(entry: FileEntry) -> (Parsed, Vec<String>, Vec<String>) {
+fn parse(entry: FileEntry) -> (Parsed, Strings) {
     let Some(lang) = entry.lang else {
         let parsed = Parsed {
             entry,
@@ -96,7 +98,7 @@ fn parse(entry: FileEntry) -> (Parsed, Vec<String>, Vec<String>) {
             line_at: Vec::new(),
             dynamic: false,
         };
-        return (parsed, Vec::new(), Vec::new());
+        return (parsed, Strings::default());
     };
     let lexed = lex::lex(&entry.text, lang.spec);
     let raw: Vec<&str> = entry.text.split('\n').collect();
@@ -107,7 +109,15 @@ fn parse(entry: FileEntry) -> (Parsed, Vec<String>, Vec<String>) {
     line_at.extend(memchr::memchr_iter(b'\n', entry.text.as_bytes()).map(|i| i + 1));
     let dynamic = lang.spec.dynamic.iter().any(|m| lexed.code.contains(m));
     let parsed = Parsed { entry, code: lexed.code, refs: lexed.refs, defs, line_at, dynamic };
-    (parsed, lexed.prefixes, lexed.path_parts)
+    (parsed, Strings { prefixes: lexed.prefixes, suffixes: lexed.suffixes, path_parts: lexed.path_parts })
+}
+
+/// What a file's strings say about names and folders reached at run time.
+#[derive(Default)]
+struct Strings {
+    prefixes: Vec<String>,
+    suffixes: Vec<String>,
+    path_parts: Vec<String>,
 }
 
 /// How often each identifier appears, across the project and in the files that declare dependencies.
@@ -183,10 +193,12 @@ impl Index {
         let parsed: Vec<_> = walked.files.into_par_iter().map(parse).collect();
         let mut files = Vec::with_capacity(parsed.len());
         let mut prefixes = FastSet::default();
+        let mut suffixes = FastSet::default();
         let mut path_names = FastSet::default();
-        for (file, file_prefixes, parts) in parsed {
-            prefixes.extend(file_prefixes);
-            path_names.extend(parts);
+        for (file, strings) in parsed {
+            prefixes.extend(strings.prefixes);
+            suffixes.extend(strings.suffixes);
+            path_names.extend(strings.path_parts);
             files.push(file);
         }
         let Counts { all: counts, manifest: manifest_counts } = files
@@ -207,6 +219,7 @@ impl Index {
             counts,
             manifest_counts,
             prefixes,
+            suffixes,
             path_names,
             lib,
         })

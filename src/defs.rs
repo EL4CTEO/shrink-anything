@@ -282,6 +282,8 @@ fn decorator(raw: &str) -> Option<Decor> {
         &t[1..]
     } else if t.starts_with("template") {
         "template"
+    } else if t.starts_with("__attribute__") {
+        "attribute" // C: __attribute__((constructor)) runs the function below it
     } else {
         return None;
     };
@@ -348,15 +350,50 @@ fn parent_of(code: &[&str], line: usize, indent: usize) -> String {
     if indent == 0 {
         return String::new();
     }
-    code[..line]
-        .iter()
-        .rev()
-        .find(|l| {
-            let t = l.trim();
-            !t.is_empty() && t != "{" && indent_of(l) < indent
-        })
-        .map(|l| l.trim().to_string())
-        .unwrap_or_default()
+    let Some(at) = code[..line].iter().rposition(|l| {
+        let t = l.trim();
+        !t.is_empty() && t != "{" && indent_of(l) < indent
+    }) else {
+        return String::new();
+    };
+    // a header written over several lines (`impl<T> Drop for G<T>` / `where` / `T: Send,`): keep the lines
+    // above a `where` or a `for`, where the word that says what the parent is
+    let mut parent = code[at].trim().to_string();
+    let mut up = at;
+    while up > 0 && ["where", "for "].iter().any(|w| code[up].trim_start().starts_with(w)) {
+        up -= 1;
+        let t = code[up].trim();
+        if t.is_empty() {
+            break;
+        }
+        parent = format!("{t} {parent}");
+    }
+    parent
+}
+
+/// Whether other code sits on the lines of a brace-delimited definition: `function dead(){}function live(){}`
+/// or `const a = 1, b = 2;`. Edits take whole lines, so they would take that code along.
+fn shares_its_lines(code: &[&str], line: usize, end: usize, declarators: bool) -> bool {
+    let mut depth = 0i32;
+    for text in &code[line..=end.min(code.len() - 1)] {
+        for (i, ch) in text.char_indices() {
+            match ch {
+                '(' | '[' | '{' => depth += 1,
+                ')' | ']' => depth -= 1,
+                '}' => {
+                    depth -= 1;
+                    // `}` that closes the definition, with more code after it; a body that starts (`): {a: T} {`) is fine
+                    let rest = text[i + 1..].trim_start_matches(|c: char| c.is_whitespace() || c == ';');
+                    if depth == 0 && !rest.is_empty() && !rest.starts_with('{') {
+                        return true;
+                    }
+                }
+                ',' if depth == 0 && declarators => return true,
+                _ => {}
+            }
+        }
+    }
+    false
 }
 
 /// Every definition in a file. raw and code are the same lines, before and after blanking.
@@ -402,6 +439,14 @@ pub fn find(lang: &Lang, raw: &[&str], code: &[&str]) -> Vec<Def> {
                 (Block::End, _) => end_span(code, i),
             };
             let Some(end) = end else { continue };
+            if matches!(spec.block, Block::Brace) {
+                let first = t.trim_start_matches("export ").trim_start();
+                let declares = matches!(spec.name, "JavaScript" | "TypeScript" | "Go")
+                    && ["const ", "let ", "var "].iter().any(|k| first.starts_with(k));
+                if shares_its_lines(code, i, end, declares) {
+                    continue;
+                }
+            }
             seen.push(name);
             let indent = indent_of(line);
             let (start, decor) = extend_up(raw, code, i);
@@ -454,6 +499,29 @@ mod tests {
             spans("m.py", src),
             [("a".to_string(), 2, 9), ("b".to_string(), 12, 12), ("X_MAX".to_string(), 13, 15)]
         );
+    }
+
+    #[test]
+    fn a_definition_that_shares_its_line_is_left_alone() {
+        let names = |file: &str, text: &str| defs(file, text).into_iter().map(|d| d.name).collect::<Vec<_>>();
+        // cutting the line would take the other one along
+        assert_eq!(names("a.js", "export const dead = () => 1, live = () => 2;\n"), Vec::<String>::new());
+        assert_eq!(names("a.js", "function dead(){}function live(){}\n"), Vec::<String>::new());
+        assert_eq!(names("a.go", "var wide, high = 1, 2\n"), Vec::<String>::new());
+        // alone on its lines, or with a body that opens after a type: still a definition
+        assert_eq!(names("a.js", "function dead() {\n  return 1;\n}\n"), ["dead"]);
+        assert_eq!(names("a.ts", "function dead(): { a: number } {\n  return { a: 1 };\n}\n"), ["dead"]);
+        assert_eq!(names("a.js", "const dead = (a, b) => a + b;\n"), ["dead"]);
+    }
+
+    #[test]
+    fn the_parent_of_a_member_is_found_through_a_multi_line_header() {
+        let d = defs(
+            "a.rs",
+            "impl<T> Drop for G<T>\nwhere\n    T: Send,\n{\n    fn drop(&mut self) {\n        let _ = 1;\n    }\n}\n",
+        );
+        let drop = d.iter().find(|d| d.name == "drop").unwrap();
+        assert!(drop.parent.contains("impl<T> Drop for G<T>"), "{:?}", drop.parent);
     }
 
     #[test]

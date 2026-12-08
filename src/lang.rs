@@ -228,7 +228,7 @@ pub static SPECS: &[Spec] = &[
         inherits: &["("],
         file_refs: true,
         dynamic: &["globals()", "locals()", "eval(", "exec(", "fire.Fire", "getmembers", "__getattr__"],
-        syntax: &["python|python3|py", "-c", "import ast,sys;ast.parse(open(sys.argv[1],encoding='utf-8').read())"],
+        syntax: &["python|python3|py", "-c", "import ast,sys;ast.parse(open(sys.argv[1],encoding='utf-8-sig').read())"],
         ..BASE
     },
     Spec {

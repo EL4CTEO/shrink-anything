@@ -13,6 +13,8 @@ pub struct Lexed {
     pub prefixes: Vec<String>,
     /// Folder and file names that appear in path-like strings.
     pub path_parts: Vec<String>,
+    /// Ends of strings that start with _, like "_exporter": names built at run time as name + "_exporter".
+    pub suffixes: Vec<String>,
 }
 
 /// A character that can be part of a name: exactly what `\w` matches in the definition patterns,
@@ -216,9 +218,14 @@ fn string_end(b: &[u8], i: usize, spec: &Spec) -> (usize, usize) {
     (n, 1)
 }
 
-fn record(content: &str, prefixes: &mut Vec<String>, path_parts: &mut Vec<String>) {
+fn record(content: &str, prefixes: &mut Vec<String>, suffixes: &mut Vec<String>, path_parts: &mut Vec<String>) {
     if content.is_empty() || content.len() > 200 {
         return;
+    }
+    // what follows the last placeholder of "{fmt}_exporter", or a plain "_exporter" joined to a name
+    let tail = content.rsplit('}').next().unwrap_or_default();
+    if tail.starts_with('_') && tail.chars().count() >= 5 && tail.chars().all(is_word) {
+        suffixes.push(tail.to_string());
     }
     let head = content.split(['{', '$', '%', '#']).next().unwrap_or_default();
     if head.chars().count() >= 3 && head.ends_with('_') && head.chars().all(is_word) {
@@ -227,7 +234,8 @@ fn record(content: &str, prefixes: &mut Vec<String>, path_parts: &mut Vec<String
     // A folder reached by path: every folder of a glob ("plugins/*.py"), or a path that ends at a
     // folder ("./commands"). "../src/cart.ts" is an import of one file and says nothing about src.
     if content.contains(['/', '*']) || content.starts_with('.') {
-        let glob = content.contains('*');
+        // a pattern, or a template ("./locales/${lang}.js") that reads whichever file the name picks
+        let glob = content.contains(['*', '{']);
         let parts: Vec<&str> = content.split(['/', '\\']).filter(|p| !p.is_empty() && !p.starts_with('.')).collect();
         for (i, part) in parts.iter().enumerate() {
             let folder = glob || (i + 1 == parts.len() && !part.contains('.'));
@@ -259,6 +267,9 @@ fn starters(spec: &Spec) -> [bool; 256] {
     if spec.name == "Rust" {
         firsts.push(b'r');
     }
+    if spec.name == "PHP" {
+        firsts.push(b'?');
+    }
     for b in firsts {
         hot[b as usize] = true;
     }
@@ -277,16 +288,36 @@ pub fn lex(text: &str, spec: &Spec) -> Lexed {
     let mut code = b.to_vec();
     let mut refs = b.to_vec();
     let mut prefixes = Vec::new();
+    let mut suffixes = Vec::new();
     let mut path_parts = Vec::new();
+    let mut in_php = !matches!(spec.name, "PHP");
     let js = matches!(spec.name, "JavaScript" | "TypeScript");
     let rust = spec.name == "Rust";
     let lua = matches!(spec.name, "Lua" | "Luau");
     let php = spec.name == "PHP";
     let mut i = 0;
     while i < n {
+        if php && !in_php {
+            // plain HTML until the next PHP tag: neither code nor comments, so a // in a URL or an
+            // apostrophe in a sentence can't swallow the <?= call after it
+            let next = find(b, i, b"<?").unwrap_or(n);
+            blank(&mut code, i, next);
+            i = next;
+            if i < n {
+                i += 2;
+                i += if b[i..].starts_with(b"php") { 3 } else { usize::from(b[i..].starts_with(b"=")) };
+                in_php = true;
+            }
+            continue;
+        }
         let c = b[i];
         if !hot[c as usize] {
             i += 1;
+            continue;
+        }
+        if php && b[i..].starts_with(b"?>") {
+            in_php = false;
+            i += 2;
             continue;
         }
         if lua {
@@ -316,7 +347,10 @@ pub fn lex(text: &str, spec: &Spec) -> Lexed {
             let hash = *lc == "#";
             let ok = !hash || ((i == 0 || b[i - 1].is_ascii_whitespace()) && !(php && b.get(i + 1) == Some(&b'[')));
             if ok {
-                let end = line_end(b, i);
+                let mut end = line_end(b, i);
+                if php && let Some(close) = memchr::memmem::find(&b[i..end], b"?>") {
+                    end = i + close; // a // comment ends where PHP does
+                }
                 blank(&mut code, i, end);
                 blank(&mut refs, i, end);
                 i = end;
@@ -347,7 +381,7 @@ pub fn lex(text: &str, spec: &Spec) -> Lexed {
             if end >= i + 2 * q
                 && let Ok(content) = std::str::from_utf8(&b[i + q..end - q])
             {
-                record(content, &mut prefixes, &mut path_parts);
+                record(content, &mut prefixes, &mut suffixes, &mut path_parts);
             }
             blank(&mut code, i, end);
             i = end.max(i + 1);
@@ -363,7 +397,7 @@ pub fn lex(text: &str, spec: &Spec) -> Lexed {
         }
         i += 1;
     }
-    Lexed { code: text_of(code), refs: text_of(refs), prefixes, path_parts }
+    Lexed { code: text_of(code), refs: text_of(refs), prefixes, path_parts, suffixes }
 }
 
 #[cfg(test)]
@@ -438,7 +472,7 @@ mod tests {
     #[test]
     fn hash_inside_a_word_is_not_a_comment() {
         assert!(code("a.sh", "n=$# ; go\n").contains("go"));
-        assert!(code("a.php", "#[Route('/x')]\nfunction f() {}\n").contains("#["));
+        assert!(code("a.php", "<?php\n#[Route('/x')]\nfunction f() {}\n").contains("#["));
     }
 
     #[test]
@@ -449,6 +483,28 @@ mod tests {
         );
         assert_eq!(out.prefixes, ["handle_"]);
         assert_eq!(out.path_parts, ["plugins", "*plugins", "jobs"]);
+    }
+
+    #[test]
+    fn php_html_is_not_code_and_a_comment_ends_at_the_tag() {
+        // a // in a URL and an apostrophe in a sentence are text, so the calls after them stay visible
+        let out = lex(
+            "<p>See http://x.com <?= url_helper() ?></p>\n<p>don't <?= other() ?></p>\n<?php // c ?><b><?= f() ?></b>\n",
+            for_path("a.php").unwrap().spec,
+        );
+        for name in ["url_helper()", "other()", "f()"] {
+            assert!(out.refs.contains(name) && out.code.contains(name), "{name}: {}", out.code);
+        }
+        assert!(!out.code.contains("See"), "{}", out.code);
+    }
+
+    #[test]
+    fn records_name_endings_built_at_run_time() {
+        let out =
+            lex("getattr(h, f'{fmt}_exporter'); k = name + '_handler'; x = '_id'\n", for_path("a.py").unwrap().spec);
+        assert_eq!(out.suffixes, ["_exporter", "_handler"]);
+        let out = lex("import(`./locales/${lang}.js`)\n", for_path("a.js").unwrap().spec);
+        assert!(out.path_parts.contains(&"locales".to_string()), "{:?}", out.path_parts);
     }
 
     #[test]

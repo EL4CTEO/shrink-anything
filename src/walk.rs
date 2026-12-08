@@ -94,6 +94,20 @@ const LOCKFILES: &[&str] = &[
 
 /// Files that aren't code we understand, but can name a function, a file or a package.
 const TEXT_EXTS: &[&str] = &[
+    "phtml",
+    "inc",
+    "module",
+    "pyx",
+    "pxd",
+    "rhtml",
+    "handlebars",
+    "jsp",
+    "asp",
+    "asm",
+    "s",
+    "mtl",
+    "gltf",
+    "atlas",
     "styl",
     "liquid",
     "njk",
@@ -257,8 +271,7 @@ pub struct Walked {
 const ASSET_EXTS: &[&str] = &[
     "png", "jpg", "jpeg", "gif", "webp", "avif", "bmp", "ico", "svg", "tif", "tiff", "psd", "heic", "mp3", "wav",
     "ogg", "flac", "m4a", "aac", "opus", "mp4", "webm", "mov", "avi", "mkv", "ttf", "otf", "woff", "woff2", "eot",
-    "pdf", "zip", "gz", "7z", "rar", "glb", "gltf", "fbx", "obj", "blend", "ktx", "ktx2", "dds", "tga", "riv",
-    "lottie", "atlas",
+    "pdf", "zip", "gz", "7z", "rar", "glb", "fbx", "obj", "blend", "ktx", "ktx2", "dds", "tga", "riv", "lottie",
 ];
 
 const DOC_EXTS: &[&str] = &["md", "markdown", "rst", "txt", "adoc"];
@@ -338,7 +351,23 @@ pub fn is_test(rel: &str) -> bool {
     lower.starts_with("test_")
         || lower == "conftest"
         || matches!(stem, "tests" | "test")
-        || ["_test", "_tests", "_spec", ".test", ".spec", "-test", "-spec"].iter().any(|s| lower.ends_with(s))
+        || [
+            "_test",
+            "_tests",
+            "_spec",
+            ".test",
+            ".spec",
+            "-test",
+            "-spec",
+            ".test-d",
+            ".spec-d",
+            ".cy",
+            ".e2e",
+            ".bench",
+            ".benchmark",
+        ]
+        .iter()
+        .any(|s| lower.ends_with(s))
         || ["Test", "Tests", "Spec", "IT"].iter().any(|s| stem.len() > s.len() && stem.ends_with(s))
 }
 

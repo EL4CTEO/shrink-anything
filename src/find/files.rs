@@ -283,6 +283,8 @@ pub fn find(ix: &Index) -> Result<Vec<Candidate>> {
             Some("next to code that loads files by path")
         } else if file.entry.lang.is_some_and(|l| ix.lib.is(l.spec.name)) {
             Some("part of a library: its users aren't in this repo")
+        } else if hits[*plain].docs || alt.is_some_and(|a| hits[a].docs) {
+            Some("named in a doc, so it may be run or kept on purpose")
         } else {
             None
         };

@@ -131,6 +131,7 @@ fn npm_tooling(name: &str) -> bool {
         "expo",
     ];
     PREFIXES.iter().any(|p| name.starts_with(p))
+        || matches!(name, "react" | "react-dom" | "@nestjs/platform-express" | "@nestjs/platform-fastify")
         || ["@docusaurus/", "@mdx-js/", "@astrojs/", "@remix-run/", "gatsby"].iter().any(|p| name.starts_with(p))
         || ["preset", "plugin", "theme"].iter().any(|s| name.contains(s))
         || ["-loader", "-plugin", "-preset", "-config", "-transformer", "-adapter", "-polyfill"]
@@ -254,7 +255,8 @@ fn cargo(manifest: &str, text: &str, out: &mut Vec<Declared>) {
                 section: (*section).into(),
                 name: key.to_string(),
                 needles: Vec::new(),
-                idents: vec![key.replace('-', "_")],
+                // sha-1 is imported as sha1, serde-json as serde_json
+                idents: vec![key.replace('-', "_"), key.replace('-', "")],
                 keep,
             });
         }
