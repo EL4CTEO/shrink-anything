@@ -111,14 +111,26 @@ impl Ctx {
 
     /// Takes the project's lock, so two runs can't edit it at once. The OS drops it if the process dies.
     pub fn lock(&self) -> Result<fs::File> {
+        self.lock_within(std::time::Duration::from_millis(1500))
+    }
+
+    /// Like `lock`, but waits up to `wait` for the project to be free: a process that was started a moment
+    /// ago (a check, an agent) can still hold the descriptor of the last lock until its exec finishes.
+    pub fn lock_within(&self, wait: std::time::Duration) -> Result<fs::File> {
         fs::create_dir_all(&self.dir)?;
         let file = fs::OpenOptions::new().create(true).write(true).truncate(false).open(self.dir.join("lock"))?;
-        match file.try_lock() {
-            Ok(()) => Ok(file),
-            Err(fs::TryLockError::WouldBlock) => {
-                bail!("another shrink-anything run is working on this project (it holds .shrink/lock)")
+        let until = std::time::Instant::now() + wait;
+        loop {
+            match file.try_lock() {
+                Ok(()) => return Ok(file),
+                Err(fs::TryLockError::WouldBlock) if std::time::Instant::now() < until => {
+                    std::thread::sleep(std::time::Duration::from_millis(20));
+                }
+                Err(fs::TryLockError::WouldBlock) => {
+                    bail!("another shrink-anything run is working on this project (it holds .shrink/lock)")
+                }
+                Err(fs::TryLockError::Error(e)) => return Err(e.into()),
             }
-            Err(fs::TryLockError::Error(e)) => Err(e.into()),
         }
     }
 
@@ -408,7 +420,8 @@ pub mod tests {
         let tmp = TempDir::new("lock");
         let ctx = Ctx::open(&tmp.0).unwrap();
         let first = ctx.lock().unwrap();
-        assert!(ctx.lock().unwrap_err().to_string().contains("another shrink-anything run"));
+        let refused = ctx.lock_within(std::time::Duration::ZERO).unwrap_err();
+        assert!(refused.to_string().contains("another shrink-anything run"));
         drop(first);
         assert!(ctx.lock().is_ok());
     }
