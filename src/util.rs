@@ -12,10 +12,22 @@ pub fn forward_slashes(p: &Path) -> String {
     p.to_string_lossy().replace('\\', "/")
 }
 
+/// A hash that is stored (`.shrink/state.json`), so it must not change between versions.
 pub fn hash(bytes: &[u8]) -> u64 {
     let mut h = DefaultHasher::new();
     bytes.hash(&mut h);
     h.finish()
+}
+
+/// Maps and sets that are hashed with foldhash and a fixed seed: several times faster than SipHash on the
+/// short names this tool counts, and the same iteration order on every run.
+pub type FastMap<K, V> = std::collections::HashMap<K, V, foldhash::fast::FixedState>;
+pub type FastSet<K> = std::collections::HashSet<K, foldhash::fast::FixedState>;
+
+/// A quick hash for grouping equal content within one run. Not stable across versions: never store it.
+pub fn fast_hash(bytes: &[u8]) -> u64 {
+    use std::hash::BuildHasher;
+    foldhash::fast::FixedState::default().hash_one(bytes)
 }
 
 /// Finds a program on PATH (trying PATHEXT on Windows).

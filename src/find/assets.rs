@@ -164,7 +164,7 @@ pub fn find(ix: &Index) -> Result<(Vec<Candidate>, Vec<DupeGroup>)> {
         let mut by_hash: HashMap<u64, Vec<usize>> = HashMap::new();
         for ai in same_size {
             if let Ok(content) = std::fs::read(ix.root.join(&ix.assets[ai].rel)) {
-                by_hash.entry(util::hash(&content)).or_default().push(ai);
+                by_hash.entry(util::fast_hash(&content)).or_default().push(ai);
             }
         }
         for same in by_hash.into_values().filter(|g| g.len() > 1) {

@@ -364,18 +364,24 @@ pub fn find(lang: &Lang, raw: &[&str], code: &[&str]) -> Vec<Def> {
     let spec = lang.spec;
     let c_family = matches!(spec.name, "C" | "C++");
     let js = matches!(spec.name, "JavaScript" | "TypeScript");
+    let patterns = lang.defs();
     let mut defs: Vec<Def> = Vec::new();
     for (i, line) in code.iter().enumerate() {
         let t = line.trim();
         if t.is_empty() {
             continue;
         }
-        let first: String = t.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
-        if STATEMENT.contains(&first.as_str()) {
+        let first_len = t.find(|c: char| !(c.is_alphanumeric() || c == '_')).unwrap_or(t.len());
+        if STATEMENT.contains(&&t[..first_len]) {
+            continue;
+        }
+        // one pass tells which patterns can match this line: most lines match none
+        let matched = patterns.set.matches(line);
+        if !matched.matched_any() {
             continue;
         }
         let mut seen: Vec<&str> = Vec::new();
-        for (re, kind) in &lang.defs {
+        for (re, kind) in matched.iter().map(|k| &patterns.list[k]) {
             let Some(name) = re.captures(line).and_then(|c| c.name("name")) else { continue };
             let name = name.as_str();
             if RESERVED.contains(&name) || seen.contains(&name) {

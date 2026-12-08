@@ -3,8 +3,7 @@
 use crate::lang::{self, Lang};
 use anyhow::Result;
 use ignore::WalkBuilder;
-use rayon::prelude::*;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 /// Bigger files are data or bundles.
 const MAX_BYTES: u64 = 2 * 1024 * 1024;
@@ -339,9 +338,35 @@ fn role_of(rel: &str) -> Option<(Role, Option<&'static Lang>)> {
     DOC_EXTS.contains(&ext.as_str()).then_some((Role::Doc, None))
 }
 
+/// What the walker found: a file to weigh, or a file to read.
+enum Found {
+    Asset(Asset),
+    File(FileEntry),
+}
+
+/// Classifies one directory entry and, for a file we read, reads it. Runs on the walker's own threads, so
+/// listing folders and reading files overlap instead of one waiting for the other.
+fn visit(root: &Path, entry: std::result::Result<ignore::DirEntry, ignore::Error>) -> Option<Found> {
+    let entry = entry.ok()?;
+    if !entry.file_type().is_some_and(|t| t.is_file()) {
+        return None;
+    }
+    let rel = crate::util::forward_slashes(entry.path().strip_prefix(root).ok()?);
+    let bytes = entry.metadata().map_or(u64::MAX, |m| m.len());
+    if is_asset(&rel) {
+        return Some(Found::Asset(Asset { rel, bytes }));
+    }
+    let (role, lang) = role_of(&rel)?;
+    if bytes > MAX_BYTES {
+        return None;
+    }
+    let text = String::from_utf8(std::fs::read(entry.path()).ok()?).ok()?;
+    let test = is_test(&rel);
+    let generated = is_generated(&rel, &text);
+    Some(Found::File(FileEntry { rel, lang, role, text, test, generated }))
+}
+
 pub fn walk(root: &Path) -> Result<Walked> {
-    let mut assets: Vec<Asset> = Vec::new();
-    let mut paths: Vec<(PathBuf, String, Role, Option<&'static Lang>)> = Vec::new();
     // Inside a git repo, ignore files apply up to the repo root. Outside one, only the project's own:
     // a stray ~/.gitignore must not hide the whole project.
     let in_repo = root.ancestors().any(|dir| dir.join(".git").exists());
@@ -353,35 +378,30 @@ pub fn walk(root: &Path) -> Result<Walked> {
             !(e.file_type().is_some_and(|t| t.is_dir())
                 && SKIP_DIRS.contains(&e.file_name().to_string_lossy().as_ref()))
         })
-        .build();
-    for entry in walker.flatten() {
-        if !entry.file_type().is_some_and(|t| t.is_file()) {
-            continue;
-        }
-        let Ok(rel) = entry.path().strip_prefix(root) else { continue };
-        let rel = crate::util::forward_slashes(rel);
-        let bytes = entry.metadata().map_or(u64::MAX, |m| m.len());
-        if is_asset(&rel) {
-            assets.push(Asset { rel, bytes });
-            continue;
-        }
-        let Some((role, lang)) = role_of(&rel) else { continue };
-        if bytes > MAX_BYTES {
-            continue;
-        }
-        paths.push((entry.into_path(), rel, role, lang));
-    }
-    let mut files: Vec<FileEntry> = paths
-        .into_par_iter()
-        .filter_map(|(abs, rel, role, lang)| {
-            let text = String::from_utf8(std::fs::read(&abs).ok()?).ok()?;
-            let test = is_test(&rel);
-            let generated = is_generated(&rel, &text);
-            Some(FileEntry { rel, lang, role, text, test, generated })
+        .build_parallel();
+    let (tx, rx) = std::sync::mpsc::channel();
+    walker.run(|| {
+        let tx = tx.clone();
+        Box::new(move |entry| {
+            if let Some(found) = visit(root, entry) {
+                // the receiver below lives until every walker thread is done
+                let _ = tx.send(found);
+            }
+            ignore::WalkState::Continue
         })
-        .collect();
-    files.sort_by(|a, b| a.rel.cmp(&b.rel));
-    assets.sort_by(|a, b| a.rel.cmp(&b.rel));
+    });
+    drop(tx);
+    let mut files: Vec<FileEntry> = Vec::new();
+    let mut assets: Vec<Asset> = Vec::new();
+    for found in rx {
+        match found {
+            Found::Asset(a) => assets.push(a),
+            Found::File(f) => files.push(f),
+        }
+    }
+    // threads finish in any order: sort, so every run sees the project the same way
+    files.sort_unstable_by(|a, b| a.rel.cmp(&b.rel));
+    assets.sort_unstable_by(|a, b| a.rel.cmp(&b.rel));
     Ok(Walked { files, assets })
 }
 

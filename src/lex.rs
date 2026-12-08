@@ -243,9 +243,37 @@ fn record(content: &str, prefixes: &mut Vec<String>, path_parts: &mut Vec<String
     }
 }
 
+/// The bytes that can start a comment, a string or a regex in this language. Every other byte is
+/// plain code, so the scanner steps over it without testing anything.
+fn starters(spec: &Spec) -> [bool; 256] {
+    let mut hot = [false; 256];
+    let mut firsts: Vec<u8> = spec.line_comments.iter().filter_map(|lc| lc.bytes().next()).collect();
+    firsts.extend(spec.block_comment.and_then(|(open, _)| open.bytes().next()));
+    firsts.extend(spec.quotes.bytes());
+    if matches!(spec.name, "Lua" | "Luau") {
+        firsts.extend(*b"-[");
+    }
+    if matches!(spec.name, "JavaScript" | "TypeScript") {
+        firsts.push(b'/');
+    }
+    if spec.name == "Rust" {
+        firsts.push(b'r');
+    }
+    for b in firsts {
+        hot[b as usize] = true;
+    }
+    hot
+}
+
+/// Text from bytes that were copied from a str and only had whole characters overwritten with spaces.
+fn text_of(bytes: Vec<u8>) -> String {
+    String::from_utf8(bytes).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned())
+}
+
 pub fn lex(text: &str, spec: &Spec) -> Lexed {
     let b = text.as_bytes();
     let n = b.len();
+    let hot = starters(spec);
     let mut code = b.to_vec();
     let mut refs = b.to_vec();
     let mut prefixes = Vec::new();
@@ -257,6 +285,10 @@ pub fn lex(text: &str, spec: &Spec) -> Lexed {
     let mut i = 0;
     while i < n {
         let c = b[i];
+        if !hot[c as usize] {
+            i += 1;
+            continue;
+        }
         if lua {
             let comment = b[i..].starts_with(b"--[");
             if (comment || c == b'[')
@@ -331,12 +363,7 @@ pub fn lex(text: &str, spec: &Spec) -> Lexed {
         }
         i += 1;
     }
-    Lexed {
-        code: String::from_utf8_lossy(&code).into_owned(),
-        refs: String::from_utf8_lossy(&refs).into_owned(),
-        prefixes,
-        path_parts,
-    }
+    Lexed { code: text_of(code), refs: text_of(refs), prefixes, path_parts }
 }
 
 #[cfg(test)]

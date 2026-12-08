@@ -2,7 +2,7 @@
 //! how comments and strings look, how a block ends, what a definition looks like, and which
 //! names a runtime or framework calls without the code ever mentioning them.
 
-use regex::Regex;
+use regex::{Regex, RegexSet};
 use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
 
@@ -71,9 +71,31 @@ pub struct Spec {
     pub syntax: &'static [&'static str],
 }
 
+/// A language's definition patterns, compiled: each one alone for its captures, and all of them as a set
+/// that tells in one pass which of them a line matches.
+pub struct Defs {
+    pub list: Vec<(Regex, Kind)>,
+    pub set: RegexSet,
+}
+
 pub struct Lang {
     pub spec: &'static Spec,
-    pub defs: Vec<(Regex, Kind)>,
+    defs: OnceLock<Defs>,
+}
+
+impl Lang {
+    /// Compiled on first use, so a project only pays for the languages it has.
+    pub fn defs(&self) -> &Defs {
+        self.defs.get_or_init(|| Defs {
+            list: self
+                .spec
+                .defs
+                .iter()
+                .map(|(re, kind)| (Regex::new(re).expect("definition pattern"), *kind))
+                .collect(),
+            set: RegexSet::new(self.spec.defs.iter().map(|(re, _)| *re)).expect("definition patterns"),
+        })
+    }
 }
 
 use Kind::{Attached, Const, Function, Method, Type};
@@ -517,15 +539,7 @@ pub static SPECS: &[Spec] = &[
 static LANGS: OnceLock<Vec<Lang>> = OnceLock::new();
 
 pub fn all() -> &'static [Lang] {
-    LANGS.get_or_init(|| {
-        SPECS
-            .iter()
-            .map(|spec| Lang {
-                spec,
-                defs: spec.defs.iter().map(|(re, kind)| (Regex::new(re).expect("definition pattern"), *kind)).collect(),
-            })
-            .collect()
-    })
+    LANGS.get_or_init(|| SPECS.iter().map(|spec| Lang { spec, defs: OnceLock::new() }).collect())
 }
 
 /// The language of a file, from its extension or name.
@@ -543,7 +557,7 @@ mod tests {
     fn every_pattern_compiles_and_names_its_group() {
         for lang in all() {
             assert!(!lang.spec.exts.is_empty(), "{} has no extensions", lang.spec.name);
-            for (re, _) in &lang.defs {
+            for (re, _) in &lang.defs().list {
                 assert!(
                     re.capture_names().flatten().any(|n| n == "name"),
                     "{}: {re} has no name group",
