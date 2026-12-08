@@ -122,7 +122,7 @@ fn verdict(ix: &Index, file: &Parsed, d: &Def) -> Verdict {
         return Verdict::Risky("exported from a library: its users aren't in this repo");
     }
     let dir = file.entry.dir();
-    if dir.split('/').any(|part| crate::find::files::CONVENTION_DIRS.contains(&part)) {
+    if dir.split('/').any(crate::find::files::is_convention_dir) {
         return Verdict::Risky("in a folder a framework loads by convention");
     }
     let stem = file.entry.name().split('.').next().unwrap_or_default().to_ascii_lowercase();

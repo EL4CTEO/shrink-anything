@@ -9,7 +9,7 @@ readme = "README.md"
 repository = "https://github.com/EL4CTEO/shrink-anything"
 keywords = ["dead-code", "dependencies", "refactoring", "ai-agents", "cli"]
 categories = ["command-line-utilities", "development-tools"]
-exclude = ["examples/*/.shrink", ".github", "docs/assets"]
+exclude = ["/examples", "/docs", "/scripts", "/npm", "/.github", "/.claude-plugin", "/.codex-plugin", "/.agents", "/commands", "/skills", "/.mcp.json", "/.gitattributes", "/rustfmt.toml"]
 
 [[bin]]
 name = "shrink-anything"

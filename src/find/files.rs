@@ -74,6 +74,19 @@ const ENTRY_STEMS: &[&str] = &[
     "shims",
     "instrumentation",
     "sitecustomize",
+    "puma",
+    "unicorn",
+    "boot",
+    "environment",
+    "schedule",
+    "deploy",
+    "icon",
+    "apple-icon",
+    "opengraph-image",
+    "twitter-image",
+    "global-error",
+    "setupproxy",
+    "hooks",
 ];
 
 /// Folders a framework or a tool loads by convention: what's in them is used without being named.
@@ -107,11 +120,24 @@ pub const CONVENTION_DIRS: &[&str] = &[
     "composables",
     "templatetags",
     "spiders",
-    "ServerScriptService",
-    "StarterPlayerScripts",
-    "StarterGui",
-    "ReplicatedFirst",
+    "migrate",
+    "environments",
+    "providers",
+    "policies",
+    "observers",
+    "listeners",
+    "notifications",
+    "console",
+    "serverscriptservice",
+    "starterplayerscripts",
+    "startergui",
+    "replicatedfirst",
 ];
+
+/// Whether a folder name is one a framework loads by convention (Laravel's Console, Roblox's StarterGui).
+pub fn is_convention_dir(name: &str) -> bool {
+    CONVENTION_DIRS.contains(&name.to_ascii_lowercase().as_str())
+}
 
 /// More folders whose files are run or shipped as they are, not imported.
 const ENTRY_DIRS: &[&str] = &[
@@ -164,12 +190,39 @@ pub const LOADERS: &[&str] = &[
     "GetChildren",
 ];
 
+/// The part of a file name other files refer to: Button for Button.ios.js, show for show.blade.php.
 fn stem_of(name: &str) -> &str {
-    name.rsplit_once('.').map_or(name, |(stem, _)| stem)
+    const VARIANTS: &[&str] = &[".ios", ".android", ".web", ".native", ".macos", ".windows", ".blade"];
+    let mut stem = name.rsplit_once('.').map_or(name, |(stem, _)| stem);
+    while let Some(base) = VARIANTS.iter().find_map(|v| stem.strip_suffix(v)) {
+        stem = base;
+    }
+    stem
+}
+
+/// payment_processor and payment-processor, written the way a class is: PaymentProcessor (compared
+/// without regard to case), because Ruby's autoloader and many frameworks turn one into the other.
+fn class_form(stem: &str) -> Option<String> {
+    stem.contains(['_', '-']).then(|| stem.replace(['_', '-'], ""))
 }
 
 fn parent(dir: &str) -> &str {
     dir.rsplit_once('/').map_or("", |(up, _)| up)
+}
+
+/// Whether a file's folder, or any folder above it, holds code that loads files by path. A loader at the
+/// very top of the repo (a build script that globs) only counts for the files next to it and one level down.
+fn under_loader(loader_dirs: &HashSet<&str>, dir: &str) -> bool {
+    let mut at = dir;
+    loop {
+        if loader_dirs.contains(at) && (!at.is_empty() || !dir.contains('/')) {
+            return true;
+        }
+        if at.is_empty() {
+            return false;
+        }
+        at = parent(at);
+    }
 }
 
 pub fn find(ix: &Index) -> Result<Vec<Candidate>> {
@@ -190,34 +243,46 @@ pub fn find(ix: &Index) -> Result<Vec<Candidate>> {
         let lower = stem.to_ascii_lowercase();
         let entry_name = ENTRY_STEMS.contains(&lower.as_str())
             || stem.starts_with(['.', '+', '_', '$', '['])
-            || [".config", ".setup", ".server", ".client", ".stories", ".worker", ".d"]
+            || [".config", ".setup", ".server", ".client", ".stories", ".worker", ".d", ".bench", ".benchmark", ".e2e"]
                 .iter()
                 .any(|s| lower.ends_with(s))
             || ["config", "rc"].iter().any(|s| lower.ends_with(s));
-        let entry_dir = e.dir().split('/').any(|part| ENTRY_DIRS.contains(&part) || CONVENTION_DIRS.contains(&part));
+        let entry_dir = e.dir().split('/').any(|part| ENTRY_DIRS.contains(&part) || is_convention_dir(part));
         let script = e.text.starts_with("#!") || e.text.contains("__name__");
         if stem.len() < 3 || entry_name || entry_dir || script {
             continue;
         }
         wanted.push((fi, stem.to_string()));
     }
-    let needles: Vec<String> = wanted.iter().map(|(_, stem)| stem.clone()).collect();
+    // each file is looked for by its stem and, when it has one, by its class form
+    let mut needles: Vec<String> = Vec::new();
+    let mut slots: Vec<(usize, Option<usize>)> = Vec::new();
+    for (_, stem) in &wanted {
+        let alt = class_form(stem).map(|alt| {
+            needles.push(alt);
+            needles.len() - 1
+        });
+        needles.push(stem.clone());
+        slots.push((needles.len() - 1, alt));
+    }
     let hits = ix.search(&needles)?;
     let mut out = Vec::new();
-    for ((fi, stem), hit) in wanted.iter().zip(&hits) {
-        if hit.files.iter().any(|f| *f as usize != *fi) {
+    for ((fi, stem), (plain, alt)) in wanted.iter().zip(&slots) {
+        let named_elsewhere = |n: usize| hits[n].files.iter().any(|f| *f as usize != *fi);
+        if named_elsewhere(*plain) || alt.is_some_and(named_elsewhere) {
             continue; // another file names it
         }
         let file = &ix.files[*fi];
         let e = &file.entry;
         let dir = e.dir();
-        let dir_name = dir.rsplit('/').next().unwrap_or_default();
         let risk = if dir.is_empty() {
             Some("at the top of the repo, where files are often run by hand")
-        } else if ix.path_names.contains(dir_name) {
+        } else if dir.split('/').any(|part| ix.path_names.contains(part)) {
             Some("in a folder that code reaches by path")
-        } else if loader_dirs.contains(dir) || loader_dirs.contains(parent(dir)) {
+        } else if under_loader(&loader_dirs, dir) {
             Some("next to code that loads files by path")
+        } else if file.entry.lang.is_some_and(|l| ix.lib.is(l.spec.name)) {
+            Some("part of a library: its users aren't in this repo")
         } else {
             None
         };

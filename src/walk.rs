@@ -14,25 +14,17 @@ const SKIP_DIRS: &[&str] = &[
     ".hg",
     ".svn",
     "node_modules",
-    "target",
-    "dist",
-    "build",
-    "out",
-    "vendor",
     ".venv",
     "venv",
-    "env",
     "__pycache__",
     ".next",
     ".nuxt",
     ".svelte-kit",
-    "coverage",
     ".tox",
     ".mypy_cache",
     ".pytest_cache",
     ".ruff_cache",
     ".gradle",
-    "obj",
     "Pods",
     ".dart_tool",
     ".idea",
@@ -46,6 +38,40 @@ const SKIP_DIRS: &[&str] = &[
     ".parcel-cache",
     "DerivedData",
 ];
+
+/// Build output, or a folder of our own code (`src/env/`, `lib/build/`): skipped only where a project's
+/// build output goes, next to its manifest, because skipping real code hides what that code uses.
+const OUTPUT_DIRS: &[&str] = &["target", "dist", "build", "out", "vendor", "env", "coverage", "obj"];
+
+/// A file that says "a project lives in this folder".
+const PROJECT_FILES: &[&str] = &[
+    "package.json",
+    "Cargo.toml",
+    "pyproject.toml",
+    "setup.py",
+    "go.mod",
+    "composer.json",
+    "pom.xml",
+    "build.gradle",
+    "build.gradle.kts",
+    "Gemfile",
+    "mix.exs",
+    "pubspec.yaml",
+    "CMakeLists.txt",
+    "Makefile",
+];
+
+fn skipped_dir(e: &ignore::DirEntry) -> bool {
+    if !e.file_type().is_some_and(|t| t.is_dir()) {
+        return false;
+    }
+    let name = e.file_name().to_string_lossy();
+    if SKIP_DIRS.contains(&name.as_ref()) {
+        return true;
+    }
+    OUTPUT_DIRS.contains(&name.as_ref())
+        && (e.depth() == 1 || e.path().parent().is_some_and(|up| PROJECT_FILES.iter().any(|f| up.join(f).is_file())))
+}
 
 const LOCKFILES: &[&str] = &[
     "package-lock.json",
@@ -68,6 +94,19 @@ const LOCKFILES: &[&str] = &[
 
 /// Files that aren't code we understand, but can name a function, a file or a package.
 const TEXT_EXTS: &[&str] = &[
+    "styl",
+    "liquid",
+    "njk",
+    "coffee",
+    "gyp",
+    "gypi",
+    "webmanifest",
+    "tex",
+    "heex",
+    "aspx",
+    "qmd",
+    "ru",
+    "env",
     "json",
     "jsonc",
     "json5",
@@ -253,8 +292,15 @@ impl FileEntry {
         matches!(
             name,
             "package.json" | "Cargo.toml" | "pyproject.toml" | "setup.py" | "setup.cfg" | "Pipfile" | "go.mod"
-        ) || is_requirements(name)
+        ) || is_requirements(name) && is_requirements_path(&self.rel)
     }
+}
+
+/// A requirements file, unless it sits in the docs: docs/ref/models/constraints.txt is prose.
+pub fn is_requirements_path(rel: &str) -> bool {
+    let (dir, name) = rel.rsplit_once('/').unwrap_or(("", rel));
+    is_requirements(name)
+        && !dir.split('/').any(|p| matches!(p.to_ascii_lowercase().as_str(), "doc" | "docs" | "documentation"))
 }
 
 pub fn is_requirements(name: &str) -> bool {
@@ -330,7 +376,7 @@ fn role_of(rel: &str) -> Option<(Role, Option<&'static Lang>)> {
     let ext = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
     let text = TEXT_EXTS.contains(&ext.as_str())
         || TEXT_NAMES.iter().any(|n| name == *n || name.starts_with(&format!("{n}.")))
-        || is_requirements(name)
+        || is_requirements_path(rel)
         || (name.starts_with('.') && (name.ends_with("rc") || name.ends_with("ignore")));
     if text {
         return Some((Role::Text, None));
@@ -342,6 +388,18 @@ fn role_of(rel: &str) -> Option<(Role, Option<&'static Lang>)> {
 enum Found {
     Asset(Asset),
     File(FileEntry),
+}
+
+/// A file with no extension that starts with #! (bin/cli, .husky/pre-commit) runs code that names packages.
+fn may_be_script(rel: &str, path: &Path) -> bool {
+    use std::io::Read;
+    let name = rel.rsplit('/').next().unwrap_or(rel);
+    if name.contains('.') && !rel.starts_with(".husky/") {
+        return false;
+    }
+    let mut head = [0u8; 2];
+    std::fs::File::open(path).and_then(|mut f| f.read_exact(&mut head)).is_ok()
+        && (&head == b"#!" || rel.starts_with(".husky/"))
 }
 
 /// Classifies one directory entry and, for a file we read, reads it. Runs on the walker's own threads, so
@@ -356,11 +414,22 @@ fn visit(root: &Path, entry: std::result::Result<ignore::DirEntry, ignore::Error
     if is_asset(&rel) {
         return Some(Found::Asset(Asset { rel, bytes }));
     }
-    let (role, lang) = role_of(&rel)?;
-    if bytes > MAX_BYTES {
+    let known = role_of(&rel);
+    if bytes > MAX_BYTES || known.is_none() && !may_be_script(&rel, entry.path()) {
         return None;
     }
-    let text = String::from_utf8(std::fs::read(entry.path()).ok()?).ok()?;
+    let raw = std::fs::read(entry.path()).ok()?;
+    let (role, lang) = known.unwrap_or((Role::Text, None));
+    let (text, role, lang) = match String::from_utf8(raw) {
+        Ok(text) => (text, role, lang),
+        // Not UTF-8 (latin-1 source, say): it can still mention names, so it keeps them alive. It is
+        // never edited, because its bytes are not the text we would cut from.
+        Err(e) => (
+            String::from_utf8_lossy(e.as_bytes()).into_owned(),
+            if role == Role::Doc { role } else { Role::Text },
+            None,
+        ),
+    };
     let test = is_test(&rel);
     let generated = is_generated(&rel, &text);
     Some(Found::File(FileEntry { rel, lang, role, text, test, generated }))
@@ -374,10 +443,7 @@ pub fn walk(root: &Path) -> Result<Walked> {
         .hidden(false)
         .require_git(in_repo)
         .parents(in_repo)
-        .filter_entry(|e| {
-            !(e.file_type().is_some_and(|t| t.is_dir())
-                && SKIP_DIRS.contains(&e.file_name().to_string_lossy().as_ref()))
-        })
+        .filter_entry(|e| !skipped_dir(e))
         .build_parallel();
     let (tx, rx) = std::sync::mpsc::channel();
     walker.run(|| {
