@@ -184,7 +184,7 @@ impl Ctx {
 }
 
 /// Lists the files a run has touched, written as it goes: if the run is killed, this is what brings them back.
-const JOURNAL: &str = "journal.json";
+const JOURNAL: &str = "unfinished.shrink-journal";
 
 /// Keeps the original of every file a run changes, so the run can be taken back.
 pub struct Recorder {
@@ -216,7 +216,14 @@ impl Recorder {
 
     fn write_journal(&self) -> Result<()> {
         fs::create_dir_all(&self.dir)?;
-        fs::write(self.dir.join(JOURNAL), serde_json::to_string(&self.touched)?).context("couldn't write the journal")
+        let tmp = self.dir.join(format!("{JOURNAL}.tmp"));
+        fs::write(&tmp, serde_json::to_string(&self.touched)?).context("couldn't write the journal")?;
+        fs::rename(&tmp, self.dir.join(JOURNAL)).context("couldn't write the journal")
+    }
+
+    /// The run is in the state now: its backups are an undo, not an unfinished job.
+    pub fn seal(&self) {
+        let _ = fs::remove_file(self.dir.join(JOURNAL));
     }
 
     /// Forgets the run: its backups are no longer needed (everything was put back).
@@ -282,7 +289,9 @@ pub fn undo(ctx: &mut Ctx, all: bool, force: bool) -> Result<Vec<Run>> {
     let _lock = ctx.lock()?;
     let recovered = ctx.recover()?;
     if recovered > 0 {
+        // that was the undo: the last finished run is a different thing, and stays
         crate::ui::ok(format!("put back {recovered} files from a cut that was interrupted"));
+        return Ok(Vec::new());
     }
     let mut ids: Vec<u32> = ctx.live_runs().map(|r| r.id).collect();
     ids.reverse();
@@ -376,6 +385,20 @@ pub mod tests {
         assert_eq!(tmp.read("a.py"), "one\n");
         assert!(!tmp.0.join("new.py").exists());
         assert!(ctx.interrupted().is_empty());
+    }
+
+    #[test]
+    fn a_run_that_is_in_the_state_is_not_unfinished() {
+        let tmp = TempDir::new("sealed");
+        tmp.write("a.py", "one\n");
+        let ctx = Ctx::open(&tmp.0).unwrap();
+        let mut rec = Recorder::new(&ctx, 1);
+        rec.backup("a.py").unwrap();
+        assert_eq!(ctx.interrupted(), [1]);
+        rec.seal();
+        // the state not knowing the run (it was lost) must not make an old undo look like a killed cut
+        assert!(ctx.interrupted().is_empty());
+        assert!(ctx.undo_dir(1).join("a.py").exists(), "the backup stays: it is the undo");
     }
 
     #[test]

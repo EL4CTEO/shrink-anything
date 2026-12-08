@@ -288,6 +288,41 @@ fn what_odd_files_and_folders_use_stays() {
     assert!(!found.iter().any(|f| f == "file:src/utils/slugify.js"), "src/env is code, not build output: {found:?}");
 }
 
+/// A virtualenv is not the project, wherever it sits and whatever manifest is beside it.
+#[test]
+fn a_virtualenv_is_not_scanned() {
+    let p = Project::new("venv");
+    write(&p, "backend/requirements.txt", "flask\n");
+    write(&p, "backend/env/pyvenv.cfg", "home = /usr/bin\n");
+    write(&p, "backend/env/lib/site-packages/foo/util.py", "def helper():\n    return 1\n");
+    write(&p, "backend/app.py", "print('hi')\n");
+    let found = ids(&p);
+    assert!(!found.iter().any(|f| f.contains("site-packages")), "{found:?}");
+}
+
+/// After a cut is killed, undo puts its files back and leaves the last finished run alone.
+#[test]
+fn undo_after_a_killed_cut_does_not_undo_the_run_before_it() {
+    let p = Project::new("killed");
+    let (ok, out) = p.run(&["cut", "--", "python", "-c", "pass"]);
+    assert!(ok, "{out}");
+    let finished = p.read("lib.py");
+    // a second cut that never got to say it was done: its journal is there, the state doesn't know it
+    let undo = p.0.join(".shrink/undo/2");
+    fs::create_dir_all(&undo).unwrap();
+    fs::write(undo.join("lib.py"), "ORIGINAL\n").unwrap();
+    fs::write(undo.join("unfinished.shrink-journal"), r#"{"lib.py":true}"#).unwrap();
+    let (_, status) = p.run(&["status"]);
+    assert!(status.contains("interrupted"), "{status}");
+    let (ok, out) = p.run(&["undo"]);
+    assert!(ok, "{out}");
+    assert_eq!(p.read("lib.py"), "ORIGINAL\n");
+    let (_, status) = p.run(&["status"]);
+    assert!(!status.contains("interrupted"), "{status}");
+    assert!(!status.contains("undone"), "the finished run must stay: {status}");
+    assert_ne!(finished, "ORIGINAL\n");
+}
+
 /// A docs page called constraints.txt is prose, and a go.mod replace line is not a dependency.
 #[test]
 fn prose_and_replace_lines_are_not_dependencies() {

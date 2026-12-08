@@ -176,7 +176,8 @@ pub struct AgentOutcome {
 type Snapshot = BTreeMap<String, (String, bool)>;
 
 fn snapshot(root: &Path) -> Result<Snapshot> {
-    Ok(walk::walk(root)?.files.into_iter().map(|f| (f.rel, (f.text, f.test))).collect())
+    // a file that isn't valid UTF-8 was read lossily to look for names: its text is not its bytes
+    Ok(walk::walk(root)?.files.into_iter().filter(|f| !f.lossy).map(|f| (f.rel, (f.text, f.test))).collect())
 }
 
 /// What the agent did: (path, original text if the file existed, is a test).
@@ -216,6 +217,10 @@ fn put_back(root: &Path, changed: &[(String, Option<String>, bool)]) -> Result<(
 /// Hands the task to an agent and keeps its work only if the check agrees.
 pub fn work(ctx: &mut Ctx, agent: &str, attempts: usize, library: Option<bool>) -> Result<AgentOutcome> {
     let _lock = ctx.lock()?;
+    anyhow::ensure!(
+        ctx.interrupted().is_empty(),
+        "an earlier run was interrupted and left files changed: run shrink-anything undo to put them back first"
+    );
     let scanned = scan::scan(&ctx.root, library, &ctx.state.exclude)?;
     let before = scanned.metrics;
     if write_task(ctx, &scanned)?.is_none() {
@@ -293,6 +298,7 @@ pub fn work(ctx: &mut Ctx, agent: &str, attempts: usize, library: Option<bool>) 
                 undone: false,
             });
             ctx.save()?;
+            rec.seal();
             return Ok(AgentOutcome {
                 before,
                 after,

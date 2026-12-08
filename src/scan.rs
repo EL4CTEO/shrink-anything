@@ -126,6 +126,23 @@ fn drop_nested(candidates: &mut Vec<Candidate>) {
     candidates.retain(|_| keep.next().unwrap_or(true));
 }
 
+/// `games\g.py` is a path; `\#file` and `\ ` are .gitignore escapes and stay.
+fn slashes(pattern: &str) -> String {
+    let mut out = String::with_capacity(pattern.len());
+    let mut chars = pattern.chars().peekable();
+    while let Some(c) = chars.next() {
+        match (c, chars.peek()) {
+            ('\\', Some('#' | '!' | ' ' | '*' | '?' | '[' | ']' | '\\')) => {
+                out.push(c);
+                out.extend(chars.next());
+            }
+            ('\\', _) => out.push('/'),
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
 /// Paths the user keeps out of reach, in .gitignore syntax. None: nothing excluded.
 fn excluder(root: &Path, patterns: &[String]) -> Result<Option<Gitignore>> {
     if patterns.is_empty() {
@@ -134,7 +151,7 @@ fn excluder(root: &Path, patterns: &[String]) -> Result<Option<Gitignore>> {
     let mut builder = GitignoreBuilder::new(root);
     for pattern in patterns {
         // games\g.py and ./games/ are how people write paths: say them the way .gitignore does
-        let pattern = pattern.replace('\\', "/");
+        let pattern = slashes(pattern);
         let pattern = pattern.strip_prefix("./").unwrap_or(&pattern);
         builder.add_line(None, pattern).with_context(|| format!("bad --exclude pattern {pattern:?}"))?;
     }

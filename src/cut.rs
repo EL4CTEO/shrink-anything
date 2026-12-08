@@ -451,6 +451,7 @@ fn run_cut(ctx: &mut Ctx, opts: &Opts, rec: &mut Recorder, run_id: u32) -> Resul
         undone: false,
     });
     ctx.save()?;
+    rec.seal();
     Ok(Outcome {
         before,
         after,

@@ -356,19 +356,24 @@ fn parent_of(code: &[&str], line: usize, indent: usize) -> String {
     }) else {
         return String::new();
     };
-    // a header written over several lines (`impl<T> Drop for G<T>` / `where` / `T: Send,`): keep the lines
-    // above a `where` or a `for`, where the word that says what the parent is
-    let mut parent = code[at].trim().to_string();
-    let mut up = at;
-    while up > 0 && ["where", "for "].iter().any(|w| code[up].trim_start().starts_with(w)) {
-        up -= 1;
-        let t = code[up].trim();
-        if t.is_empty() {
-            break;
-        }
-        parent = format!("{t} {parent}");
+    // a header written over several lines (`impl<T> Trait<T>` / `for G<T>` / `where` / `T: Send,` / `{`):
+    // go up to where it starts, then read down to the line that opens the body
+    let mut start = at;
+    while start > 0 && ["where", "for "].iter().any(|w| code[start].trim_start().starts_with(w)) {
+        start -= 1;
     }
-    parent
+    let mut parent = String::new();
+    for text in code[start..line].iter().map(|l| l.trim()).take(8) {
+        if !parent.is_empty() {
+            parent.push(' ');
+        }
+        parent.push_str(text);
+        if text.ends_with('{') {
+            return parent;
+        }
+    }
+    // no brace in sight (Python, Ruby): the parent is its first line
+    code[start].trim().to_string()
 }
 
 /// Whether other code sits on the lines of a brace-delimited definition: `function dead(){}function live(){}`
@@ -499,6 +504,21 @@ mod tests {
             spans("m.py", src),
             [("a".to_string(), 2, 9), ("b".to_string(), 12, 12), ("X_MAX".to_string(), 13, 15)]
         );
+    }
+
+    #[test]
+    fn a_trait_impl_header_over_several_lines_is_still_a_trait_impl() {
+        let src = "impl<T: Clone> Trait<T>
+    for Wrapper<T>
+{
+    fn from_thing(t: T) -> Self {
+        todo!()
+    }
+}
+";
+        let found = defs("a.rs", src);
+        let method = found.iter().find(|d| d.name == "from_thing").expect("the method");
+        assert!(method.parent.contains("Trait<T> for Wrapper<T>"), "{:?}", method.parent);
     }
 
     #[test]

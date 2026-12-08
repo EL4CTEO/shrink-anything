@@ -105,6 +105,14 @@ fn check_types(args: &Value) -> Result<()> {
     )?;
     expect("exclude", list, "an array of strings")?;
     expect("only", list, "an array of strings")?;
+    if let Some(kinds) = args["only"].as_array() {
+        for kind in kinds.iter().filter_map(Value::as_str) {
+            anyhow::ensure!(
+                ["code", "file", "dep", "asset"].contains(&kind),
+                "argument `only` has no kind `{kind}`: use code, file, dep or asset"
+            );
+        }
+    }
     expect("paths", list, "an array of strings")?;
     expect("library", Value::is_boolean, "true or false")?;
     expect("aggressive", Value::is_boolean, "true or false")?;

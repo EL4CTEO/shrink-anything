@@ -34,8 +34,17 @@ const isPublished = (name) => {
     return false;
   }
 };
+// npm view never shows a staged version: ask the staging area too
+const isStaged = (name) => {
+  try {
+    return execFileSync("npm", ["stage", "list", name], { stdio: ["ignore", "pipe", "ignore"], encoding: "utf8", shell }).includes(version);
+  } catch {
+    return false;
+  }
+};
 const publish = (dir, name) => {
   if (!dry && isPublished(name)) return console.log(`${name}@${version} is already on npm, skipping`);
+  if (!dry && stage && isStaged(name)) return console.log(`${name}@${version} is already staged, skipping`);
   const provenance = process.env.GITHUB_ACTIONS ? ["--provenance"] : [];
   const args = [...(stage ? ["stage", "publish"] : ["publish"]), "--access", "public", ...(dry ? ["--dry-run"] : provenance)];
   execFileSync("npm", args, { cwd: dir, stdio: "inherit", shell });

@@ -59,6 +59,9 @@ const PROJECT_FILES: &[&str] = &[
     "pubspec.yaml",
     "CMakeLists.txt",
     "Makefile",
+    "requirements.txt",
+    "Pipfile",
+    "setup.cfg",
 ];
 
 fn skipped_dir(e: &ignore::DirEntry) -> bool {
@@ -69,8 +72,24 @@ fn skipped_dir(e: &ignore::DirEntry) -> bool {
     if SKIP_DIRS.contains(&name.as_ref()) {
         return true;
     }
-    OUTPUT_DIRS.contains(&name.as_ref())
-        && (e.depth() == 1 || e.path().parent().is_some_and(|up| PROJECT_FILES.iter().any(|f| up.join(f).is_file())))
+    // a virtualenv is a virtualenv wherever it is
+    if e.path().join("pyvenv.cfg").is_file() {
+        return true;
+    }
+    OUTPUT_DIRS.contains(&name.as_ref()) && (e.depth() == 1 || e.path().parent().is_some_and(has_project_file))
+}
+
+/// Whether a folder holds the manifest of a project.
+fn has_project_file(dir: &Path) -> bool {
+    if PROJECT_FILES.iter().any(|f| dir.join(f).is_file()) {
+        return true;
+    }
+    std::fs::read_dir(dir).is_ok_and(|rd| {
+        rd.flatten().any(|e| {
+            let name = e.file_name().to_string_lossy().to_ascii_lowercase();
+            [".csproj", ".fsproj", ".vbproj", ".sln", ".gemspec"].iter().any(|ext| name.ends_with(ext))
+        })
+    })
 }
 
 const LOCKFILES: &[&str] = &[
@@ -281,6 +300,8 @@ pub fn is_asset(rel: &str) -> bool {
 }
 
 pub struct FileEntry {
+    /// Not valid UTF-8: `text` is a lossy reading, good for finding names and nothing else.
+    pub lossy: bool,
     /// Path from the project root, with forward slashes.
     pub rel: String,
     pub lang: Option<&'static Lang>,
@@ -449,19 +470,20 @@ fn visit(root: &Path, entry: std::result::Result<ignore::DirEntry, ignore::Error
     }
     let raw = std::fs::read(entry.path()).ok()?;
     let (role, lang) = known.unwrap_or((Role::Text, None));
-    let (text, role, lang) = match String::from_utf8(raw) {
-        Ok(text) => (text, role, lang),
+    let (text, role, lang, lossy) = match String::from_utf8(raw) {
+        Ok(text) => (text, role, lang, false),
         // Not UTF-8 (latin-1 source, say): it can still mention names, so it keeps them alive. It is
         // never edited, because its bytes are not the text we would cut from.
         Err(e) => (
             String::from_utf8_lossy(e.as_bytes()).into_owned(),
             if role == Role::Doc { role } else { Role::Text },
             None,
+            true,
         ),
     };
     let test = is_test(&rel);
     let generated = is_generated(&rel, &text);
-    Some(Found::File(FileEntry { rel, lang, role, text, test, generated }))
+    Some(Found::File(FileEntry { lossy, rel, lang, role, text, test, generated }))
 }
 
 pub fn walk(root: &Path) -> Result<Walked> {

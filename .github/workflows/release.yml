@@ -91,6 +91,7 @@ jobs:
         with:
           pattern: bin-*
           path: dist
+      - run: npm install -g npm@latest
       # staged, not published: approve them with `npm stage list` and `npm stage approve <id>` (asks for 2FA)
       - if: env.NODE_AUTH_TOKEN != ''
         run: node npm/publish.mjs "${GITHUB_REF_NAME#v}" dist --stage
