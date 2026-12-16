@@ -186,6 +186,21 @@ fn string_end(b: &[u8], i: usize, spec: &Spec) -> (usize, usize) {
     let q = b[i];
     let n = b.len();
     let raw = q == b'\x60' && spec.name == "Go";
+    let verbatim = i > 0 && (b[i - 1] == b'@' || (b[i - 1] == b'$' && i > 1 && b[i - 2] == b'@'));
+    if spec.name == "C#" && verbatim {
+        // verbatim @"..." / $@"..." / @$"...": no backslash escapes, "" is a literal quote, may span lines
+        let mut j = i + 1;
+        while j < n {
+            if b[j] == q {
+                if b.get(j + 1) != Some(&q) {
+                    return (j + 1, 1);
+                }
+                j += 1;
+            }
+            j += 1;
+        }
+        return (n, 1);
+    }
     if spec.triple && b.get(i + 1) == Some(&q) && b.get(i + 2) == Some(&q) {
         let mut j = i + 3;
         while j < n {
@@ -531,5 +546,16 @@ mod tests {
         let out = lex("getattr(self, 'gérer_' + k); glob('./règles/*.py')\n", for_path("a.py").unwrap().spec);
         assert_eq!(out.prefixes, ["gérer_"]);
         assert_eq!(out.path_parts, ["règles", "*règles"]);
+    }
+
+    #[test]
+    fn csharp_verbatim_string_has_no_escapes_and_spans_lines() {
+        // @"C:\temp\" used to swallow its closing quote, and a multi-line @"..." ended at the first newline,
+        // so text inside the string was lexed as code
+        let src = "var p = @\"C:\\temp\\\"; Helper();\nvar q = @\"a\nvoid InString() { }\"\"x\nend\";\n\
+                   var r = @$\"C:\\{d}\\\"; Other();\nvoid Keep() {}\n";
+        let out = code("A.cs", src);
+        assert!(out.contains("Helper()") && out.contains("Other()") && out.contains("Keep()"));
+        assert!(!out.contains("InString"));
     }
 }
