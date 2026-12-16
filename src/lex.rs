@@ -270,6 +270,9 @@ fn starters(spec: &Spec) -> [bool; 256] {
     if spec.name == "PHP" {
         firsts.push(b'?');
     }
+    if spec.name == "Ruby" {
+        firsts.push(b'=');
+    }
     for b in firsts {
         hot[b as usize] = true;
     }
@@ -295,6 +298,7 @@ pub fn lex(text: &str, spec: &Spec) -> Lexed {
     let rust = spec.name == "Rust";
     let lua = matches!(spec.name, "Lua" | "Luau");
     let php = spec.name == "PHP";
+    let ruby = spec.name == "Ruby";
     let mut i = 0;
     while i < n {
         if php && !in_php {
@@ -329,6 +333,28 @@ pub fn lex(text: &str, spec: &Spec) -> Lexed {
                 if comment {
                     blank(&mut refs, i, end);
                 }
+                i = end;
+                continue;
+            }
+        }
+        if ruby && c == b'=' && (i == 0 || b[i - 1] == b'\n') && b[i..].starts_with(b"=begin") {
+            // =begin ... =end are block comments, but only with both markers at the start of a line
+            let after = b.get(i + 6).copied();
+            if after.is_none_or(|a| a.is_ascii_whitespace()) {
+                let mut at = line_end(b, i);
+                let end = loop {
+                    if at >= n {
+                        break n;
+                    }
+                    let next = at + 1;
+                    let eol = line_end(b, next);
+                    if b[next..eol].starts_with(b"=end") && b.get(next + 4).is_none_or(|a| a.is_ascii_whitespace()) {
+                        break eol;
+                    }
+                    at = eol;
+                };
+                blank(&mut code, i, end);
+                blank(&mut refs, i, end);
                 i = end;
                 continue;
             }
@@ -416,6 +442,18 @@ mod tests {
         assert_eq!(out.code.len(), src.len());
         assert_eq!(out.code, "x =                \ny =    \n");
         assert_eq!(out.refs, "x = \"a # b\"        \ny = 'z'\n");
+    }
+
+    #[test]
+    fn ruby_begin_end_blocks_are_comments() {
+        // =begin/=end were read as code, so a commented-out def was reported as a dead function
+        let out = code("a.rb", "=begin\ndef gone\nend\n=end\ndef keep; end\n");
+        assert!(!out.contains("gone"), "{out}");
+        assert!(out.contains("keep"), "{out}");
+        // only at the start of a line, and an unterminated block runs to the end of the file
+        let out = code("a.rb", "x == y\na =~ b\n  =begin\ndef kept; end\n");
+        assert!(out.contains("x == y") && out.contains("a =~ b") && out.contains("kept"), "{out}");
+        assert!(!code("a.rb", "=begin\ndef gone; end\n").contains("gone"));
     }
 
     #[test]
