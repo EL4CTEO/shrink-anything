@@ -11,7 +11,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-555" alt="MIT"></a>
 </p>
 
-**shrink-anything** finds dead code, files, dependencies and assets, deletes them, and runs *your own tests* after every cut. What passes stays, what breaks is put back. Fully reversible.
+**shrink-anything** finds dead code, files, dependencies and assets, deletes them, and runs *your own tests* after every cut. What passes stays; what breaks is put back. Fully reversible.
 
 Less code also means less for your agent to read: on the demo app, 46% fewer tokens.
 
