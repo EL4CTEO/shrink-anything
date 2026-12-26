@@ -1,0 +1,739 @@
+{
+  "ok": true,
+  "project": "reduxjs/redux-toolkit",
+  "revision": "69820b1eeba213891b8b32c113358c8b748801c6",
+  "run": "shrink-redux-e8rwcL",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "arch": "x64",
+  "shrink": "1.0.0",
+  "compiler": "7.1.2",
+  "compilerOptions": {
+    "target": 11,
+    "module": 99,
+    "isolatedModules": true,
+    "noCheck": true,
+    "verbatimModuleSyntax": true,
+    "sourceMap": false,
+    "inlineSourceMap": false,
+    "inlineSources": false,
+    "removeComments": false
+  },
+  "target": "ES2024",
+  "module": "ESNext",
+  "verificationScope": "Isolated transpilation with TypeScript 7.1.2. Compare every emitted JS byte and SHA-256, with source maps disabled. No Redux code, package manager, project tests, declaration emit or full type check.",
+  "excluded": [
+    [
+      "dd1e0d22de57",
+      "ts.unreachable-group",
+      "packages/rtk-codemods/transforms/createReducerBuilder/__testfixtures__/basic-ts.input.ts",
+      12,
+      "someString"
+    ],
+    [
+      "3727f9ba5978",
+      "ts.unreachable-group",
+      "packages/rtk-codemods/transforms/createReducerBuilder/__testfixtures__/basic-ts.output.ts",
+      12,
+      "someString"
+    ]
+  ],
+  "treeHashMethod": "SHA-256 of JSON.stringify(sorted [slash-relative path, byte count, SHA-256] records, with [directory + slash] records for all subdirectories). Git metadata omitted from source copy. Generated Shrink journal archived separately after undo.",
+  "trees": {
+    "source": {
+      "directories": 329,
+      "files": 1031,
+      "bytes": 6666043,
+      "sha256": "816e10af1e5de2bcc44573629b60db6f010c82c1c1e568aa93e5d553a7ed6cf6"
+    },
+    "before": {
+      "directories": 329,
+      "files": 1031,
+      "bytes": 6666043,
+      "sha256": "816e10af1e5de2bcc44573629b60db6f010c82c1c1e568aa93e5d553a7ed6cf6"
+    },
+    "applied": {
+      "directories": 329,
+      "files": 1031,
+      "bytes": 6665727,
+      "sha256": "c83b1f1c812bcee8408eebfc87cf8908f3edd8795b82b695ee1b3527e7b55da6"
+    },
+    "afterUndoIncludingJournal": {
+      "directories": 331,
+      "files": 1032,
+      "bytes": 6666045,
+      "sha256": "67557b7735362909889f1675da633e7af6528bb2aff648563145ce5f7f10d3e7"
+    },
+    "afterUndo": {
+      "directories": 329,
+      "files": 1031,
+      "bytes": 6666043,
+      "sha256": "816e10af1e5de2bcc44573629b60db6f010c82c1c1e568aa93e5d553a7ed6cf6"
+    },
+    "sourceAfter": {
+      "directories": 329,
+      "files": 1031,
+      "bytes": 6666043,
+      "sha256": "816e10af1e5de2bcc44573629b60db6f010c82c1c1e568aa93e5d553a7ed6cf6"
+    }
+  },
+  "scan": {
+    "summary": {
+      "name": "project",
+      "files": 1021,
+      "bytes": 6662748,
+      "protected": 287,
+      "languages": {
+        "TypeScript": 636,
+        "JavaScript": 37,
+        "Kotlin": 2,
+        "Ruby": 1,
+        "C": 1
+      },
+      "eligible": 12,
+      "estimatedBytes": 316,
+      "review": 152
+    },
+    "fingerprint": "a1dfde76a0175fc8a07e01f929782f43edab2f977ee2c4e77b63609d96092310",
+    "warnings": [
+      "Skipped declaration analysis for 1 unparsed file(s): examples/publish-ci/react-native/ios/reduxTemplate/AppDelegate.h",
+      "packages/toolkit/src/combineSlices.ts: parser could not complete reduction analysis.",
+      "packages/toolkit/src/createAsyncThunk.ts: parser could not complete reduction analysis.",
+      "packages/toolkit/src/createSlice.ts: parser could not complete reduction analysis.",
+      "packages/toolkit/src/devtoolsExtension.ts: parser could not complete reduction analysis.",
+      "packages/toolkit/src/listenerMiddleware/types.ts: parser could not complete reduction analysis.",
+      "packages/toolkit/src/query/core/module.ts: parser could not complete reduction analysis.",
+      "packages/toolkit/src/query/react/module.ts: parser could not complete reduction analysis."
+    ],
+    "elapsedMs": 6209
+  },
+  "candidates": [
+    {
+      "path": "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+      "line": 32,
+      "name": "InfiniteQueryActionCreatorResult, MutationActionCreatorResult",
+      "kind": "code",
+      "rule": "ts.unused-import",
+      "title": "Unused import: InfiniteQueryActionCreatorResult, MutationActionCreatorResult",
+      "evidence": [
+        "2 of 3 imported binding(s) have no local references.",
+        "Only explicitly erased type bindings are removed."
+      ],
+      "risk": "safe",
+      "id": "f5c16d60bbbf",
+      "bytes": 67,
+      "edits": [
+        {
+          "path": "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+          "start": 664,
+          "end": 731,
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "path": "packages/toolkit/src/query/core/buildMiddleware/index.ts",
+      "line": 12,
+      "name": "QueryThunkArg",
+      "kind": "code",
+      "rule": "ts.unused-import",
+      "title": "Unused import: QueryThunkArg",
+      "evidence": [
+        "1 of 1 imported binding(s) have no local references.",
+        "Only explicitly erased type bindings are removed."
+      ],
+      "risk": "safe",
+      "id": "560a87ee491f",
+      "bytes": 52,
+      "edits": [
+        {
+          "path": "packages/toolkit/src/query/core/buildMiddleware/index.ts",
+          "start": 268,
+          "end": 320,
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "path": "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+      "line": 28,
+      "name": "QueryThunkArg, ThunkResult",
+      "kind": "code",
+      "rule": "ts.unused-import",
+      "title": "Unused import: QueryThunkArg, ThunkResult",
+      "evidence": [
+        "2 of 5 imported binding(s) have no local references.",
+        "Only explicitly erased type bindings are removed."
+      ],
+      "risk": "safe",
+      "id": "501262104253",
+      "bytes": 32,
+      "edits": [
+        {
+          "path": "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+          "start": 590,
+          "end": 622,
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "path": "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+      "line": 14,
+      "name": "QueryStateMeta, TimeoutId",
+      "kind": "code",
+      "rule": "ts.unused-import",
+      "title": "Unused import: QueryStateMeta, TimeoutId",
+      "evidence": [
+        "2 of 5 imported binding(s) have no local references.",
+        "Only explicitly erased type bindings are removed."
+      ],
+      "risk": "safe",
+      "id": "c48a2233b562",
+      "bytes": 31,
+      "edits": [
+        {
+          "path": "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+          "start": 375,
+          "end": 393,
+          "replacement": ""
+        },
+        {
+          "path": "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+          "start": 413,
+          "end": 426,
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "path": "packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts",
+      "line": 9,
+      "name": "EndpointDefinitions",
+      "kind": "code",
+      "rule": "ts.unused-import",
+      "title": "Unused import: EndpointDefinitions",
+      "evidence": [
+        "1 of 2 imported binding(s) have no local references.",
+        "Only explicitly erased type bindings are removed."
+      ],
+      "risk": "safe",
+      "id": "71807c239d81",
+      "bytes": 23,
+      "edits": [
+        {
+          "path": "packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts",
+          "start": 112,
+          "end": 135,
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "path": "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+      "line": 3,
+      "name": "AsyncThunkAction",
+      "kind": "code",
+      "rule": "ts.unused-import",
+      "title": "Unused import: AsyncThunkAction",
+      "evidence": [
+        "1 of 8 imported binding(s) have no local references.",
+        "Only explicitly erased type bindings are removed."
+      ],
+      "risk": "safe",
+      "id": "76f536a6fad0",
+      "bytes": 20,
+      "edits": [
+        {
+          "path": "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+          "start": 26,
+          "end": 46,
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "path": "packages/toolkit/src/query/core/buildThunks.ts",
+      "line": 52,
+      "name": "QueryCacheKey",
+      "kind": "code",
+      "rule": "ts.unused-import",
+      "title": "Unused import: QueryCacheKey",
+      "evidence": [
+        "1 of 9 imported binding(s) have no local references.",
+        "Only explicitly erased type bindings are removed."
+      ],
+      "risk": "safe",
+      "id": "218c98a9ee7b",
+      "bytes": 17,
+      "edits": [
+        {
+          "path": "packages/toolkit/src/query/core/buildThunks.ts",
+          "start": 1287,
+          "end": 1304,
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "path": "packages/toolkit/src/query/core/module.ts",
+      "line": 22,
+      "name": "QueryArgFrom",
+      "kind": "code",
+      "rule": "ts.unused-import",
+      "title": "Unused import: QueryArgFrom",
+      "evidence": [
+        "1 of 8 imported binding(s) have no local references.",
+        "Only explicitly erased type bindings are removed."
+      ],
+      "risk": "safe",
+      "id": "67f7b137c307",
+      "bytes": 16,
+      "edits": [
+        {
+          "path": "packages/toolkit/src/query/core/module.ts",
+          "start": 593,
+          "end": 609,
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "path": "packages/toolkit/src/query/core/buildMiddleware/cacheCollection.ts",
+      "line": 3,
+      "name": "QuerySubState",
+      "kind": "code",
+      "rule": "ts.unused-import",
+      "title": "Unused import: QuerySubState",
+      "evidence": [
+        "1 of 3 imported binding(s) have no local references.",
+        "Only explicitly erased type bindings are removed."
+      ],
+      "risk": "safe",
+      "id": "ba99715ff105",
+      "bytes": 15,
+      "edits": [
+        {
+          "path": "packages/toolkit/src/query/core/buildMiddleware/cacheCollection.ts",
+          "start": 170,
+          "end": 185,
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "path": "packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts",
+      "line": 13,
+      "name": "CombinedState",
+      "kind": "code",
+      "rule": "ts.unused-import",
+      "title": "Unused import: CombinedState",
+      "evidence": [
+        "1 of 2 imported binding(s) have no local references.",
+        "Only explicitly erased type bindings are removed."
+      ],
+      "risk": "safe",
+      "id": "78aff1e6bca7",
+      "bytes": 15,
+      "edits": [
+        {
+          "path": "packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts",
+          "start": 268,
+          "end": 283,
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "path": "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+      "line": 7,
+      "name": "Subscribers",
+      "kind": "code",
+      "rule": "ts.unused-import",
+      "title": "Unused import: Subscribers",
+      "evidence": [
+        "1 of 7 imported binding(s) have no local references.",
+        "Only explicitly erased type bindings are removed."
+      ],
+      "risk": "safe",
+      "id": "229f074692ff",
+      "bytes": 15,
+      "edits": [
+        {
+          "path": "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+          "start": 111,
+          "end": 126,
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "path": "packages/toolkit/src/query/core/module.ts",
+      "line": 37,
+      "name": "QueryKeys",
+      "kind": "code",
+      "rule": "ts.unused-import",
+      "title": "Unused import: QueryKeys",
+      "evidence": [
+        "1 of 5 imported binding(s) have no local references.",
+        "Only explicitly erased type bindings are removed."
+      ],
+      "risk": "safe",
+      "id": "18e425001c21",
+      "bytes": 13,
+      "edits": [
+        {
+          "path": "packages/toolkit/src/query/core/module.ts",
+          "start": 937,
+          "end": 950,
+          "replacement": ""
+        }
+      ]
+    }
+  ],
+  "currentIdsMatchPilot": true,
+  "patchSha256": "5d0bc4eed9004ab187da576d54f412fdbfa7352f6c84edbd1ff1bc5e2c959c09",
+  "removedTypeBindings": [
+    {
+      "file": "packages/toolkit/src/query/core/buildMiddleware/cacheCollection.ts",
+      "source": "../apiState",
+      "name": "QuerySubState",
+      "occurrences": 1
+    },
+    {
+      "file": "packages/toolkit/src/query/core/buildMiddleware/index.ts",
+      "source": "../buildThunks",
+      "name": "QueryThunkArg",
+      "occurrences": 1
+    },
+    {
+      "file": "packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts",
+      "source": "../../endpointDefinitions",
+      "name": "EndpointDefinitions",
+      "occurrences": 1
+    },
+    {
+      "file": "packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts",
+      "source": "../apiState",
+      "name": "CombinedState",
+      "occurrences": 1
+    },
+    {
+      "file": "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+      "source": "./types",
+      "name": "QueryStateMeta",
+      "occurrences": 1
+    },
+    {
+      "file": "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+      "source": "./types",
+      "name": "TimeoutId",
+      "occurrences": 1
+    },
+    {
+      "file": "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+      "source": "../apiState",
+      "name": "Subscribers",
+      "occurrences": 1
+    },
+    {
+      "file": "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+      "source": "../buildInitiate",
+      "name": "InfiniteQueryActionCreatorResult",
+      "occurrences": 1
+    },
+    {
+      "file": "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+      "source": "../buildInitiate",
+      "name": "MutationActionCreatorResult",
+      "occurrences": 1
+    },
+    {
+      "file": "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+      "source": "../buildThunks",
+      "name": "QueryThunkArg",
+      "occurrences": 1
+    },
+    {
+      "file": "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+      "source": "../buildThunks",
+      "name": "ThunkResult",
+      "occurrences": 1
+    },
+    {
+      "file": "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+      "source": "@reduxjs/toolkit",
+      "name": "AsyncThunkAction",
+      "occurrences": 1
+    },
+    {
+      "file": "packages/toolkit/src/query/core/buildThunks.ts",
+      "source": "./apiState",
+      "name": "QueryCacheKey",
+      "occurrences": 1
+    },
+    {
+      "file": "packages/toolkit/src/query/core/module.ts",
+      "source": "../endpointDefinitions",
+      "name": "QueryArgFrom",
+      "occurrences": 1
+    },
+    {
+      "file": "packages/toolkit/src/query/core/module.ts",
+      "source": "./apiState",
+      "name": "QueryKeys",
+      "occurrences": 1
+    }
+  ],
+  "emittedBytes": 69028,
+  "harnessSha256": "bb08eb9689509b005d0df7f71e75d91c6701fef550d40a12d0dc307c215f274e",
+  "runnerSha256": "470b439729a1d499cfe64387eed76ac791b2aa0b09c6c1f50f2a529edb8a0570",
+  "verification": {
+    "baseline": {
+      "code": 0,
+      "durationMs": 746,
+      "output": "{\"compiler\":\"7.1.2\",\"filesCompared\":7,\"byteIdentical\":true,\"entries\":[{\"file\":\"packages/toolkit/src/query/core/buildMiddleware/cacheCollection.ts\",\"inputBytes\":7661,\"inputSha256\":\"46cce9b479b73f8729a43198498cf1f9060f51f8630e80af7d7c21aec401201d\",\"jsBytes\":6294,\"jsSha256\":\"06dc0ec556c162b4f286588be8fce7ad4058c442d38f629a157bcb2d9df26cfe\"},{\"file\":\"packages/toolkit/src/query/core/buildMiddleware/index.ts\",\"inputBytes\":7357,\"inputSha256\":\"d8ba888b0f88a7b7fe0e328885bbb2ea55cd0d14926f2dfb3b9c6c52b1a42626\",\"jsBytes\":6462,\"jsSha256\":\"0274eccf3b6d122182f20ce673f09ba7bd92bc043a325fc49e56f61221c81f86\"},{\"file\":\"packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts\",\"inputBytes\":8073,\"inputSha256\":\"a6ff58cd60044b6864fba92dc63c4ad44b8766625588f5bc192ddd7f900fa9b8\",\"jsBytes\":7592,\"jsSha256\":\"9d55092b8cda600eaf16d79721727ed80d42a50ac1bbfdfed57e18dd1e102853\"},{\"file\":\"packages/toolkit/src/query/core/buildMiddleware/polling.ts\",\"inputBytes\":10249,\"inputSha256\":\"f9f0d9b79a9c7fb99e4bca6156659793eb94a1ffd3f5f7f405ca46bf825047b0\",\"jsBytes\":9814,\"jsSha256\":\"a888ca7e959de773ec16981c9656f737bd26fd830ca277cc4ee1548a0e675544\"},{\"file\":\"packages/toolkit/src/query/core/buildMiddleware/types.ts\",\"inputBytes\":4825,\"inputSha256\":\"8f21d11861da876166ce88e454fe69f1cf72f277eb25a00b5492bbd53c6d8e71\",\"jsBytes\":11,\"jsSha256\":\"8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881\"},{\"file\":\"packages/toolkit/src/query/core/buildThunks.ts\",\"inputBytes\":44332,\"inputSha256\":\"80692aed63902d1d4076a89fb4c57d1eb97c7f0f4d3f4809c5f6eeb4f620fe6f\",\"jsBytes\":31265,\"jsSha256\":\"42030657c44e4320fb9b262b77f7f3f3cefb109218a999999f9e56408ca17b49\"},{\"file\":\"packages/toolkit/src/query/core/module.ts\",\"inputBytes\":32152,\"inputSha256\":\"4c47dd11a03c9767f18a373734da94e554ce4c22cc2ce1c08a91c9f67ad47ab6\",\"jsBytes\":7590,\"jsSha256\":\"7680bac3c0f7eb0ddc6f8c982e7a912e0d480187ad2458a7ff0be3e1013d8af0\"}]}",
+      "ok": true
+    },
+    "trials": [
+      {
+        "ids": [
+          "f5c16d60bbbf",
+          "560a87ee491f",
+          "501262104253",
+          "c48a2233b562",
+          "71807c239d81",
+          "76f536a6fad0",
+          "218c98a9ee7b",
+          "67f7b137c307",
+          "ba99715ff105",
+          "78aff1e6bca7",
+          "229f074692ff",
+          "18e425001c21"
+        ],
+        "check": {
+          "code": 0,
+          "durationMs": 937,
+          "output": "{\"compiler\":\"7.1.2\",\"filesCompared\":7,\"byteIdentical\":true,\"entries\":[{\"file\":\"packages/toolkit/src/query/core/buildMiddleware/cacheCollection.ts\",\"inputBytes\":7646,\"inputSha256\":\"1b663a8aa567f9fb03f90e806379c3cbf8f50c562f8206e1a70aac3cccad8af2\",\"jsBytes\":6294,\"jsSha256\":\"06dc0ec556c162b4f286588be8fce7ad4058c442d38f629a157bcb2d9df26cfe\"},{\"file\":\"packages/toolkit/src/query/core/buildMiddleware/index.ts\",\"inputBytes\":7305,\"inputSha256\":\"e2c8dab33a2f2f7678ff652fefd61b82d25eedb9679f3a875ceac86b43d1ee6d\",\"jsBytes\":6462,\"jsSha256\":\"0274eccf3b6d122182f20ce673f09ba7bd92bc043a325fc49e56f61221c81f86\"},{\"file\":\"packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts\",\"inputBytes\":8035,\"inputSha256\":\"f7962636706b97f93a544d57cbaa255e4eef30013cf7b03d64cddba99f312cd3\",\"jsBytes\":7592,\"jsSha256\":\"9d55092b8cda600eaf16d79721727ed80d42a50ac1bbfdfed57e18dd1e102853\"},{\"file\":\"packages/toolkit/src/query/core/buildMiddleware/polling.ts\",\"inputBytes\":10203,\"inputSha256\":\"2d9de9e9b2ef7446c4101cfdc1f2564e5dff2270c2444ee7385ff45f6d9c8ebc\",\"jsBytes\":9814,\"jsSha256\":\"a888ca7e959de773ec16981c9656f737bd26fd830ca277cc4ee1548a0e675544\"},{\"file\":\"packages/toolkit/src/query/core/buildMiddleware/types.ts\",\"inputBytes\":4706,\"inputSha256\":\"73d1e9421ad499da0e996f185f51778862ea018cee415d619af11ac97d2b353b\",\"jsBytes\":11,\"jsSha256\":\"8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881\"},{\"file\":\"packages/toolkit/src/query/core/buildThunks.ts\",\"inputBytes\":44315,\"inputSha256\":\"8afb097cc5b068352a0e08c6a0c33cb7b8cd7fd1710d244463191008e7e8278e\",\"jsBytes\":31265,\"jsSha256\":\"42030657c44e4320fb9b262b77f7f3f3cefb109218a999999f9e56408ca17b49\"},{\"file\":\"packages/toolkit/src/query/core/module.ts\",\"inputBytes\":32123,\"inputSha256\":\"7b77fb8ba251996ecbdcf1e8de1710e802005d7656a3b6e123890459b41295ad\",\"jsBytes\":7590,\"jsSha256\":\"7680bac3c0f7eb0ddc6f8c982e7a912e0d480187ad2458a7ff0be3e1013d8af0\"}]}",
+          "ok": true
+        }
+      }
+    ],
+    "accepted": [
+      "f5c16d60bbbf",
+      "560a87ee491f",
+      "501262104253",
+      "c48a2233b562",
+      "71807c239d81",
+      "76f536a6fad0",
+      "218c98a9ee7b",
+      "67f7b137c307",
+      "ba99715ff105",
+      "78aff1e6bca7",
+      "229f074692ff",
+      "18e425001c21"
+    ],
+    "rejected": [],
+    "skipped": []
+  },
+  "bytesSaved": 316,
+  "emission": {
+    "baseline": {
+      "compiler": "7.1.2",
+      "filesCompared": 7,
+      "byteIdentical": true,
+      "entries": [
+        {
+          "file": "packages/toolkit/src/query/core/buildMiddleware/cacheCollection.ts",
+          "inputBytes": 7661,
+          "inputSha256": "46cce9b479b73f8729a43198498cf1f9060f51f8630e80af7d7c21aec401201d",
+          "jsBytes": 6294,
+          "jsSha256": "06dc0ec556c162b4f286588be8fce7ad4058c442d38f629a157bcb2d9df26cfe"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/buildMiddleware/index.ts",
+          "inputBytes": 7357,
+          "inputSha256": "d8ba888b0f88a7b7fe0e328885bbb2ea55cd0d14926f2dfb3b9c6c52b1a42626",
+          "jsBytes": 6462,
+          "jsSha256": "0274eccf3b6d122182f20ce673f09ba7bd92bc043a325fc49e56f61221c81f86"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts",
+          "inputBytes": 8073,
+          "inputSha256": "a6ff58cd60044b6864fba92dc63c4ad44b8766625588f5bc192ddd7f900fa9b8",
+          "jsBytes": 7592,
+          "jsSha256": "9d55092b8cda600eaf16d79721727ed80d42a50ac1bbfdfed57e18dd1e102853"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+          "inputBytes": 10249,
+          "inputSha256": "f9f0d9b79a9c7fb99e4bca6156659793eb94a1ffd3f5f7f405ca46bf825047b0",
+          "jsBytes": 9814,
+          "jsSha256": "a888ca7e959de773ec16981c9656f737bd26fd830ca277cc4ee1548a0e675544"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+          "inputBytes": 4825,
+          "inputSha256": "8f21d11861da876166ce88e454fe69f1cf72f277eb25a00b5492bbd53c6d8e71",
+          "jsBytes": 11,
+          "jsSha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/buildThunks.ts",
+          "inputBytes": 44332,
+          "inputSha256": "80692aed63902d1d4076a89fb4c57d1eb97c7f0f4d3f4809c5f6eeb4f620fe6f",
+          "jsBytes": 31265,
+          "jsSha256": "42030657c44e4320fb9b262b77f7f3f3cefb109218a999999f9e56408ca17b49"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/module.ts",
+          "inputBytes": 32152,
+          "inputSha256": "4c47dd11a03c9767f18a373734da94e554ce4c22cc2ce1c08a91c9f67ad47ab6",
+          "jsBytes": 7590,
+          "jsSha256": "7680bac3c0f7eb0ddc6f8c982e7a912e0d480187ad2458a7ff0be3e1013d8af0"
+        }
+      ]
+    },
+    "trial": {
+      "compiler": "7.1.2",
+      "filesCompared": 7,
+      "byteIdentical": true,
+      "entries": [
+        {
+          "file": "packages/toolkit/src/query/core/buildMiddleware/cacheCollection.ts",
+          "inputBytes": 7646,
+          "inputSha256": "1b663a8aa567f9fb03f90e806379c3cbf8f50c562f8206e1a70aac3cccad8af2",
+          "jsBytes": 6294,
+          "jsSha256": "06dc0ec556c162b4f286588be8fce7ad4058c442d38f629a157bcb2d9df26cfe"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/buildMiddleware/index.ts",
+          "inputBytes": 7305,
+          "inputSha256": "e2c8dab33a2f2f7678ff652fefd61b82d25eedb9679f3a875ceac86b43d1ee6d",
+          "jsBytes": 6462,
+          "jsSha256": "0274eccf3b6d122182f20ce673f09ba7bd92bc043a325fc49e56f61221c81f86"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts",
+          "inputBytes": 8035,
+          "inputSha256": "f7962636706b97f93a544d57cbaa255e4eef30013cf7b03d64cddba99f312cd3",
+          "jsBytes": 7592,
+          "jsSha256": "9d55092b8cda600eaf16d79721727ed80d42a50ac1bbfdfed57e18dd1e102853"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+          "inputBytes": 10203,
+          "inputSha256": "2d9de9e9b2ef7446c4101cfdc1f2564e5dff2270c2444ee7385ff45f6d9c8ebc",
+          "jsBytes": 9814,
+          "jsSha256": "a888ca7e959de773ec16981c9656f737bd26fd830ca277cc4ee1548a0e675544"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+          "inputBytes": 4706,
+          "inputSha256": "73d1e9421ad499da0e996f185f51778862ea018cee415d619af11ac97d2b353b",
+          "jsBytes": 11,
+          "jsSha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/buildThunks.ts",
+          "inputBytes": 44315,
+          "inputSha256": "8afb097cc5b068352a0e08c6a0c33cb7b8cd7fd1710d244463191008e7e8278e",
+          "jsBytes": 31265,
+          "jsSha256": "42030657c44e4320fb9b262b77f7f3f3cefb109218a999999f9e56408ca17b49"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/module.ts",
+          "inputBytes": 32123,
+          "inputSha256": "7b77fb8ba251996ecbdcf1e8de1710e802005d7656a3b6e123890459b41295ad",
+          "jsBytes": 7590,
+          "jsSha256": "7680bac3c0f7eb0ddc6f8c982e7a912e0d480187ad2458a7ff0be3e1013d8af0"
+        }
+      ]
+    },
+    "delivered": {
+      "compiler": "7.1.2",
+      "filesCompared": 7,
+      "byteIdentical": true,
+      "entries": [
+        {
+          "file": "packages/toolkit/src/query/core/buildMiddleware/cacheCollection.ts",
+          "inputBytes": 7646,
+          "inputSha256": "1b663a8aa567f9fb03f90e806379c3cbf8f50c562f8206e1a70aac3cccad8af2",
+          "jsBytes": 6294,
+          "jsSha256": "06dc0ec556c162b4f286588be8fce7ad4058c442d38f629a157bcb2d9df26cfe"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/buildMiddleware/index.ts",
+          "inputBytes": 7305,
+          "inputSha256": "e2c8dab33a2f2f7678ff652fefd61b82d25eedb9679f3a875ceac86b43d1ee6d",
+          "jsBytes": 6462,
+          "jsSha256": "0274eccf3b6d122182f20ce673f09ba7bd92bc043a325fc49e56f61221c81f86"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts",
+          "inputBytes": 8035,
+          "inputSha256": "f7962636706b97f93a544d57cbaa255e4eef30013cf7b03d64cddba99f312cd3",
+          "jsBytes": 7592,
+          "jsSha256": "9d55092b8cda600eaf16d79721727ed80d42a50ac1bbfdfed57e18dd1e102853"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+          "inputBytes": 10203,
+          "inputSha256": "2d9de9e9b2ef7446c4101cfdc1f2564e5dff2270c2444ee7385ff45f6d9c8ebc",
+          "jsBytes": 9814,
+          "jsSha256": "a888ca7e959de773ec16981c9656f737bd26fd830ca277cc4ee1548a0e675544"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+          "inputBytes": 4706,
+          "inputSha256": "73d1e9421ad499da0e996f185f51778862ea018cee415d619af11ac97d2b353b",
+          "jsBytes": 11,
+          "jsSha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/buildThunks.ts",
+          "inputBytes": 44315,
+          "inputSha256": "8afb097cc5b068352a0e08c6a0c33cb7b8cd7fd1710d244463191008e7e8278e",
+          "jsBytes": 31265,
+          "jsSha256": "42030657c44e4320fb9b262b77f7f3f3cefb109218a999999f9e56408ca17b49"
+        },
+        {
+          "file": "packages/toolkit/src/query/core/module.ts",
+          "inputBytes": 32123,
+          "inputSha256": "7b77fb8ba251996ecbdcf1e8de1710e802005d7656a3b6e123890459b41295ad",
+          "jsBytes": 7590,
+          "jsSha256": "7680bac3c0f7eb0ddc6f8c982e7a912e0d480187ad2458a7ff0be3e1013d8af0"
+        }
+      ]
+    }
+  },
+  "session": {
+    "id": "001798296336447-b59a50026822",
+    "createdAt": "2026-12-26T14:45:36.447Z",
+    "summary": "12 verified change(s), 316 bytes removed",
+    "paths": [
+      "packages/toolkit/src/query/core/buildMiddleware/cacheCollection.ts",
+      "packages/toolkit/src/query/core/buildMiddleware/index.ts",
+      "packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts",
+      "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+      "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+      "packages/toolkit/src/query/core/buildThunks.ts",
+      "packages/toolkit/src/query/core/module.ts"
+    ]
+  },
+  "onlyExpectedTypeImportsChanged": true,
+  "undo": {
+    "id": "001798296336447-b59a50026822",
+    "createdAt": "2026-12-26T14:45:36.447Z",
+    "summary": "12 verified change(s), 316 bytes removed",
+    "paths": [
+      "packages/toolkit/src/query/core/buildMiddleware/cacheCollection.ts",
+      "packages/toolkit/src/query/core/buildMiddleware/index.ts",
+      "packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts",
+      "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+      "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+      "packages/toolkit/src/query/core/buildThunks.ts",
+      "packages/toolkit/src/query/core/module.ts"
+    ]
+  }
+}

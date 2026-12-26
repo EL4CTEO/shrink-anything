@@ -1,5 +1,8 @@
-/target
-**/.shrink/
-**/node_modules/
-**/__pycache__/
-examples/*/target/
+node_modules/
+dist/
+.shrink/
+coverage/
+*.tgz
+*.tsbuildinfo
+*.log
+.env

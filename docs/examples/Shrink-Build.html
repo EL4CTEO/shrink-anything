@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-ihSgvzI6bM2QPzTpC1e/h/vrno49cL5F/ZjxRIEoxUk='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build weight · Shrink Anything</title>
+<style>
+:root {
+  color-scheme:light;
+  --bg:#f3f0e7;--panel:#fffef9;--ink:#111413;--green:#007954;--mute:#59625d;
+  --line:#d6d7cd;--soft:#efefe8;--selected:#e2f5eb;--amber:#884f10;--amber-bg:#faebd1;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+@media screen and (prefers-color-scheme:dark) {
+  :root {
+    color-scheme:dark;
+    --bg:#111413;--panel:#1b201e;--ink:#f3f0e7;--green:#49e7ad;--mute:#a6b0a9;
+    --line:#343c37;--soft:#272e2a;--selected:#173c31;--amber:#f7c37a;--amber-bg:#3e3020;
+  }
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.wrap {width:min(1120px,92%);margin-inline:auto}
+header {border-bottom:1px solid var(--line)}
+header .wrap {display:flex;align-items:center;min-height:74px;gap:14px;color:var(--mute);font:12px var(--mono)}
+header svg {width:226px;max-width:65%;height:auto}
+h1,h2,p,dl,dd {margin:0}
+h1 {font-size:clamp(30px,3vw,42px);line-height:1.15;letter-spacing:-.045em}
+h2 {font-size:20px;letter-spacing:-.025em}
+.heading {display:flex;align-items:baseline;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
+main>.heading {margin:36px 0 20px}
+p,dt,footer,small,.comparison,thead,.bar,.mobile {color:var(--mute)}
+dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line)}
+dl div {padding:20px 24px;background:var(--panel);overflow-wrap:anywhere}
+dt {font-size:13px;font-weight:550}
+dd {font-size:clamp(24px,2.4vw,32px);font-weight:650;letter-spacing:-.04em}
+.comparison {display:flex;gap:4px 8px;align-items:baseline;flex-wrap:wrap;font-size:13px;font-weight:400;letter-spacing:0;margin-top:3px}
+.delta {display:block;font-weight:600;font-size:13px}
+.down,.pass {color:var(--green)}
+.up,.fail {color:var(--amber)}
+.same {color:var(--mute)}
+.notice,.empty {margin-top:20px;padding:14px 22px;border-radius:12px;background:var(--selected)}
+.fail {background:var(--amber-bg)}
+.notice p {color:inherit}
+.notice h2 {font-size:17px}
+.violation {display:grid;grid-template-columns:1fr auto auto;gap:4px 24px;align-items:baseline;margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+.violation code {display:block}
+.empty {background:var(--panel)}
+section {margin-top:32px}
+table {width:100%;margin-top:10px;border:1px solid var(--line);border-radius:12px;border-spacing:0;overflow:hidden;background:var(--panel)}
+th,td {padding:13px 22px;text-align:right;vertical-align:middle;overflow-wrap:anywhere}
+thead {font-size:13px;background:var(--soft)}
+thead th {padding-block:10px}
+th {font-weight:600}
+th:first-child,th:nth-child(2),.copies td:nth-child(2) {text-align:left}
+th:first-child {width:36%}
+th:nth-child(2) {width:31%}
+.copies th:first-child,.copies th:nth-child(2) {width:42%}
+tbody th,td {border-top:1px solid var(--line)}
+small {display:block;font-size:13px;font-weight:400}
+code {font:13px/1.45 var(--mono);unicode-bidi:isolate;overflow-wrap:anywhere}
+.bar {display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:13px}
+.bar svg {width:calc(100% - 60px);height:8px;display:block;background:var(--soft);border-radius:4px;fill:var(--green)}
+.mobile {display:none}
+.note,footer {font-size:13px}
+.note {margin-top:10px}
+footer {margin:32px 0;padding-top:16px;border-top:1px solid var(--line)}
+@media(max-width:980px) {
+  dl {grid-template-columns:repeat(2,minmax(0,1fr))}
+  th,td {padding-inline:14px}
+}
+@media(min-width:701px) and (max-width:980px) {
+  dl.raw {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:700px) {
+  header .wrap {min-height:60px}
+  main>.heading {margin:24px 0 14px}
+  dl div,.notice {padding:14px}
+  dl.raw div:last-child {grid-column:1/-1}
+  .violation {grid-template-columns:1fr;gap:4px}
+  .violation :last-child {overflow-wrap:anywhere}
+  .comparison {display:block}
+  table,tbody,tbody th,td {display:block;width:100%}
+  thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tbody tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:14px}
+  tbody tr+tr {border-top:1px solid var(--line)}
+  tbody th,td {padding:0;text-align:left;border:0}
+  tbody th:first-child,td:nth-child(2),.copies th:first-child {width:auto;grid-column:1/-1}
+  small {display:inline;margin-left:10px}
+  .mobile {display:inline;font-size:13px}
+}
+@media print {
+  body {background:white}
+  .wrap {width:100%}
+  h2,.heading {break-after:avoid}
+  tr,dl,.violation {break-inside:avoid}
+  .bar svg {print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><svg xmlns="http://www.w3.org/2000/svg" width="686" height="64" viewBox="0 0 686 64" role="img" aria-label="Shrink Anything"><g transform="matrix(1 0 -0.25 1 18 0)" fill-rule="evenodd" stroke-width="2" stroke-linejoin="round"><path transform="translate(0 0)" fill="var(--ink)" stroke="var(--ink)" d="M6 5H44V17H14V38H6L0 32V11Z M38 59H0V47H30V26H38L44 32V53Z"/><path transform="translate(0 0)" fill="var(--green)" stroke="var(--green)" d="M18 26H26V38H18Z"/><path transform="translate(52 0)" fill="var(--ink)" stroke="var(--ink)" d="M0 5H14V26H30V5H44V59H30V38H14V59H0Z"/><path transform="translate(104 0)" fill="var(--ink)" stroke="var(--ink)" d="M0 5H36L42 11V33L35 40L44 59H28L20 41H14V59H0ZM14 17V29H28V17Z"/><path transform="translate(156 0)" fill="var(--ink)" stroke="var(--ink)" d="M0 5H14V59H0Z"/><path transform="translate(178 0)" fill="var(--ink)" stroke="var(--ink)" d="M0 59V5H14L32 33V5H46V59H32L14 31V59Z"/><path transform="translate(232 0)" fill="var(--ink)" stroke="var(--ink)" d="M0 5H14V25H18L28 5H44L30 31L44 59H28L18 38H14V59H0Z"/><path transform="translate(294 0)" fill="var(--green)" stroke="var(--green)" d="M0 59V11L6 5H36L42 11V59H28V42H14V59ZM14 17H28V30H14Z"/><path transform="translate(344 0)" fill="var(--green)" stroke="var(--green)" d="M0 59V5H14L32 33V5H46V59H32L14 31V59Z"/><path transform="translate(398 0)" fill="var(--green)" stroke="var(--green)" d="M0 5H15L22 21L29 5H44L29 36V59H15V36Z"/><path transform="translate(450 0)" fill="var(--green)" stroke="var(--green)" d="M0 5H38V17H26V59H12V17H0Z"/><path transform="translate(496 0)" fill="var(--green)" stroke="var(--green)" d="M0 5H14V26H30V5H44V59H30V38H14V59H0Z"/><path transform="translate(548 0)" fill="var(--green)" stroke="var(--green)" d="M0 5H14V59H0Z"/><path transform="translate(570 0)" fill="var(--green)" stroke="var(--green)" d="M0 59V5H14L32 33V5H46V59H32L14 31V59Z"/><path transform="translate(624 0)" fill="var(--green)" stroke="var(--green)" d="M6 5H42V17H14V47H28V40H22V28H42V53L36 59H6L0 53V11Z"/></g></svg><span>v1.0.0</span></div></header>
+<main class="wrap">
+  <div class="heading"><h1>Build weight</h1></div>
+  <dl><div><dt>Raw size</dt><dd><span title="597,067 bytes">583.1 KiB</span></dd></div><div><dt>Gzip size</dt><dd><span title="211,457 bytes">206.5 KiB</span></dd></div><div><dt>Files</dt><dd>172</dd></div><div><dt>Duplicate bytes</dt><dd><span title="11 bytes">11 B</span></dd></div></dl>
+  <section class="notice pass" aria-labelledby="outcome">
+    <div class="heading"><h2 id="outcome">Budget passed</h2><p>6 limits checked</p></div>
+
+  </section>
+
+  <section aria-labelledby="kinds">
+    <div class="heading"><h2 id="kinds">By kind</h2><p class="mobile">Share of raw size</p></div>
+    <table aria-labelledby="kinds">
+      <thead><tr><th scope="col">Kind</th><th scope="col">Share of raw size</th>
+      <th scope="col">Raw</th><th scope="col">Gzip</th></tr></thead>
+      <tbody><tr><th scope="row">JavaScript<small>86 files</small></th><td><div class="bar"><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="91.24654" height="8"/></svg>91.2%</div></td>
+    <td><span class="mobile">Raw </span><span title="544,803 bytes">532.0 KiB</span></td>
+    <td><span class="mobile">Gzip </span><span title="185,739 bytes">181.4 KiB</span></td></tr><tr><th scope="row">Other<small>86 files</small></th><td><div class="bar"><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="8.75346" height="8"/></svg>8.8%</div></td>
+    <td><span class="mobile">Raw </span><span title="52,264 bytes">51.0 KiB</span></td>
+    <td><span class="mobile">Gzip </span><span title="25,718 bytes">25.1 KiB</span></td></tr></tbody>
+    </table>
+  </section>
+  <section aria-labelledby="largest">
+    <div class="heading"><h2 id="largest">Largest files</h2><p class="mobile">Relative to largest</p></div>
+    <table aria-labelledby="largest">
+      <thead><tr><th scope="col">File</th><th scope="col">Relative to largest</th>
+      <th scope="col">Raw</th><th scope="col">Gzip</th></tr></thead>
+      <tbody><tr><th scope="row"><code>html.js</code></th><td><div class="bar"><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="100.00000" height="8"/></svg>100%</div></td>
+    <td><span class="mobile">Raw </span><span title="35,108 bytes">34.3 KiB</span></td>
+    <td><span class="mobile">Gzip </span><span title="11,330 bytes">11.1 KiB</span></td></tr><tr><th scope="row"><code>cli.js</code></th><td><div class="bar"><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="85.33952" height="8"/></svg>85.3%</div></td>
+    <td><span class="mobile">Raw </span><span title="29,961 bytes">29.3 KiB</span></td>
+    <td><span class="mobile">Gzip </span><span title="8,573 bytes">8.4 KiB</span></td></tr><tr><th scope="row"><code>revision.js</code></th><td><div class="bar"><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="52.84551" height="8"/></svg>52.8%</div></td>
+    <td><span class="mobile">Raw </span><span title="18,553 bytes">18.1 KiB</span></td>
+    <td><span class="mobile">Gzip </span><span title="6,275 bytes">6.1 KiB</span></td></tr><tr><th scope="row"><code>ui/index.js</code></th><td><div class="bar"><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="42.35787" height="8"/></svg>42.4%</div></td>
+    <td><span class="mobile">Raw </span><span title="14,871 bytes">14.5 KiB</span></td>
+    <td><span class="mobile">Gzip </span><span title="4,230 bytes">4.1 KiB</span></td></tr><tr><th scope="row"><code>inventory/npm.js</code></th><td><div class="bar"><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="41.38658" height="8"/></svg>41.4%</div></td>
+    <td><span class="mobile">Raw </span><span title="14,530 bytes">14.2 KiB</span></td>
+    <td><span class="mobile">Gzip </span><span title="4,632 bytes">4.5 KiB</span></td></tr><tr><th scope="row"><code>inventory/assets.js</code></th><td><div class="bar"><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="33.89541" height="8"/></svg>33.9%</div></td>
+    <td><span class="mobile">Raw </span><span title="11,900 bytes">11.6 KiB</span></td>
+    <td><span class="mobile">Gzip </span><span title="4,261 bytes">4.2 KiB</span></td></tr><tr><th scope="row"><code>languages/deep/dynamic.js</code></th><td><div class="bar"><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="33.64760" height="8"/></svg>33.6%</div></td>
+    <td><span class="mobile">Raw </span><span title="11,813 bytes">11.5 KiB</span></td>
+    <td><span class="mobile">Gzip </span><span title="3,755 bytes">3.7 KiB</span></td></tr><tr><th scope="row"><code>weight-report.js</code></th><td><div class="bar"><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="33.63906" height="8"/></svg>33.6%</div></td>
+    <td><span class="mobile">Raw </span><span title="11,810 bytes">11.5 KiB</span></td>
+    <td><span class="mobile">Gzip </span><span title="4,428 bytes">4.3 KiB</span></td></tr><tr><th scope="row"><code>surface/collect.js</code></th><td><div class="bar"><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="33.47955" height="8"/></svg>33.5%</div></td>
+    <td><span class="mobile">Raw </span><span title="11,754 bytes">11.5 KiB</span></td>
+    <td><span class="mobile">Gzip </span><span title="3,069 bytes">3.0 KiB</span></td></tr><tr><th scope="row"><code>semantic/methods.js</code></th><td><div class="bar"><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="31.21796" height="8"/></svg>31.2%</div></td>
+    <td><span class="mobile">Raw </span><span title="10,960 bytes">10.7 KiB</span></td>
+    <td><span class="mobile">Gzip </span><span title="3,224 bytes">3.1 KiB</span></td></tr><tr><th scope="row"><code>languages/analyze.js</code></th><td><div class="bar"><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="30.51726" height="8"/></svg>30.5%</div></td>
+    <td><span class="mobile">Raw </span><span title="10,714 bytes">10.5 KiB</span></td>
+    <td><span class="mobile">Gzip </span><span title="3,394 bytes">3.3 KiB</span></td></tr><tr><th scope="row"><code>languages/deep/imports.js</code></th><td><div class="bar"><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="29.95614" height="8"/></svg>30%</div></td>
+    <td><span class="mobile">Raw </span><span title="10,517 bytes">10.3 KiB</span></td>
+    <td><span class="mobile">Gzip </span><span title="3,306 bytes">3.2 KiB</span></td></tr></tbody>
+    </table>
+  </section>
+  <section aria-labelledby="duplicates">
+    <div class="heading"><h2 id="duplicates">Identical files</h2>
+    <p>1 copy</p></div>
+    <table class="copies" aria-labelledby="duplicates">
+      <thead><tr><th scope="col">Copy</th><th scope="col">First match</th><th scope="col">Raw</th></tr></thead>
+      <tbody><tr>
+        <th scope="row"><code>model.js</code></th>
+        <td><span class="mobile">First match </span><code>launch.d.ts</code></td>
+        <td><span title="11 bytes">11 B</span></td></tr></tbody>
+    </table>
+    <p class="note">Identical files can still require distinct URLs. Check references before removing copies.</p>
+  </section>
+  <footer>Gzip sizes include a separate level-6 stream for each file. Sizes include duplicate copies.</footer>
+</main>
+</body>
+</html>

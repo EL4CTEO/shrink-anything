@@ -1,8 +1,0 @@
-@font-face {
-  font-family: "Shop";
-  src: url("fonts/Shop.woff2") format("woff2");
-}
-
-body {
-  font-family: "Shop", sans-serif;
-}

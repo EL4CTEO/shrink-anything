@@ -1,7 +1,7 @@
 {
   "name": "shrink-anything",
   "interface": {
-    "displayName": "shrink-anything"
+    "displayName": "Shrink Anything"
   },
   "plugins": [
     {

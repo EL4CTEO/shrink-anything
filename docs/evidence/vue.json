@@ -1,0 +1,193 @@
+{
+  "source": {
+    "project": "vuejs/core",
+    "revision": "2f58b13776679d67f1de87f45e148d72ea73ef9e",
+    "sourceUrl": "https://github.com/vuejs/core/blob/2f58b13776679d67f1de87f45e148d72ea73ef9e/scripts/release.js#L92-L103"
+  },
+  "environment": {
+    "engine": "1.0.0",
+    "node": "v26.15.1",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "scan": {
+    "only": [
+      "code"
+    ],
+    "elapsedMs": 6078,
+    "fingerprint": "3e964d440b586b6233a84cfd84ce5b124b230a5bdc23247fce41a77aecef6252",
+    "warnings": [],
+    "summary": {
+      "name": "core",
+      "files": 710,
+      "bytes": 7008681,
+      "protected": 336,
+      "languages": {
+        "TypeScript": 498,
+        "JavaScript": 36
+      },
+      "eligible": 1,
+      "estimatedBytes": 265,
+      "review": 0
+    }
+  },
+  "candidate": {
+    "path": "scripts/release.js",
+    "line": 92,
+    "name": "isCorePackage",
+    "related": [],
+    "kind": "code",
+    "rule": "ts.unreachable-group",
+    "title": "Unreachable private declaration: isCorePackage",
+    "evidence": [
+      "No symbol path from exports, retained declarations or executable top-level statements.",
+      "These module-private declarations have no detected initialization effects."
+    ],
+    "risk": "safe",
+    "id": "f22164facab6",
+    "bytes": 265,
+    "edits": [
+      {
+        "path": "scripts/release.js",
+        "start": 2288,
+        "end": 2553,
+        "replacement": ""
+      }
+    ]
+  },
+  "staticAudit": {
+    "textOccurrences": [
+      {
+        "path": "scripts/release.js",
+        "line": 92,
+        "column": 7
+      }
+    ],
+    "semanticReferences": {
+      "declarations": 1,
+      "positions": [
+        {
+          "line": 92,
+          "column": 7,
+          "declaration": true
+        }
+      ],
+      "nonDeclarationReferences": 0
+    },
+    "moduleType": "ES module via package.json",
+    "exported": false,
+    "directEvalOrWithDetected": false
+  },
+  "patch": {
+    "path": "isCorePackage.patch",
+    "sha256": "e31df841a9f2ed86100e3495e3353cd9f0e0f3a0b316647f7781a4730c6084bc",
+    "bytes": 426,
+    "removedSourceBytes": 265,
+    "removedLines": 12,
+    "sourceLineEnding": "LF",
+    "replay": {
+      "matchesAppliedFile": true,
+      "sha256": "f354280a99553b0b78d3925d6662043d9ebecd7f2c6dc7be332f0997e5240b98"
+    }
+  },
+  "verification": {
+    "command": "node --check scripts/release.js",
+    "timeoutMs": 300000,
+    "maxRuns": 1,
+    "typescriptPreflight": "passed",
+    "baseline": {
+      "ok": true,
+      "code": 0,
+      "durationMs": 168
+    },
+    "trials": [
+      {
+        "ids": [
+          "f22164facab6"
+        ],
+        "check": {
+          "ok": true,
+          "code": 0,
+          "durationMs": 229
+        }
+      }
+    ],
+    "accepted": [
+      "f22164facab6"
+    ],
+    "rejected": [],
+    "skipped": []
+  },
+  "file": {
+    "path": "scripts/release.js",
+    "before": {
+      "bytes": 14193,
+      "sha256": "c1bb756b02ca023567d33d6cdb283241902a63737062920735cd7f510c7ae638"
+    },
+    "planned": {
+      "bytes": 13928,
+      "sha256": "f354280a99553b0b78d3925d6662043d9ebecd7f2c6dc7be332f0997e5240b98"
+    },
+    "afterCut": {
+      "bytes": 13928,
+      "sha256": "f354280a99553b0b78d3925d6662043d9ebecd7f2c6dc7be332f0997e5240b98"
+    },
+    "afterUndo": {
+      "bytes": 14193,
+      "sha256": "c1bb756b02ca023567d33d6cdb283241902a63737062920735cd7f510c7ae638"
+    }
+  },
+  "tree": {
+    "hashMethod": "SHA-256 of JSON.stringify(sorted [path, byteCount, fileSha256] entries). Tracked files only, excluding the local .shrink journal.",
+    "originalBefore": {
+      "files": 710,
+      "bytes": 7008681,
+      "sha256": "a970bd6ca3083d76408d876b654a0a1af1c627554e54083e05078e296af4fd4c"
+    },
+    "copyBefore": {
+      "files": 710,
+      "bytes": 7008681,
+      "sha256": "a970bd6ca3083d76408d876b654a0a1af1c627554e54083e05078e296af4fd4c"
+    },
+    "copyAfterCut": {
+      "files": 710,
+      "bytes": 7008416,
+      "sha256": "1e8c6e1fcaaeb918eec41a576b20fedec3063e5c50617050958de3e9efb0acf9"
+    },
+    "copyAfterUndo": {
+      "files": 710,
+      "bytes": 7008681,
+      "sha256": "a970bd6ca3083d76408d876b654a0a1af1c627554e54083e05078e296af4fd4c"
+    },
+    "originalAfter": {
+      "files": 710,
+      "bytes": 7008681,
+      "sha256": "a970bd6ca3083d76408d876b654a0a1af1c627554e54083e05078e296af4fd4c"
+    }
+  },
+  "transaction": {
+    "scope": "disposable copy only",
+    "session": {
+      "id": "001798296239893-55bd0f20f21f",
+      "createdAt": "2026-12-26T14:43:59.894Z",
+      "summary": "1 verified change(s), 265 bytes removed",
+      "paths": [
+        "scripts/release.js"
+      ]
+    },
+    "changedPaths": [
+      "scripts/release.js"
+    ],
+    "undo": {
+      "restoredSession": "001798296239893-55bd0f20f21f",
+      "historyEntriesRemaining": 0,
+      "restoredFileBytesIdentical": true,
+      "restoredTreeBytesIdentical": true,
+      "originalTreeBytesIdentical": true
+    }
+  },
+  "limitations": [
+    "Only syntax and file integrity were checked. No application tests, release workflow or Vue scripts were executed.",
+    "This trial cannot establish runtime equivalence. The deletion leaves two adjacent blank lines. Formatting was not checked."
+  ]
+}

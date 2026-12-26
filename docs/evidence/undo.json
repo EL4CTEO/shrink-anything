@@ -1,0 +1,209 @@
+{
+  "version": "1.0.0",
+  "node": "v26.15.1",
+  "python": "Python 3.15.3",
+  "golang": "go version go1.27.4 windows/amd64",
+  "platform": "win32",
+  "recorded": "2026-12-26T13:58:43.464Z",
+  "projects": [
+    {
+      "name": "nanoid",
+      "revision": "194748e3074ecf4252bde95afabf28141b83aade",
+      "trackedFiles": 46,
+      "command": [
+        "node",
+        "--test",
+        "test/*.test.js"
+      ],
+      "timeoutMs": 360000,
+      "untouched": {
+        "name": "nanoid",
+        "files": 46,
+        "bytes": 235332,
+        "protected": 20,
+        "languages": {
+          "JavaScript": 16,
+          "TypeScript": 4
+        },
+        "eligible": 0,
+        "estimatedBytes": 0,
+        "review": 1,
+        "warnings": [],
+        "scanMs": 30524
+      },
+      "synthetic": {
+        "path": "index.js",
+        "probe": "shrinkSyntheticProbe714",
+        "declaration": "function shrinkSyntheticProbe714() { return 714 }\r\n",
+        "id": "5053a1dc0094",
+        "rule": "ts.unreachable-group",
+        "risk": "safe",
+        "scanMs": 470
+      },
+      "outcome": "verified-applied-undone",
+      "bytesRemoved": 51,
+      "tests": {
+        "untouched": {
+          "total": 91,
+          "passed": 91,
+          "skipped": 0,
+          "durationMs": 11446,
+          "exit": 0
+        },
+        "baseline": {
+          "total": 91,
+          "passed": 91,
+          "skipped": 0,
+          "durationMs": 13594,
+          "exit": 0
+        },
+        "candidate": {
+          "total": 91,
+          "passed": 91,
+          "skipped": 0,
+          "durationMs": 10051,
+          "exit": 0
+        }
+      },
+      "verifiedMs": 24159,
+      "applyMs": 288,
+      "undoMs": 57,
+      "treeSha256": {
+        "clean": "c7737aac806ee61c8da6f04588110c4695d3b0b0c340bebb832f0bdedbd2b466",
+        "seeded": "12a423276224853072ecabd093441dd1f111a1bfcee25adeb92c2bf7a0d60beb",
+        "applied": "c7737aac806ee61c8da6f04588110c4695d3b0b0c340bebb832f0bdedbd2b466",
+        "restored": "12a423276224853072ecabd093441dd1f111a1bfcee25adeb92c2bf7a0d60beb"
+      }
+    },
+    {
+      "name": "more-itertools",
+      "revision": "dee080e17b6f9130c3e381f49578caa258e08a36",
+      "trackedFiles": 40,
+      "command": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      "timeoutMs": 360000,
+      "untouched": {
+        "name": "more-itertools",
+        "files": 40,
+        "bytes": 740097,
+        "protected": 10,
+        "languages": {
+          "Python": 10
+        },
+        "eligible": 0,
+        "estimatedBytes": 0,
+        "review": 1,
+        "warnings": [],
+        "scanMs": 745
+      },
+      "synthetic": {
+        "path": "more_itertools/more.py",
+        "probe": "_shrink_synthetic_probe_714",
+        "declaration": "def _shrink_synthetic_probe_714():\r\n    return 714\r\n",
+        "id": "421880c3fe31",
+        "rule": "python.unreferenced-function",
+        "risk": "review",
+        "scanMs": 508
+      },
+      "outcome": "review-only",
+      "evidence": [
+        "All mentions in scanned code and configuration fall inside this declaration.",
+        "The module defines an export list that may be built dynamically.",
+        "Dynamic lookup or generated symbols can hide references in this project."
+      ],
+      "tests": {
+        "untouched": {
+          "total": 945,
+          "passed": 927,
+          "skipped": 18,
+          "durationMs": 35104,
+          "exit": 0
+        },
+        "baseline": {
+          "total": 945,
+          "passed": 927,
+          "skipped": 18,
+          "durationMs": 33692,
+          "exit": 0
+        }
+      },
+      "treeSha256": {
+        "clean": "1e7090e553202d2afab4a06c48c3923e2433ad05a0e91c42b8bc711e57173d28",
+        "seeded": "70fc23f8a2d48a2a8da08c08b779a4fd63a2a48c775fe8cb85bffc667f474a42",
+        "unchanged": "70fc23f8a2d48a2a8da08c08b779a4fd63a2a48c775fe8cb85bffc667f474a42"
+      }
+    },
+    {
+      "name": "google-uuid",
+      "revision": "2d3c2a9cc518326daf99a383f07c4d3c44317e4d",
+      "trackedFiles": 33,
+      "command": [
+        "go",
+        "test",
+        "-v",
+        "-count=1",
+        "./..."
+      ],
+      "timeoutMs": 360000,
+      "untouched": {
+        "name": "google-uuid",
+        "files": 33,
+        "bytes": 86837,
+        "protected": 13,
+        "languages": {
+          "Go": 23
+        },
+        "eligible": 0,
+        "estimatedBytes": 0,
+        "review": 0,
+        "warnings": [],
+        "scanMs": 180
+      },
+      "synthetic": {
+        "path": "uuid.go",
+        "probe": "shrinkSyntheticProbe714",
+        "declaration": "func shrinkSyntheticProbe714() int { return 7 }\r\n",
+        "id": "17070d5148af",
+        "rule": "go.unreferenced-function",
+        "risk": "safe",
+        "scanMs": 119
+      },
+      "outcome": "verified-applied-undone",
+      "bytesRemoved": 49,
+      "tests": {
+        "untouched": {
+          "passed": 212,
+          "durationMs": 219397,
+          "exit": 0
+        },
+        "baseline": {
+          "passed": 212,
+          "durationMs": 98007,
+          "exit": 0
+        },
+        "candidate": {
+          "passed": 212,
+          "durationMs": 177061,
+          "exit": 0
+        }
+      },
+      "verifiedMs": 275952,
+      "applyMs": 1113,
+      "undoMs": 286,
+      "treeSha256": {
+        "clean": "ea2c0d77cf8203962b95e11c164e811dc6b5c1b8466d34fe08eefe5fafd2fe12",
+        "seeded": "cd5070938269ba9aed52ca2ce58d30bdce6bc5b57e5e322dd3bea9760c0f0ba5",
+        "applied": "ea2c0d77cf8203962b95e11c164e811dc6b5c1b8466d34fe08eefe5fafd2fe12",
+        "restored": "cd5070938269ba9aed52ca2ce58d30bdce6bc5b57e5e322dd3bea9760c0f0ba5"
+      }
+    }
+  ]
+}

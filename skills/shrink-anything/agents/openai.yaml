@@ -1,0 +1,7 @@
+interface:
+  display_name: "Shrink Anything"
+  short_description: "Review and verify reversible code reductions"
+  icon_small: "./assets/logo.png"
+  icon_large: "./assets/logo.svg"
+  brand_color: "#49E7AD"
+  default_prompt: "Use $shrink-anything to find unused code, explain the proposed changes and verify the ones I select."

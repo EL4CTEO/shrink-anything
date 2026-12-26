@@ -1,0 +1,222 @@
+{
+  "tool": "Fast Anything V5",
+  "session": "my4jaued-f73143c35c",
+  "workload": "Four local MCP requests to inspect Redux Toolkit in one process with an output digest",
+  "revision": "69820b1eeba213891b8b32c113358c8b748801c6",
+  "target": "Development snapshot of Shrink Anything 1.0.0",
+  "scanSummary": "Found a candidate edit. Only the full workload can confirm the gain.",
+  "candidate": "Use the in-memory reader after re-hashing the indexed tree for each inspection in a disposable copy.",
+  "outcome": "inconclusive",
+  "summary": "95% lower bound 1.132× · noise threshold 1.334× · won 3 of 3 paired rounds",
+  "objective": {
+    "goal": "speed"
+  },
+  "changed": [
+    "src/mcp.js"
+  ],
+  "isolatedPatch": "52f7f40336c463cae51f9cb6f0c7a1ca97e7635c99d3416dbee56007582a9088",
+  "observed": {
+    "files": 0,
+    "state": 0,
+    "stdout": "exact"
+  },
+  "reason": "gain did not clear noise and minimum gain",
+  "level": "workload",
+  "checks": [],
+  "units": "wall seconds",
+  "timing": {
+    "after": 17.0858052,
+    "before": 32.9754916,
+    "goal": "speed",
+    "high": 2.7186584237573066,
+    "low": 1.1320469287072228,
+    "memoryRatio": 0.8242761238710334,
+    "minGain": 0.03,
+    "noise": 0.33384342605978556,
+    "paired": {
+      "chance": 0.037037037037037035,
+      "high": 2.268886533191979,
+      "level": 0.0005,
+      "low": 1.301079763834584,
+      "order": "drawn",
+      "orderSeed": "84bc33b955adb8e1",
+      "proves": false,
+      "rounds": 3,
+      "wins": 3
+    },
+    "resources": {
+      "cpu": {
+        "after": 9.40625,
+        "before": 22.328125,
+        "high": 2.4322033898305087,
+        "low": 2.184542586750789,
+        "noise": 0.11046885035324339,
+        "ratio": 0.4212736179146256,
+        "samples": {
+          "base": [
+            22.421875,
+            21.640625,
+            22.328125
+          ],
+          "control": [
+            22.15625,
+            22.21875,
+            24.328125
+          ],
+          "trial": [
+            9.90625,
+            9.40625,
+            9.21875
+          ]
+        },
+        "saving": 0.5787263820853744,
+        "unit": "seconds"
+      },
+      "gpu": null,
+      "memory": {
+        "after": 530075648,
+        "before": 643080192,
+        "high": 1.2936616118589197,
+        "low": 1.0924544972610002,
+        "noise": 0.07711008079857096,
+        "ratio": 0.8242761238710334,
+        "samples": {
+          "base": [
+            643080192,
+            684175360,
+            633057280
+          ],
+          "control": [
+            679354368,
+            661237760,
+            635195392
+          ],
+          "trial": [
+            528867328,
+            579481600,
+            530075648
+          ]
+        },
+        "saving": 0.17572387612896656,
+        "unit": "bytes"
+      },
+      "read": {
+        "after": 82382125,
+        "before": 206079081,
+        "high": null,
+        "low": null,
+        "noise": null,
+        "ratio": 0.3997597650389367,
+        "samples": {
+          "base": [
+            206079081,
+            206079081,
+            206079081
+          ],
+          "control": [
+            206079081,
+            206079081,
+            206079081
+          ],
+          "trial": [
+            82382125,
+            82382125,
+            82382125
+          ]
+        },
+        "saving": 0.6002402349610634,
+        "unit": "bytes"
+      },
+      "resident": {
+        "after": 328654848,
+        "before": 359096320,
+        "high": 1.1151307565378268,
+        "low": 1.062601054047716,
+        "noise": 0.07802610865397996,
+        "ratio": 0.9152275578875327,
+        "samples": {
+          "base": [
+            359096320,
+            352636928,
+            365387776
+          ],
+          "control": [
+            381820928,
+            382480384,
+            348831744
+          ],
+          "trial": [
+            331862016,
+            327663616,
+            328654848
+          ]
+        },
+        "saving": 0.08477244211246726,
+        "unit": "bytes"
+      },
+      "vram": null,
+      "write": {
+        "after": 41398706,
+        "before": 165087429,
+        "high": null,
+        "low": null,
+        "noise": null,
+        "ratio": 0.25076837316304684,
+        "samples": {
+          "base": [
+            165087429,
+            165087429,
+            165087429
+          ],
+          "control": [
+            165087429,
+            165087429,
+            165087429
+          ],
+          "trial": [
+            41398706,
+            41398706,
+            41398706
+          ]
+        },
+        "saving": 0.7492316268369532,
+        "unit": "bytes"
+      }
+    },
+    "samples": {
+      "base": [
+        32.9754916,
+        40.9792489,
+        31.6399936
+      ],
+      "control": [
+        35.3841165,
+        32.2691676,
+        47.4963317
+      ],
+      "trial": [
+        15.0733349,
+        27.9493657,
+        17.0858052
+      ]
+    },
+    "speedup": 1.929993419332675,
+    "recheck": {
+      "method": "exact-median-bootstrap",
+      "low": 1.1320469287072228,
+      "high": 2.7186584237573066,
+      "noise": 0.33384342605978556,
+      "passesTimeThreshold": false,
+      "paired": {
+        "rounds": 3,
+        "wins": 3,
+        "chance": 0.037037037037037035,
+        "proves": false,
+        "matches": true,
+        "decided": false
+      },
+      "agrees": true
+    }
+  },
+  "applied": false
+}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0
+
+- Review unused code, dependencies and assets in the keyboard console or from a script. Select changes by ID and save the plan for later.
+- Use `--deep` for checks across 25 languages. JavaScript and TypeScript use compiler symbols. Other rules use syntax trees and project references.
+- Test changes in working copies and undo a delivered session from a local journal. Export a patch for review without editing the original files.
+- Compare findings with a Git revision, track build size and generate HTML, SARIF, Markdown, SVG or JSON reports.
+- Use the `shrink_inspect` and `shrink_change` MCP tools with the supplied agent skill.
+
+This release requires Node.js 26 or newer. The CLI, agent integration and history format changed. See the [migration guide](docs/migration.md) before upgrading. Keep 0.x available to restore a 0.x journal. V1 is licensed under Apache-2.0.
+
 ## 0.5.5
 
 A big one: scans are two to three times faster, far fewer live things are reported as dead, and a cut that fails or is killed can no longer leave edits behind.

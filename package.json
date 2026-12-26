@@ -1,0 +1,86 @@
+{
+  "name": "@el4cteo/shrink-anything",
+  "version": "1.0.0",
+  "description": "Find dead code, unused dependencies and assets across 25 languages. Preview edits, verify them with your tests and undo changes from the CLI or MCP.",
+  "keywords": [
+    "dead-code",
+    "unused-code",
+    "unused-dependencies",
+    "unused-exports",
+    "static-analysis",
+    "code-cleanup",
+    "refactoring",
+    "duplicate-code",
+    "bundle-size",
+    "typescript",
+    "javascript",
+    "tree-sitter",
+    "cli",
+    "mcp",
+    "mcp-server",
+    "ai-agents",
+    "claude-code",
+    "codex"
+  ],
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "repository": "github:EL4CTEO/shrink-anything",
+  "homepage": "https://github.com/EL4CTEO/shrink-anything#readme",
+  "bugs": {
+    "url": "https://github.com/EL4CTEO/shrink-anything/issues"
+  },
+  "bin": {
+    "shrink-anything": "dist/cli.js"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "docs",
+    "skills"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "pretest": "npm run build",
+    "test": "vitest run --maxWorkers=2 --testTimeout=60000 --hookTimeout=60000",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "check": "npm run typecheck && npm test",
+    "bench": "node scripts/bench.mjs",
+    "bench:field": "node scripts/field.mjs",
+    "bench:setup": "node scripts/field-setup.mjs",
+    "format:check": "prettier --check src test scripts",
+    "brand": "node scripts/brand.mjs"
+  },
+  "dependencies": {
+    "@lumis-sh/wasm-bash": "0.25.1",
+    "@lumis-sh/wasm-lua": "0.26.5",
+    "@lumis-sh/wasm-powershell": "0.26.7",
+    "@lumis-sh/wasm-r": "0.26.5",
+    "@lumis-sh/wasm-tsx": "0.26.6",
+    "@lumis-sh/wasm-typescript": "0.26.6",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "commander": "15.1.0",
+    "diff": "10.0.1",
+    "ignore": "7.0.18",
+    "jsonc-parser": "3.3.1",
+    "smol-toml": "1.9.1",
+    "string-width": "9.0.0",
+    "tree-sitter-wasms": "0.1.13",
+    "typescript": "7.1.2",
+    "web-tree-sitter": "0.25.10",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "@types/node": "26.6.12",
+    "fast-check": "5.0.1",
+    "prettier": "3.10.3",
+    "vitest": "5.1.2"
+  }
+}

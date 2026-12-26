@@ -1,0 +1,103 @@
+{
+  "project": "reduxjs/redux-toolkit",
+  "revision": "69820b1eeba213891b8b32c113358c8b748801c6",
+  "hashes": {
+    "packages/toolkit/src/query/core/buildMiddleware/cacheCollection.ts": "46cce9b479b73f8729a43198498cf1f9060f51f8630e80af7d7c21aec401201d",
+    "packages/toolkit/src/query/core/buildMiddleware/index.ts": "d8ba888b0f88a7b7fe0e328885bbb2ea55cd0d14926f2dfb3b9c6c52b1a42626",
+    "packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts": "a6ff58cd60044b6864fba92dc63c4ad44b8766625588f5bc192ddd7f900fa9b8",
+    "packages/toolkit/src/query/core/buildMiddleware/polling.ts": "f9f0d9b79a9c7fb99e4bca6156659793eb94a1ffd3f5f7f405ca46bf825047b0",
+    "packages/toolkit/src/query/core/buildMiddleware/types.ts": "8f21d11861da876166ce88e454fe69f1cf72f277eb25a00b5492bbd53c6d8e71",
+    "packages/toolkit/src/query/core/buildThunks.ts": "80692aed63902d1d4076a89fb4c57d1eb97c7f0f4d3f4809c5f6eeb4f620fe6f",
+    "packages/toolkit/src/query/core/module.ts": "4c47dd11a03c9767f18a373734da94e554ce4c22cc2ce1c08a91c9f67ad47ab6"
+  },
+  "selected": [
+    [
+      "f5c16d60bbbf",
+      "ts.unused-import",
+      "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+      32,
+      "InfiniteQueryActionCreatorResult, MutationActionCreatorResult"
+    ],
+    [
+      "560a87ee491f",
+      "ts.unused-import",
+      "packages/toolkit/src/query/core/buildMiddleware/index.ts",
+      12,
+      "QueryThunkArg"
+    ],
+    [
+      "501262104253",
+      "ts.unused-import",
+      "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+      28,
+      "QueryThunkArg, ThunkResult"
+    ],
+    [
+      "c48a2233b562",
+      "ts.unused-import",
+      "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+      14,
+      "QueryStateMeta, TimeoutId"
+    ],
+    [
+      "71807c239d81",
+      "ts.unused-import",
+      "packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts",
+      9,
+      "EndpointDefinitions"
+    ],
+    [
+      "76f536a6fad0",
+      "ts.unused-import",
+      "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+      3,
+      "AsyncThunkAction"
+    ],
+    [
+      "218c98a9ee7b",
+      "ts.unused-import",
+      "packages/toolkit/src/query/core/buildThunks.ts",
+      52,
+      "QueryCacheKey"
+    ],
+    ["67f7b137c307", "ts.unused-import", "packages/toolkit/src/query/core/module.ts", 22, "QueryArgFrom"],
+    [
+      "ba99715ff105",
+      "ts.unused-import",
+      "packages/toolkit/src/query/core/buildMiddleware/cacheCollection.ts",
+      3,
+      "QuerySubState"
+    ],
+    [
+      "78aff1e6bca7",
+      "ts.unused-import",
+      "packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts",
+      13,
+      "CombinedState"
+    ],
+    [
+      "229f074692ff",
+      "ts.unused-import",
+      "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+      7,
+      "Subscribers"
+    ],
+    ["18e425001c21", "ts.unused-import", "packages/toolkit/src/query/core/module.ts", 37, "QueryKeys"]
+  ],
+  "excluded": [
+    [
+      "dd1e0d22de57",
+      "ts.unreachable-group",
+      "packages/rtk-codemods/transforms/createReducerBuilder/__testfixtures__/basic-ts.input.ts",
+      12,
+      "someString"
+    ],
+    [
+      "3727f9ba5978",
+      "ts.unreachable-group",
+      "packages/rtk-codemods/transforms/createReducerBuilder/__testfixtures__/basic-ts.output.ts",
+      12,
+      "someString"
+    ]
+  ]
+}

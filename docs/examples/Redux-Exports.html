@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CcgPDh1YZobVMZSaleb1MTPpUu0LLu4LDZdb6ObBLRY='; style-src 'sha256-wsEIw6iHHyjNc9vJl7mjqNqeiFiJtox328ABhCa6B5k='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redux-toolkit · Shrink Anything</title>
+<style>
+:root {
+  color-scheme:light;
+  --bg:#F3F0E7;--panel:#fffef9;--ink:#111413;--green:#007954;--mute:#59625d;
+  --line:#d6d7cd;--soft:#efefe8;--selected:#e2f5eb;--amber:#884f10;--amber-bg:#faebd1;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --bg:#111413;--panel:#1b201e;--ink:#F3F0E7;--green:#49E7AD;--mute:#a6b0a9;
+  --line:#343c37;--soft:#272e2a;--selected:#173c31;--amber:#f7c37a;--amber-bg:#3e3020;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,h4,p,dl,dd,ul {margin:0}
+button,input,select {font:inherit;color:inherit;min-width:0}
+button,select,summary {cursor:pointer}
+button {border:0;background:transparent;padding:0;border-radius:6px}
+button:disabled,select:disabled {opacity:.55;cursor:default}
+button:not(:disabled):hover,summary:hover {color:var(--green)}
+:focus-visible {outline:3px solid var(--green);outline-offset:3px}
+code,kbd,.version,.size {font:13px/1.45 var(--mono)}
+code {overflow-wrap:anywhere;unicode-bidi:isolate}
+svg[viewBox="0 0 24 24"] {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;flex:none}
+.wrap {width:min(1280px,92%);margin-inline:auto}
+header {border-bottom:1px solid var(--line)}
+.top,.summary,.tools,#risk,#kinds,.query,.detail-top,.command,#pages,footer {display:flex;align-items:center}
+.top {min-height:74px;gap:14px}
+.top>svg {width:226px;max-width:60%;height:auto}
+.version,.snapshot,.meta,footer,#pages {color:var(--mute)}
+.version {font-size:12px}
+.snapshot {margin-left:auto;font-size:13px}
+.snapshot code {margin-left:5px}
+#theme {display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:50%}
+.summary {padding:38px 0 28px;gap:34px;justify-content:space-between}
+.summary>div {min-width:0}
+h1 {font-size:clamp(29px,3vw,42px);line-height:1.15;letter-spacing:-.045em;overflow-wrap:anywhere}
+.meta {margin-top:8px}
+dl {display:flex;flex:none}
+dl div {display:flex;flex-direction:column-reverse;gap:6px;padding:0 clamp(20px,3vw,46px)}
+dl div+div {border-left:1px solid var(--line)}
+dl div:last-child {padding-right:0}
+dt {color:var(--mute);font-weight:500;font-size:13px}
+dd {font-size:clamp(26px,2.4vw,36px);line-height:1.1;font-weight:650;letter-spacing:-.035em}
+dl div:first-child dd {color:var(--green)}
+.code {--key:var(--green)}
+.file {--key:#3a9eab}
+.dep {--key:#6480c5}
+.asset {--key:#a27bc3}
+.duplicate {--key:#d49540}
+.simplify {--key:#d0725e}
+.distribution {display:flex;gap:3px;overflow:hidden;border-radius:4px}
+.distribution span {height:9px;min-width:5px;background:var(--key)}
+.dim {opacity:.24}
+#kinds {flex-wrap:wrap;gap:5px;margin:12px 0 0 -7px}
+#kinds button,#risk button {display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:13px;font-weight:550;min-height:32px}
+#kinds button {padding:4px 8px}
+#kinds button[aria-pressed=true] {background:var(--ink);color:var(--bg)}
+#kinds span,#risk span {font-weight:450;opacity:.82}
+i {display:inline-block;background:var(--key);height:9px;width:9px;border-radius:3px;flex:none}
+.warnings {margin-top:18px;background:var(--amber-bg);padding:11px 16px;border-radius:9px;color:var(--amber)}
+summary {font-weight:600}
+ul {padding-left:18px}
+li+li {margin-top:8px}
+.warnings ul,.related ul {margin-top:12px;max-height:230px;overflow:auto;overflow-wrap:anywhere}
+.tools {gap:12px;margin:34px 0 16px;flex-wrap:wrap}
+h2 {letter-spacing:-.035em;font-weight:650;font-size:24px;margin-right:6px}
+#risk,.query,select {background:var(--panel);border:1px solid var(--line);border-radius:9px;min-height:40px}
+#risk {padding:3px;gap:2px}
+#risk button {padding:0 12px;color:var(--mute)}
+#risk button[aria-pressed=true] {background:var(--selected);color:var(--green)}
+.query {margin-left:auto;gap:9px;padding:0 11px;color:var(--mute);width:clamp(280px,25vw,340px)}
+.query:focus-within {outline:2px solid var(--green);outline-offset:1px}
+.query input {outline:none!important;flex:1;background:none;border:0;padding:0;color:var(--ink);font-size:13px}
+::placeholder {color:var(--mute);opacity:1}
+kbd {border:1px solid var(--line);padding:0 5px;border-radius:4px;font-size:12px}
+select {padding:0 11px;font-size:13px;font-weight:550}
+.workbench {display:grid;grid-template-columns:minmax(0,1.52fr) minmax(390px,1fr);align-items:start;gap:20px}
+.workbench.clear {display:block}
+#list,#detail {background:var(--panel);border:1px solid var(--line);border-radius:14px}
+#list,.finding,.pick input {scroll-margin-top:86px}
+#shortlist {display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:11px;margin:0 0 14px;padding:8px 12px 8px 18px;font-size:13px}
+.batch,.pick {display:flex;align-items:center}
+.batch {gap:10px;font-weight:600;white-space:nowrap;min-height:32px}
+.batch:has(:disabled) {color:var(--mute)}
+label:has(input[type=checkbox]:enabled),input[type=checkbox]:enabled {cursor:pointer}
+input[type=checkbox] {flex:none;margin:0;accent-color:var(--green);width:17px;height:17px}
+#tally {color:var(--mute);margin-right:auto;overflow-wrap:anywhere}
+#clear,#open,#picked button {min-height:34px;font-weight:600;white-space:nowrap}
+#open {padding:6px 13px;background:var(--ink);color:var(--bg);border-radius:7px}
+#open:enabled:hover {background:var(--green);color:var(--panel)}
+#open:disabled {background:var(--soft);color:var(--mute);opacity:1}
+.entry {display:flex;align-items:stretch}
+.entry:first-child,.entry:first-child .finding {border-radius:13px 13px 0 0}
+.entry:not(:first-child),#pages {border-top:1px solid var(--line)}
+.entry:hover {background:var(--soft)}
+.entry:has([aria-current]) {background:var(--selected);box-shadow:inset 4px 0 var(--green)}
+.pick {width:35px;flex:none;justify-content:flex-end}
+.pick+.finding {padding-left:12px}
+.finding {text-align:left;width:100%;display:flex;align-items:flex-start;gap:13px;padding:17px 20px;border-radius:0}
+.finding:focus-visible {outline-offset:-3px}
+.finding i {margin-top:7px}
+.description {flex:1;min-width:0}
+.description strong,.description code {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.description strong {font-size:15px;font-weight:600;letter-spacing:-.012em}
+.description code {margin-top:5px;color:var(--mute)}
+.impact {display:flex;align-items:center;gap:12px;align-self:center;flex:none}
+.badge {display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;line-height:1.5}
+.safe {color:var(--green);background:var(--selected)}
+[aria-current] .safe {background:var(--panel)}
+.review {color:var(--amber);background:var(--amber-bg)}
+.overlap {color:var(--mute);background:var(--soft)}
+.size {text-align:right;width:9ch}
+#pages {padding:13px 20px;gap:14px;font-size:13px}
+#matches {margin-right:auto}
+#pages button,#reset {font-weight:600;padding:4px 0}
+#empty {padding:50px 20px;text-align:center}
+#reset {margin-top:12px;color:var(--green)}
+#detail {position:sticky;top:18px;padding:22px;overflow-wrap:anywhere;max-height:calc(100vh - 36px);overflow:auto}
+@media (min-height:560px) {
+  #shortlist {position:sticky;top:8px;z-index:1;box-shadow:0 4px 16px #11141308}
+  #shortlist~.workbench #detail {top:78px;max-height:calc(100vh - 96px)}
+}
+.detail-top {gap:8px;font-size:13px;font-weight:550}
+.detail-top strong {margin-left:auto;font:600 14px var(--mono)}
+#detail h3 {margin-top:18px}
+h3 {font-weight:650;font-size:21px;line-height:1.3;letter-spacing:-.025em}
+.location,.rule,.symbol {display:block;margin-top:8px}
+.location,.rule {color:var(--mute)}
+.symbol {color:var(--green)}
+h4 {font-size:14px;letter-spacing:-.01em;font-weight:650}
+#detail>h4,.actions {border-top:1px solid var(--line);margin-top:20px;padding-top:17px}
+.evidence {margin:10px 0 14px;line-height:1.55}
+.evidence li::marker {color:var(--green)}
+.rule {font-size:12px}
+.related {margin-top:14px;font-size:13px}
+.actions .detail-top {justify-content:space-between;flex-wrap:wrap}
+.command {gap:12px;justify-content:space-between;background:var(--soft);border-radius:7px;margin-top:10px;padding:10px 12px}
+.command code,.copy {font-size:12px}
+.copy {display:inline-flex;align-items:center;gap:7px;color:var(--green);font-weight:600;padding:4px;white-space:nowrap}
+.copy:hover {text-decoration:underline}
+.copy::before {content:"";width:8px;height:10px;border:1.5px solid currentColor;border-radius:2px;box-shadow:-3px -3px 0 -1px var(--panel),-3px -3px 0 currentColor}
+#commands {width:min(580px,94%);max-height:90vh;padding:24px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 22px 80px #11141340}
+#commands::backdrop {background:#0b1411a6}
+#commands .detail-top,#picked li {display:flex;justify-content:space-between;align-items:center}
+#close {display:grid;place-items:center;flex:none;width:32px;height:32px;background:var(--soft)}
+#selection {margin:16px 0;background:var(--selected);color:var(--green);border-radius:9px;padding:12px 14px}
+#picked {padding:0;max-height:25vh;overflow:auto;color:var(--ink)}
+#picked li {padding:10px 0;gap:16px;overflow-wrap:anywhere}
+#picked li+li {margin:0;border-top:1px solid var(--line)}
+#picked code {display:block;color:var(--mute);font-size:12px}
+#picked button {font-size:12px;margin:0 6px}
+#commands p,.caution {font-size:13px;color:var(--mute)}
+#steps .detail-top {margin-top:16px}
+#steps h3 {font-size:16px;letter-spacing:-.01em}
+#commands .caution,.caution {margin-top:12px;padding:10px 12px;color:var(--amber);background:var(--amber-bg);border-radius:7px}
+.clipboard {display:block;margin-top:8px;width:100%;resize:vertical;min-height:46px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font:13px/1.5 var(--mono);overflow-wrap:anywhere}
+#commands #feedback {margin-top:12px;min-height:20px;color:var(--green)}
+#notice {position:fixed;z-index:2;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:9px;padding:12px 22px}
+footer {gap:20px;align-items:flex-start;justify-content:space-between;padding:24px 0 36px;font-size:12px}
+footer span:last-child {text-align:right}
+@media (max-width:1080px) {
+  .impact {flex-direction:column-reverse;gap:4px;align-items:flex-end}
+  .workbench {gap:14px}
+  .tools {gap:8px}
+  .query {width:260px}
+  #risk button {padding:0 9px}
+}
+@media (max-width:860px) {
+  .workbench {display:block}
+  #detail,#shortlist~.workbench #detail {position:static;border:0;border-radius:0;background:var(--panel);max-height:none;overflow:visible}
+  .summary {align-items:stretch;flex-direction:column;gap:24px;padding-top:24px}
+  dl div {flex:1;padding:0 16px}
+  dl div:first-child {padding-left:0}
+  .query {margin:0;width:auto;flex:1;min-width:220px}
+  .tools h2 {width:100%}
+  footer {flex-direction:column;gap:8px}
+  footer span:last-child {text-align:left}
+}
+@media (max-width:720px) {
+  .top {min-height:60px;gap:10px}
+  .version,.snapshot,kbd {display:none}
+  #theme {margin-left:auto}
+  .meta {font-size:13px}
+  dd {font-size:clamp(17px,5vw,25px)}
+  dt {font-size:12px}
+  dl div {padding:0 10px}
+  dl div:first-child {flex:1.35}
+  #kinds {gap:2px}
+  #kinds button {font-size:12px;gap:5px;padding:3px 6px}
+  .tools {margin-top:22px}
+  #risk {width:100%}
+  #risk button {flex:1;justify-content:center;min-height:34px;padding:0 4px}
+  .query {min-width:155px}
+  select {padding:0 5px;max-width:35%}
+  #shortlist {display:grid;grid-template-columns:1fr auto auto;gap:3px 10px;font-size:12px;padding:7px 10px}
+  #tally {grid-row:1;grid-column:1/-1}
+  #open {padding:5px 8px}
+  .batch {gap:6px}
+  .pick {width:28px}
+  .pick+.finding {padding-left:9px}
+  #commands {padding:16px}
+  #steps .detail-top {flex-wrap:wrap}
+  .clipboard {font-size:12px;min-height:66px}
+  #list,.finding,.pick input {scroll-margin-top:102px}
+  .finding {padding:15px 12px;gap:8px}
+  .description strong {white-space:normal;overflow-wrap:anywhere;font-size:14px}
+  .description code {font-size:12px}
+  .size {font-size:12px}
+  .badge {font-size:11px;padding:3px 6px}
+  #detail {padding:16px}
+  #pages {padding:12px;gap:9px}
+  .command {padding:8px;gap:7px}
+}
+.distribution .code{flex:91}</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <svg xmlns="http://www.w3.org/2000/svg" width="686" height="64" viewBox="0 0 686 64" role="img" aria-label="Shrink Anything"><g transform="matrix(1 0 -0.25 1 18 0)" fill-rule="evenodd" stroke-width="2" stroke-linejoin="round"><path transform="translate(0 0)" fill="var(--ink)" stroke="var(--ink)" d="M6 5H44V17H14V38H6L0 32V11Z M38 59H0V47H30V26H38L44 32V53Z"/><path transform="translate(0 0)" fill="var(--green)" stroke="var(--green)" d="M18 26H26V38H18Z"/><path transform="translate(52 0)" fill="var(--ink)" stroke="var(--ink)" d="M0 5H14V26H30V5H44V59H30V38H14V59H0Z"/><path transform="translate(104 0)" fill="var(--ink)" stroke="var(--ink)" d="M0 5H36L42 11V33L35 40L44 59H28L20 41H14V59H0ZM14 17V29H28V17Z"/><path transform="translate(156 0)" fill="var(--ink)" stroke="var(--ink)" d="M0 5H14V59H0Z"/><path transform="translate(178 0)" fill="var(--ink)" stroke="var(--ink)" d="M0 59V5H14L32 33V5H46V59H32L14 31V59Z"/><path transform="translate(232 0)" fill="var(--ink)" stroke="var(--ink)" d="M0 5H14V25H18L28 5H44L30 31L44 59H28L18 38H14V59H0Z"/><path transform="translate(294 0)" fill="var(--green)" stroke="var(--green)" d="M0 59V11L6 5H36L42 11V59H28V42H14V59ZM14 17H28V30H14Z"/><path transform="translate(344 0)" fill="var(--green)" stroke="var(--green)" d="M0 59V5H14L32 33V5H46V59H32L14 31V59Z"/><path transform="translate(398 0)" fill="var(--green)" stroke="var(--green)" d="M0 5H15L22 21L29 5H44L29 36V59H15V36Z"/><path transform="translate(450 0)" fill="var(--green)" stroke="var(--green)" d="M0 5H38V17H26V59H12V17H0Z"/><path transform="translate(496 0)" fill="var(--green)" stroke="var(--green)" d="M0 5H14V26H30V5H44V59H30V38H14V59H0Z"/><path transform="translate(548 0)" fill="var(--green)" stroke="var(--green)" d="M0 5H14V59H0Z"/><path transform="translate(570 0)" fill="var(--green)" stroke="var(--green)" d="M0 59V5H14L32 33V5H46V59H32L14 31V59Z"/><path transform="translate(624 0)" fill="var(--green)" stroke="var(--green)" d="M6 5H42V17H14V47H28V40H22V28H42V53L36 59H6L0 53V11Z"/></g></svg><span class="version">v1.0.0</span>
+  <span class="snapshot">Scan <code title="a1dfde76a0175fc8a07e01f929782f43edab2f977ee2c4e77b63609d96092310">a1dfde76a0</code></span>
+  <button id="theme" aria-label="Toggle color theme" title="Toggle color theme">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg>
+  </button>
+</div></header>
+<main class="wrap">
+  <section class="summary" aria-label="Scan summary">
+    <div><h1>redux-toolkit</h1>
+      <p class="meta">1,021 files · 6.4 MiB · 287 protected · 12,293 ms</p>
+    </div>
+    <dl>
+      <div><dt>Potential savings</dt><dd>0 B</dd></div>
+      <div><dt>Ready to test</dt><dd>0</dd></div>
+      <div><dt>Review only</dt><dd>91</dd></div>
+    </dl>
+  </section>
+
+  <div class="distribution" aria-hidden="true"><span class="code" data-kind="code"></span></div>
+  <div id="kinds" role="group" aria-label="Filter by kind">
+    <button type="button" value="" aria-pressed="true">All kinds <span>91</span></button>
+    <button type="button" value="code" aria-pressed="false"><i class="code"></i>Code <span>91</span></button>
+  </div>
+  <details class="warnings"><summary>2 scan warnings</summary>
+    <ul><li>Surface found a computed module load in packages/rtk-query-codegen-openapi/src/bin/cli.ts. Surface withheld findings under packages/rtk-query-codegen-openapi/.</li><li>Surface protected names read from computed module paths across the project.</li></ul></details>
+  <section aria-labelledby="heading">
+    <div class="tools">
+      <h2 id="heading">Findings</h2>
+      <div id="risk" role="group" aria-label="Filter by editability">
+        <button type="button" value="" aria-pressed="true">All <span>91</span></button><button type="button" value="safe" aria-pressed="false">Editable <span>0</span></button><button type="button" value="review" aria-pressed="false">Review <span>91</span></button>
+      </div>
+      <label class="query">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="query" type="search" aria-label="Search findings" aria-keyshortcuts="/" placeholder="Search paths, symbols or rules" autocapitalize="off" autocomplete="off" spellcheck="false">
+        <kbd>/</kbd>
+      </label>
+      <select id="sort" aria-label="Sort findings"><option value="rank">Ranked</option><option value="bytes">Largest first</option><option value="path">File path</option></select>
+    </div>
+    <noscript>Enable JavaScript to filter findings and inspect evidence offline.</noscript>
+
+    <div class="workbench">
+      <div id="list">
+        <div id="rows"></div>
+        <div id="empty" hidden><h3>No matching findings</h3><button id="reset">Clear filters</button></div>
+        <div id="pages"><span id="matches" role="status"></span>
+          <button id="prev" aria-label="Previous page">Previous</button><button id="next" aria-label="Next page">Next</button>
+        </div>
+      </div>
+      <aside id="detail" aria-label="Finding details" hidden></aside>
+    </div>
+  </section>
+  <footer>
+    <span>Potential savings count only non-overlapping edits. Verify changes before applying them.</span>
+    <span>TypeScript 636 · JavaScript 37 · Kotlin 2 · Ruby 1 · C 1</span>
+  </footer>
+</main>
+<div id="notice" role="status" hidden></div>
+<script type="application/json" id="data">{"labels":{"code":"Code","file":"Files","dep":"Packages","asset":"Assets","duplicate":"Clones","simplify":"Simplify"},"findings":[{"id":"fa7f557c922a","path":"packages/rtk-query-graphql-request-base-query/src/GraphqlBaseQueryTypes.ts","line":9,"name":"Document","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export Document","evidence":["packages/rtk-query-graphql-request-base-query/src/index.ts references this module. No consumer or public entrypoint was traced to this export.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"6c61b38aa111","path":"packages/rtk-query-graphql-request-base-query/src/GraphqlBaseQueryTypes.ts","line":36,"name":"QueryReturnValue","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export QueryReturnValue","evidence":["packages/rtk-query-graphql-request-base-query/src/index.ts references this module. No consumer or public entrypoint was traced to this export.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"c43b7135f159","path":"packages/rtk-query-graphql-request-base-query/src/GraphqlBaseQueryTypes.ts","line":47,"name":"MaybePromise","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export MaybePromise","evidence":["packages/rtk-query-graphql-request-base-query/src/index.ts references this module. No consumer or public entrypoint was traced to this export.","The identifier MaybePromise appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"3408e5e19279","path":"packages/toolkit/src/createReducer.ts","line":19,"name":"ActionMatcherDescription","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export ActionMatcherDescription","evidence":["4 files reference this module, including packages/toolkit/src/createSlice.ts. No consumer or public entrypoint was traced to this export.","The identifier ActionMatcherDescription appears 3 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"624a541686ae","path":"packages/toolkit/src/createReducer.ts","line":24,"name":"ReadonlyActionMatcherDescriptionCollection","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export ReadonlyActionMatcherDescriptionCollection","evidence":["4 files reference this module, including packages/toolkit/src/createSlice.ts. No consumer or public entrypoint was traced to this export.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"4159e3ead127","path":"packages/toolkit/src/createReducer.ts","line":66,"name":"NotFunction","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export NotFunction","evidence":["4 files reference this module, including packages/toolkit/src/createSlice.ts. No consumer or public entrypoint was traced to this export.","The identifier NotFunction appears 3 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"f38aebbb932f","path":"packages/toolkit/src/createSlice.ts","line":283,"name":"CaseReducerDefinition","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export CaseReducerDefinition","evidence":["2 files reference this module, including packages/toolkit/src/index.ts. No consumer or public entrypoint was traced to this export.","The identifier CaseReducerDefinition appears 3 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"1ccb940c5f7a","path":"packages/toolkit/src/createSlice.ts","line":298,"name":"CaseReducerWithPrepareDefinition","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export CaseReducerWithPrepareDefinition","evidence":["2 files reference this module, including packages/toolkit/src/index.ts. No consumer or public entrypoint was traced to this export.","The identifier CaseReducerWithPrepareDefinition appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"037a053c5f9b","path":"packages/toolkit/src/dynamicMiddleware/types.ts","line":6,"name":"GetMiddlewareApi","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export GetMiddlewareApi","evidence":["2 files reference this module, including packages/toolkit/src/dynamicMiddleware/index.ts. No consumer or public entrypoint was traced to this export.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"30b1293f43c9","path":"packages/toolkit/src/entities/entity_core.ts","line":23,"name":"EntityChangeRecord","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export EntityChangeRecord","evidence":["3 files reference this module, including packages/toolkit/src/entities/sorted_state_adapter.ts. No consumer or public entrypoint was traced to this export.","The identifier EntityChangeRecord appears 13 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"a9ec21e1cbdb","path":"packages/toolkit/src/entities/entity_core.ts","line":30,"name":"createEmptyChangeRecord","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export createEmptyChangeRecord","evidence":["3 files reference this module, including packages/toolkit/src/entities/sorted_state_adapter.ts. No consumer or public entrypoint was traced to this export.","The identifier createEmptyChangeRecord appears 6 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"81b1392c2611","path":"packages/toolkit/src/entities/entity_state.ts","line":8,"name":"getInitialEntityState","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export getInitialEntityState","evidence":["packages/toolkit/src/entities/create_adapter.ts references this module. No consumer or public entrypoint was traced to this export.","The identifier getInitialEntityState appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"4966b2bbb1d9","path":"packages/toolkit/src/entities/sorted_state_adapter.ts","line":32,"name":"insert","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export insert","evidence":["2 files reference this module, including packages/toolkit/src/entities/create_adapter.ts. No consumer or public entrypoint was traced to this export.","The identifier insert appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"16d791c23744","path":"packages/toolkit/src/entities/state_adapter.ts","line":7,"name":"isDraftTyped","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export isDraftTyped","evidence":["packages/toolkit/src/entities/entity_core.ts references this module. No consumer or public entrypoint was traced to this export.","The identifier isDraftTyped appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"6f23bebd59af","path":"packages/toolkit/src/immerImports.ts","line":6,"name":"setUseStrictIteration","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export setUseStrictIteration","evidence":["6 files reference this module, including packages/toolkit/src/createDraftSafeSelector.ts. No consumer or public entrypoint was traced to this export.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"901998064819","path":"packages/toolkit/src/listenerMiddleware/types.ts","line":73,"name":"MatchFunction","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export MatchFunction","evidence":["5 files reference this module, including packages/toolkit/src/index.ts. No consumer or public entrypoint was traced to this export.","The identifier MatchFunction appears 7 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"217f176d717d","path":"packages/toolkit/src/matchers.ts","line":78,"name":"hasExpectedRequestMetadata","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export hasExpectedRequestMetadata","evidence":["3 files reference this module, including packages/toolkit/src/createAsyncThunk.ts. No consumer or public entrypoint was traced to this export.","The identifier hasExpectedRequestMetadata appears 5 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"2aed738ffad1","path":"packages/toolkit/src/matchers.ts","line":100,"name":"UnknownAsyncThunkPendingAction","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UnknownAsyncThunkPendingAction","evidence":["3 files reference this module, including packages/toolkit/src/createAsyncThunk.ts. No consumer or public entrypoint was traced to this export.","The identifier UnknownAsyncThunkPendingAction appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"b285e0e657d6","path":"packages/toolkit/src/matchers.ts","line":104,"name":"PendingActionFromAsyncThunk","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export PendingActionFromAsyncThunk","evidence":["3 files reference this module, including packages/toolkit/src/createAsyncThunk.ts. No consumer or public entrypoint was traced to this export.","The identifier PendingActionFromAsyncThunk appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"414d378b8ff6","path":"packages/toolkit/src/matchers.ts","line":150,"name":"UnknownAsyncThunkRejectedAction","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UnknownAsyncThunkRejectedAction","evidence":["3 files reference this module, including packages/toolkit/src/createAsyncThunk.ts. No consumer or public entrypoint was traced to this export.","The identifier UnknownAsyncThunkRejectedAction appears 6 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"7a0cab68b4de","path":"packages/toolkit/src/matchers.ts","line":154,"name":"RejectedActionFromAsyncThunk","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export RejectedActionFromAsyncThunk","evidence":["3 files reference this module, including packages/toolkit/src/createAsyncThunk.ts. No consumer or public entrypoint was traced to this export.","The identifier RejectedActionFromAsyncThunk appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"2cae5eeb7afb","path":"packages/toolkit/src/matchers.ts","line":202,"name":"UnknownAsyncThunkRejectedWithValueAction","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UnknownAsyncThunkRejectedWithValueAction","evidence":["3 files reference this module, including packages/toolkit/src/createAsyncThunk.ts. No consumer or public entrypoint was traced to this export.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"7201daeffe03","path":"packages/toolkit/src/matchers.ts","line":206,"name":"RejectedWithValueActionFromAsyncThunk","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export RejectedWithValueActionFromAsyncThunk","evidence":["3 files reference this module, including packages/toolkit/src/createAsyncThunk.ts. No consumer or public entrypoint was traced to this export.","The identifier RejectedWithValueActionFromAsyncThunk appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"e877705ac540","path":"packages/toolkit/src/matchers.ts","line":263,"name":"UnknownAsyncThunkFulfilledAction","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UnknownAsyncThunkFulfilledAction","evidence":["3 files reference this module, including packages/toolkit/src/createAsyncThunk.ts. No consumer or public entrypoint was traced to this export.","The identifier UnknownAsyncThunkFulfilledAction appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"b7b435afdaa4","path":"packages/toolkit/src/matchers.ts","line":267,"name":"FulfilledActionFromAsyncThunk","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export FulfilledActionFromAsyncThunk","evidence":["3 files reference this module, including packages/toolkit/src/createAsyncThunk.ts. No consumer or public entrypoint was traced to this export.","The identifier FulfilledActionFromAsyncThunk appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"00d1e2e7defb","path":"packages/toolkit/src/matchers.ts","line":315,"name":"UnknownAsyncThunkAction","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UnknownAsyncThunkAction","evidence":["3 files reference this module, including packages/toolkit/src/createAsyncThunk.ts. No consumer or public entrypoint was traced to this export.","The identifier UnknownAsyncThunkAction appears 3 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"6e0914a7b886","path":"packages/toolkit/src/matchers.ts","line":320,"name":"AnyAsyncThunk","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export AnyAsyncThunk","evidence":["3 files reference this module, including packages/toolkit/src/createAsyncThunk.ts. No consumer or public entrypoint was traced to this export.","The identifier AnyAsyncThunk appears 28 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"5b5209af1cb2","path":"packages/toolkit/src/matchers.ts","line":326,"name":"ActionsFromAsyncThunk","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export ActionsFromAsyncThunk","evidence":["3 files reference this module, including packages/toolkit/src/createAsyncThunk.ts. No consumer or public entrypoint was traced to this export.","The identifier ActionsFromAsyncThunk appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"3c0174f8858a","path":"packages/toolkit/src/query/core/apiState.ts","line":22,"name":"RefetchConfigOptions","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export RefetchConfigOptions","evidence":["25 files reference this module, including packages/toolkit/src/query/core/buildInitiate.ts. No consumer or public entrypoint was traced to this export.","The identifier RefetchConfigOptions appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"ccd8515b0af4","path":"packages/toolkit/src/query/core/apiState.ts","line":444,"name":"ModifiableConfigState","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export ModifiableConfigState","evidence":["25 files reference this module, including packages/toolkit/src/query/core/buildInitiate.ts. No consumer or public entrypoint was traced to this export.","The identifier ModifiableConfigState appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"e217f3d22aae","path":"packages/toolkit/src/query/core/buildMiddleware/runtime.ts","line":10,"name":"QueryPollState","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export QueryPollState","evidence":["13 files reference this module, including packages/toolkit/src/query/core/buildInitiate.ts. No consumer or public entrypoint was traced to this export.","The identifier QueryPollState appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"4a65d0964d75","path":"packages/toolkit/src/query/core/buildMiddleware/runtime.ts","line":50,"name":"RunningRequest","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export RunningRequest","evidence":["13 files reference this module, including packages/toolkit/src/query/core/buildInitiate.ts. No consumer or public entrypoint was traced to this export.","The identifier RunningRequest appears 13 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"840f3d9719cb","path":"packages/toolkit/src/query/core/buildMiddleware/runtime.ts","line":138,"name":"PollsView","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export PollsView","evidence":["13 files reference this module, including packages/toolkit/src/query/core/buildInitiate.ts. No consumer or public entrypoint was traced to this export.","The identifier PollsView appears 3 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"42496f1ccd64","path":"packages/toolkit/src/query/core/buildMiddleware/runtime.ts","line":217,"name":"pruneRecord","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export pruneRecord","evidence":["13 files reference this module, including packages/toolkit/src/query/core/buildInitiate.ts. No consumer or public entrypoint was traced to this export.","The identifier pruneRecord appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"7da3f521ecfa","path":"packages/toolkit/src/query/core/buildMiddleware/runtime.ts","line":473,"name":"RemovedRecord","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export RemovedRecord","evidence":["13 files reference this module, including packages/toolkit/src/query/core/buildInitiate.ts. No consumer or public entrypoint was traced to this export.","The identifier RemovedRecord appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"7e477e893e6f","path":"packages/toolkit/src/query/core/buildMiddleware/types.ts","line":75,"name":"BuildSubMiddlewareInput","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export BuildSubMiddlewareInput","evidence":["19 files reference this module, including packages/toolkit/src/query/core/buildMiddleware/batchActions.ts. No consumer or public entrypoint was traced to this export.","The identifier BuildSubMiddlewareInput appears 3 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"b7ae91a35f85","path":"packages/toolkit/src/query/core/buildMiddleware/types.ts","line":96,"name":"SubMiddlewareBuilder","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export SubMiddlewareBuilder","evidence":["19 files reference this module, including packages/toolkit/src/query/core/buildMiddleware/batchActions.ts. No consumer or public entrypoint was traced to this export.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"f3005e7a5f5d","path":"packages/toolkit/src/query/core/buildSlice.ts","line":80,"name":"NormalizedQueryUpsertEntry","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export NormalizedQueryUpsertEntry","evidence":["5 files reference this module, including packages/toolkit/src/query/core/buildMiddleware/cacheLifecycle.ts. No consumer or public entrypoint was traced to this export.","The identifier NormalizedQueryUpsertEntry appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"130ff9890952","path":"packages/toolkit/src/query/core/buildSlice.ts","line":98,"name":"ProcessedQueryUpsertEntry","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export ProcessedQueryUpsertEntry","evidence":["5 files reference this module, including packages/toolkit/src/query/core/buildMiddleware/cacheLifecycle.ts. No consumer or public entrypoint was traced to this export.","The identifier ProcessedQueryUpsertEntry appears 3 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"fbb67255d853","path":"packages/toolkit/src/query/core/buildThunks.ts","line":129,"name":"PendingAction","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export PendingAction","evidence":["11 files reference this module, including packages/toolkit/src/query/core/buildInitiate.ts. No consumer or public entrypoint was traced to this export.","The identifier PendingAction appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"97b536fc6804","path":"packages/toolkit/src/query/core/buildThunks.ts","line":134,"name":"FulfilledAction","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export FulfilledAction","evidence":["11 files reference this module, including packages/toolkit/src/query/core/buildInitiate.ts. No consumer or public entrypoint was traced to this export.","The identifier FulfilledAction appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"9fbe4d25c117","path":"packages/toolkit/src/query/core/buildThunks.ts","line":139,"name":"RejectedAction","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export RejectedAction","evidence":["11 files reference this module, including packages/toolkit/src/query/core/buildInitiate.ts. No consumer or public entrypoint was traced to this export.","The identifier RejectedAction appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"5928c2b06a3e","path":"packages/toolkit/src/query/core/buildThunks.ts","line":144,"name":"Matcher","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export Matcher","evidence":["11 files reference this module, including packages/toolkit/src/query/core/buildInitiate.ts. No consumer or public entrypoint was traced to this export.","The identifier Matcher appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"6958ded29433","path":"packages/toolkit/src/query/core/buildThunks.ts","line":146,"name":"Matchers","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export Matchers","evidence":["11 files reference this module, including packages/toolkit/src/query/core/buildInitiate.ts. No consumer or public entrypoint was traced to this export.","The identifier Matchers appears 5 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"62ac0cca1ba6","path":"packages/toolkit/src/query/core/buildThunks.ts","line":190,"name":"RequestStartMeta","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export RequestStartMeta","evidence":["11 files reference this module, including packages/toolkit/src/query/core/buildInitiate.ts. No consumer or public entrypoint was traced to this export.","The identifier RequestStartMeta appears 7 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"c645ff5dba6f","path":"packages/toolkit/src/query/core/buildThunks.ts","line":242,"name":"MaybeDrafted","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export MaybeDrafted","evidence":["11 files reference this module, including packages/toolkit/src/query/core/buildInitiate.ts. No consumer or public entrypoint was traced to this export.","The identifier MaybeDrafted appears 5 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"3a98690b49d7","path":"packages/toolkit/src/query/core/buildThunks.ts","line":244,"name":"UpsertRecipe","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UpsertRecipe","evidence":["11 files reference this module, including packages/toolkit/src/query/core/buildInitiate.ts. No consumer or public entrypoint was traced to this export.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"cc889e5af338","path":"packages/toolkit/src/query/core/buildThunks.ts","line":311,"name":"UpsertThunkResult","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UpsertThunkResult","evidence":["11 files reference this module, including packages/toolkit/src/query/core/buildInitiate.ts. No consumer or public entrypoint was traced to this export.","The identifier UpsertThunkResult appears 3 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"3c60217dda1c","path":"packages/toolkit/src/query/core/buildThunks.ts","line":398,"name":"addShouldAutoBatch","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export addShouldAutoBatch","evidence":["11 files reference this module, including packages/toolkit/src/query/core/buildInitiate.ts. No consumer or public entrypoint was traced to this export.","The identifier addShouldAutoBatch appears 6 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"183ab3d1578f","path":"packages/toolkit/src/query/core/module.ts","line":615,"name":"ListenerActions","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export ListenerActions","evidence":["6 files reference this module, including packages/toolkit/src/query/apiTypes.ts. No consumer or public entrypoint was traced to this export.","The identifier ListenerActions appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"0202e1be66c5","path":"packages/toolkit/src/query/core/module.ts","line":632,"name":"CoreModuleOptions","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export CoreModuleOptions","evidence":["6 files reference this module, including packages/toolkit/src/query/apiTypes.ts. No consumer or public entrypoint was traced to this export.","The identifier CoreModuleOptions appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"bfd42037b9a4","path":"packages/toolkit/src/query/endpointDefinitions.ts","line":65,"name":"EndpointDefinitionWithQuery","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export EndpointDefinitionWithQuery","evidence":["21 files reference this module, including packages/toolkit/src/query/apiTypes.ts. No consumer or public entrypoint was traced to this export.","The identifier EndpointDefinitionWithQuery appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"207319a4011a","path":"packages/toolkit/src/query/endpointDefinitions.ts","line":185,"name":"EndpointDefinitionWithQueryFn","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export EndpointDefinitionWithQueryFn","evidence":["21 files reference this module, including packages/toolkit/src/query/apiTypes.ts. No consumer or public entrypoint was traced to this export.","The identifier EndpointDefinitionWithQueryFn appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"5783423ddba7","path":"packages/toolkit/src/query/endpointDefinitions.ts","line":549,"name":"GetResultDescriptionFn","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export GetResultDescriptionFn","evidence":["21 files reference this module, including packages/toolkit/src/query/apiTypes.ts. No consumer or public entrypoint was traced to this export.","The identifier GetResultDescriptionFn appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"e10bc80ce0c0","path":"packages/toolkit/src/query/endpointDefinitions.ts","line":894,"name":"InfiniteQueryTypes","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export InfiniteQueryTypes","evidence":["21 files reference this module, including packages/toolkit/src/query/apiTypes.ts. No consumer or public entrypoint was traced to this export.","The identifier InfiniteQueryTypes appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"2e8fec251722","path":"packages/toolkit/src/query/endpointDefinitions.ts","line":1620,"name":"TransformedResponse","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export TransformedResponse","evidence":["21 files reference this module, including packages/toolkit/src/query/apiTypes.ts. No consumer or public entrypoint was traced to this export.","The identifier TransformedResponse appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"16ab0aa7ec3f","path":"packages/toolkit/src/query/fetchBaseQuery.ts","line":7,"name":"ResponseHandler","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export ResponseHandler","evidence":["2 files reference this module, including packages/toolkit/src/query/index.ts. No consumer or public entrypoint was traced to this export.","The identifier ResponseHandler appears 3 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"507645eed3c9","path":"packages/toolkit/src/query/react/buildHooks.ts","line":84,"name":"useIsomorphicLayoutEffect","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export useIsomorphicLayoutEffect","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier useIsomorphicLayoutEffect appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"67b35b8beffd","path":"packages/toolkit/src/query/react/buildHooks.ts","line":139,"name":"UseQueryHookResult","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseQueryHookResult","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseQueryHookResult appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"219c78870e7b","path":"packages/toolkit/src/query/react/buildHooks.ts","line":158,"name":"UseQuerySubscriptionOptions","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseQuerySubscriptionOptions","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseQuerySubscriptionOptions appears 5 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"b84e2139c2af","path":"packages/toolkit/src/query/react/buildHooks.ts","line":236,"name":"UseQuerySubscription","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseQuerySubscription","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseQuerySubscription appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"c2e9e4b26a59","path":"packages/toolkit/src/query/react/buildHooks.ts","line":251,"name":"UseQuerySubscriptionResult","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseQuerySubscriptionResult","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseQuerySubscriptionResult appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"0780bd566544","path":"packages/toolkit/src/query/react/buildHooks.ts","line":267,"name":"UseLazyQueryLastPromiseInfo","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseLazyQueryLastPromiseInfo","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseLazyQueryLastPromiseInfo appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"f26831f78c39","path":"packages/toolkit/src/query/react/buildHooks.ts","line":310,"name":"UseLazyQueryStateResult","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseLazyQueryStateResult","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseLazyQueryStateResult appears 3 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"0cec3cd328cc","path":"packages/toolkit/src/query/react/buildHooks.ts","line":337,"name":"LazyQueryTrigger","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export LazyQueryTrigger","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier LazyQueryTrigger appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"07fb16abc0ef","path":"packages/toolkit/src/query/react/buildHooks.ts","line":383,"name":"UseLazyQuerySubscription","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseLazyQuerySubscription","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseLazyQuerySubscription appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"89d4356b2ec4","path":"packages/toolkit/src/query/react/buildHooks.ts","line":404,"name":"QueryStateSelector","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export QueryStateSelector","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier QueryStateSelector appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"0f6d778a5717","path":"packages/toolkit/src/query/react/buildHooks.ts","line":532,"name":"UseQueryState","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseQueryState","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseQueryState appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"a671d65537b5","path":"packages/toolkit/src/query/react/buildHooks.ts","line":695,"name":"UseQueryStateResult","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseQueryStateResult","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseQueryStateResult appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"111d02fb5f1b","path":"packages/toolkit/src/query/react/buildHooks.ts","line":815,"name":"LazyInfiniteQueryTrigger","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export LazyInfiniteQueryTrigger","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier LazyInfiniteQueryTrigger appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"c35f06bad57d","path":"packages/toolkit/src/query/react/buildHooks.ts","line":860,"name":"UseInfiniteQuerySubscriptionOptions","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseInfiniteQuerySubscriptionOptions","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseInfiniteQuerySubscriptionOptions appears 8 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"9948d5fb574c","path":"packages/toolkit/src/query/react/buildHooks.ts","line":934,"name":"UseInfiniteQuerySubscriptionResult","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseInfiniteQuerySubscriptionResult","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseInfiniteQuerySubscriptionResult appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"317bf133b49f","path":"packages/toolkit/src/query/react/buildHooks.ts","line":968,"name":"InfiniteQueryStateSelector","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export InfiniteQueryStateSelector","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier InfiniteQueryStateSelector appears 3 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"4cb01981e479","path":"packages/toolkit/src/query/react/buildHooks.ts","line":1060,"name":"UseInfiniteQueryState","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseInfiniteQueryState","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseInfiniteQueryState appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"a2dac17e29cc","path":"packages/toolkit/src/query/react/buildHooks.ts","line":1097,"name":"UseInfiniteQuerySubscription","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseInfiniteQuerySubscription","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseInfiniteQuerySubscription appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"9b4eb94c5162","path":"packages/toolkit/src/query/react/buildHooks.ts","line":1104,"name":"UseInfiniteQueryHookResult","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseInfiniteQueryHookResult","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseInfiniteQueryHookResult appears 3 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"ab5cada29187","path":"packages/toolkit/src/query/react/buildHooks.ts","line":1140,"name":"UseInfiniteQueryStateOptions","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseInfiniteQueryStateOptions","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseInfiniteQueryStateOptions appears 5 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"c003a3b9f558","path":"packages/toolkit/src/query/react/buildHooks.ts","line":1241,"name":"UseInfiniteQueryStateResult","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseInfiniteQueryStateResult","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseInfiniteQueryStateResult appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"c414d3cf63e9","path":"packages/toolkit/src/query/react/buildHooks.ts","line":1364,"name":"MutationStateSelector","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export MutationStateSelector","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier MutationStateSelector appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"c02c77abe439","path":"packages/toolkit/src/query/react/buildHooks.ts","line":1369,"name":"UseMutationStateOptions","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseMutationStateOptions","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseMutationStateOptions appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"3adbc40ccec8","path":"packages/toolkit/src/query/react/buildHooks.ts","line":1401,"name":"UseMutationStateResult","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export UseMutationStateResult","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier UseMutationStateResult appears 3 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"0ac940b80ae6","path":"packages/toolkit/src/query/react/buildHooks.ts","line":1453,"name":"MutationTrigger","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export MutationTrigger","evidence":["5 files reference this module, including packages/toolkit/src/query/react/index.ts. No consumer or public entrypoint was traced to this export.","The identifier MutationTrigger appears 3 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"2de8342e345d","path":"packages/toolkit/src/query/tsHelpers.ts","line":23,"name":"NonOptionalKeys","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export NonOptionalKeys","evidence":["11 files reference this module, including packages/toolkit/src/query/apiTypes.ts. No consumer or public entrypoint was traced to this export.","The identifier NonOptionalKeys appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"ca3eec56f5e9","path":"packages/toolkit/src/query/tsHelpers.ts","line":30,"name":"OptionalIfAllPropsOptional","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export OptionalIfAllPropsOptional","evidence":["11 files reference this module, including packages/toolkit/src/query/apiTypes.ts. No consumer or public entrypoint was traced to this export.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"22377d6a433d","path":"packages/toolkit/src/query/tsHelpers.ts","line":42,"name":"IsAny","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export IsAny","evidence":["11 files reference this module, including packages/toolkit/src/query/apiTypes.ts. No consumer or public entrypoint was traced to this export.","The identifier IsAny appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"c256c6b455dd","path":"packages/toolkit/src/tsHelpers.ts","line":4,"name":"safeAssign","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export safeAssign","evidence":["15 files reference this module, including packages/toolkit/src/combineSlices.ts. No consumer or public entrypoint was traced to this export.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"a1ffcc7b8fa7","path":"packages/toolkit/src/tsHelpers.ts","line":21,"name":"CastAny","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export CastAny","evidence":["15 files reference this module, including packages/toolkit/src/combineSlices.ts. No consumer or public entrypoint was traced to this export.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"a184c668dba3","path":"packages/toolkit/src/tsHelpers.ts","line":50,"name":"IsEmptyObj","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export IsEmptyObj","evidence":["15 files reference this module, including packages/toolkit/src/combineSlices.ts. No consumer or public entrypoint was traced to this export.","The identifier IsEmptyObj appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"b660a182a5f4","path":"packages/toolkit/src/tsHelpers.ts","line":64,"name":"AtLeastTS35","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export AtLeastTS35","evidence":["15 files reference this module, including packages/toolkit/src/combineSlices.ts. No consumer or public entrypoint was traced to this export.","The identifier AtLeastTS35 appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"350a035593ae","path":"packages/toolkit/src/tsHelpers.ts","line":173,"name":"HasMatchFunction","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export HasMatchFunction","evidence":["15 files reference this module, including packages/toolkit/src/combineSlices.ts. No consumer or public entrypoint was traced to this export.","The identifier HasMatchFunction appears 4 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"},{"id":"bbbcd0da1e96","path":"packages/toolkit/src/uncheckedindexed.ts","line":7,"name":"IfUncheckedIndexedAccess","rule":"ts.unused-export","kind":"code","title":"No observed consumer for export IfUncheckedIndexedAccess","evidence":["packages/toolkit/src/entities/models.ts references this module. No consumer or public entrypoint was traced to this export.","The identifier IfUncheckedIndexedAccess appears 2 times in this module. Local uses may still need the declaration.","Check external callers, type declarations and framework hooks before changing visibility. Preserve local behavior."],"risk":"review","bytes":0,"status":"surface","size":"0 B"}],"scoped":false,"fingerprint":"a1dfde76a0175fc8a07e01f929782f43edab2f977ee2c4e77b63609d96092310"}</script>
+<script>
+'use strict'
+
+function makeShortlist(fingerprint) {
+  const limit = 100
+  const picked = new Map()
+  function canExplain(item) {
+    return item.status !== 'invalid' && typeof item.id === 'string' && /^[a-f0-9]{12}$/.test(item.id)
+  }
+  function canPick(item) {
+    return item.status === 'ready' && item.risk === 'safe' && canExplain(item)
+  }
+  function details(item) {
+    if (!canExplain(item)) return []
+    const suffix = item.status === 'surface' ? ' --surface' : ''
+    const lines = [['Copy explain command', 'shrink-anything explain ' + item.id + suffix]]
+    if (canPick(item) || item.status === 'overlap') {
+      lines.push(['Copy plan command', 'shrink-anything plan --id ' + item.id])
+    }
+    return lines
+  }
+  function change(items, checked) {
+    let overflow = false
+    for (const item of items) {
+      if (!canPick(item)) continue
+      if (!checked) picked.delete(item.id)
+      else if (!picked.has(item.id)) {
+        if (picked.size === limit) overflow = true
+        else picked.set(item.id, item)
+      }
+    }
+    return overflow
+  }
+  function summary() {
+    const items = [...picked.values()]
+    const bytes = items.reduce((sum, item) => sum + item.bytes, 0)
+    return { items, bytes, full: items.length === limit }
+  }
+  function commands() {
+    // Omitting --id would plan every eligible edit. Never fall back to that.
+    if (!picked.size) return
+    const ids = [...picked.keys()].join(',')
+    const plan = 'shrink-anything plan --id ' + ids
+    const verify = typeof fingerprint === 'string' && /^[a-f0-9]{64}$/.test(fingerprint)
+      ? 'shrink-anything verify --expect ' + fingerprint + ' --id ' + ids + ' -- <trusted-check>'
+      : undefined
+    return { plan, verify }
+  }
+  return {
+    limit, canPick, details, change, summary, commands,
+    has: item => picked.has(item.id),
+    clear: () => picked.clear()
+  }
+}
+
+const $ = id => document.getElementById(id)
+const { labels, findings, fingerprint, scoped } = JSON.parse($('data').textContent)
+const picks = makeShortlist(fingerprint)
+const detail = $('detail'), rows = $('rows'), query = $('query')
+const small = matchMedia('(max-width: 860px)')
+const theme = dark => {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+  $('theme').setAttribute('aria-pressed', String(dark))
+}
+theme(matchMedia('(prefers-color-scheme: dark)').matches)
+$('theme').onclick = () => theme(document.documentElement.dataset.theme !== 'dark')
+
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag)
+  if (cls) node.className = cls
+  if (text !== undefined) node.textContent = text
+  return node
+}
+const place = item => item.path + ':' + item.line
+const dot = kind => {
+  const marker = el('i', kind)
+  marker.title = labels[kind]
+  return marker
+}
+const badge = item => item.status === 'ready'
+  ? el('span','badge safe','Ready') : item.status === 'overlap'
+    ? el('span','badge overlap','Overlap') : el('span','badge review','Review')
+const count = n => n.toLocaleString('en-US')
+const scopeNote = 'This scan used filters. Add the same --only or --exclude options after shrink-anything.'
+let timer
+function notice(text) {
+  clearTimeout(timer)
+  $('notice').textContent = text
+  $('notice').hidden = false
+  timer = setTimeout(() => { $('notice').hidden = true }, 2500)
+}
+
+function copyField(label, value) {
+  const field = el('textarea','clipboard')
+  field.setAttribute('aria-label', label)
+  field.readOnly = true
+  field.spellcheck = false
+  field.value = value
+  field.rows = Math.min(5, Math.ceil(value.length / 52))
+  return field
+}
+function copyButton(label, value, caption, field) {
+  const button = el('button','copy',caption)
+  button.setAttribute('aria-label', label)
+  button.title = label
+  const message = text => {
+    if (field) $('feedback').textContent = text
+    else notice(text)
+  }
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(value)
+      if (button.isConnected) message('Copied to clipboard')
+    } catch {
+      if (!button.isConnected) return
+      const manual = field || copyField(label, value)
+      if (!field) {
+        detail.querySelector('.clipboard')?.remove()
+        button.parentElement.after(manual)
+      }
+      manual.focus()
+      manual.select()
+      message('Text selected. Press Ctrl+C or ⌘C to copy.')
+    }
+  }
+  return button
+}
+
+function show(item, button) {
+  const previous = rows.querySelector('[aria-current]')
+  if (previous) {
+    previous.removeAttribute('aria-current')
+    if (small.matches) previous.setAttribute('aria-expanded', 'false')
+    if (small.matches && previous === button) {
+      detail.hidden = true
+      return
+    }
+  }
+  button.setAttribute('aria-current', 'true')
+  if (small.matches) {
+    button.setAttribute('aria-expanded', 'true')
+    button.parentElement.after(detail)
+  }
+  detail.hidden = false
+  const top = el('div', 'detail-top')
+  top.append(dot(item.kind), labels[item.kind], badge(item), el('strong','',item.size))
+  const where = el('code', 'location', place(item))
+  const rule = el('code','rule',item.rule)
+  const evidence = el('ul','evidence')
+  for (const reason of item.evidence) evidence.append(el('li','',reason))
+  detail.replaceChildren(top, el('h3','',item.title), where)
+  if (item.name) detail.append(el('code','symbol',item.name))
+  detail.append(el('h4','','Evidence'), evidence, rule)
+  if (item.status === 'overlap') {
+    detail.append(el('p','caution','This edit overlaps a higher-ranked change. Preview it separately. The shortlist counts only independent edits.'))
+  }
+  if (item.related && item.related.length) {
+    const related = el('details','related')
+    related.append(el('summary','','Related locations (' + count(item.related.length) + ')'))
+    const list = el('ul')
+    for (const loc of item.related) {
+      const entry = el('li')
+      entry.append(el('code','',place(loc) + (loc.name ? ' · ' + loc.name : '')))
+      list.append(entry)
+    }
+    related.append(list)
+    detail.append(related)
+  }
+  const commands = picks.details(item)
+  if (commands.length) {
+    const actions = el('div','actions')
+    const heading = el('div', 'detail-top')
+    heading.append(el('h4','','Command line'), copyButton('Copy ID',item.id,'ID ' + item.id))
+    actions.append(heading)
+    if (scoped) actions.append(el('p','caution',scopeNote))
+    for (const [label, cmd] of commands) {
+      const line = el('div','command')
+      line.append(el('code','',cmd), copyButton(label,cmd,'Copy'))
+      actions.append(line)
+    }
+    detail.append(actions)
+  }
+}
+
+const dialog = $('commands')
+const batch = $('batch')
+const checks = new Map()
+const tally = (items, bytes) => count(items.length) + ' selected · up to ' + count(bytes) + ' B'
+function updateChecks() {
+  if (!batch) return
+  const { items, bytes, full } = picks.summary()
+  let onPage = 0
+  for (const [item, box] of checks) {
+    box.checked = picks.has(item)
+    if (box.checked) onPage++
+    box.disabled = full && !box.checked
+  }
+  batch.checked = onPage > 0 && (onPage === checks.size || full)
+  batch.indeterminate = onPage > 0 && !batch.checked
+  batch.disabled = !checks.size || (full && !onPage)
+  $('tally').textContent = items.length
+    ? tally(items, bytes) + (full ? ' · Limit reached' : '')
+    : 'Select ready edits to preview a plan'
+  $('open').disabled = $('clear').disabled = !items.length
+  $('shortlist').hidden = false
+}
+function choose(items, checked) {
+  if (picks.change(items, checked)) notice('Select up to ' + picks.limit + ' edits at a time.')
+  updateChecks()
+}
+function commandStep(title, hint, value, label) {
+  const field = copyField(title, value)
+  const heading = el('div', 'detail-top')
+  heading.append(el('h3','',title), copyButton(label,value,'Copy',field))
+  $('steps').append(heading, el('p','',hint), field)
+}
+function review() {
+  const { items, bytes } = picks.summary()
+  const commands = picks.commands()
+  $('steps').replaceChildren()
+  $('picked').replaceChildren()
+  $('feedback').textContent = ''
+  if (!commands) {
+    if (dialog.open) dialog.close()
+    return
+  }
+  $('total').textContent = tally(items, bytes)
+  items.forEach((item, index) => {
+    const row = el('li')
+    const link = el('div')
+    link.append(el('strong','',item.title), el('code','',place(item) + ' · ' + item.size))
+    const remove = el('button','','Remove')
+    remove.setAttribute('aria-label','Remove ' + item.title + ' at ' + place(item))
+    remove.onclick = () => {
+      choose([item], false)
+      review()
+      const buttons = $('picked').querySelectorAll('button')
+      if (buttons.length) buttons[Math.min(index, buttons.length - 1)].focus()
+      else if (!batch.disabled) batch.focus()
+      else query.focus()
+    }
+    row.append(link, remove)
+    $('picked').append(row)
+  })
+  if (scoped) $('steps').append(el('p','caution',scopeNote))
+  commandStep('Preview changes', 'Review the read-only diff for all selected edits.', commands.plan, 'Copy plan command')
+  if (commands.verify) {
+    commandStep('Verify in temporary copies', 'Replace <trusted-check> with a check you trust before running this template.', commands.verify, 'Copy verification template')
+  } else {
+    $('steps').append(el('p','caution','Missing or invalid fingerprint. Rescan before verifying.'))
+  }
+  if (!dialog.open) dialog.showModal()
+}
+if (batch) {
+  batch.onchange = () => choose(checks.keys(), batch.checked)
+  $('clear').onclick = () => {
+    picks.clear()
+    updateChecks()
+    if (batch.disabled) query.focus()
+    else batch.focus()
+  }
+  $('open').onclick = review
+  $('close').onclick = () => dialog.close()
+  dialog.onclose = () => {
+    if (dialog.open) return
+    $('selection').open = false
+    $('picked').replaceChildren()
+    $('steps').replaceChildren()
+  }
+}
+
+const index = findings.map(f => [f.path, f.name, f.title, f.id, f.rule, labels[f.kind],
+  ...(f.related || []).map(loc => loc.path + ' ' + (loc.name || ''))].join(' ').toLowerCase())
+const filters = {kinds:'', risk:''}
+const lengthPerPage = 30
+let page = 0, selected
+function render() {
+  const term = query.value.toLowerCase().trim()
+  const matches = findings.filter((f,i) => (!filters.kinds || filters.kinds === f.kind)
+    && (!term || index[i].includes(term)))
+  for (const button of $('risk').children) {
+    const n = button.value ? matches.filter(f => f.risk === button.value).length : matches.length
+    button.lastElementChild.textContent = count(n)
+  }
+  const items = matches.filter(f => !filters.risk || filters.risk === f.risk)
+  if ($('sort').value === 'bytes') items.sort((a,b) => b.bytes - a.bytes)
+  if ($('sort').value === 'path') items.sort((a,b) => a.path.localeCompare(b.path) || a.line - b.line)
+  const start = page * lengthPerPage
+  const visible = items.slice(start, start + lengthPerPage)
+  detail.hidden = true
+  $('list').after(detail)
+  rows.replaceChildren()
+  checks.clear()
+  const buttons = visible.map((item, i) => {
+    const row = el('div','entry')
+    const button = el('button','finding')
+    if (picks.canPick(item)) {
+      const label = el('label','pick')
+      const checkbox = el('input')
+      checkbox.type = 'checkbox'
+      checkbox.autocomplete = 'off'
+      checkbox.setAttribute('aria-label','Select ' + item.title + ' at ' + place(item))
+      checkbox.onchange = () => choose([item], checkbox.checked)
+      checks.set(item, checkbox)
+      label.append(checkbox)
+      row.append(label)
+      button.setAttribute('aria-keyshortcuts','x')
+      button.title = 'Press X to toggle selection'
+    } else if (batch) row.append(el('span','pick'))
+    button.setAttribute('aria-controls', 'detail')
+    if (small.matches) button.setAttribute('aria-expanded', 'false')
+    const description = el('span','description')
+    description.append(el('strong','',item.title), el('code','', place(item)))
+    const impact = el('span','impact')
+    impact.append(badge(item),el('span','size',item.size))
+    button.append(dot(item.kind), description, impact)
+    button.onclick = () => { selected = item; show(item,button) }
+    button.onkeydown = event => {
+      if (event.key.toLowerCase() === 'x' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.repeat && checks.has(item)) {
+        event.preventDefault()
+        choose([item], !picks.has(item))
+        return
+      }
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+      const next = buttons[i + (event.key === 'ArrowUp' ? -1 : 1)]
+      if (next) {
+        event.preventDefault()
+        next.focus()
+        if (!small.matches) next.click()
+      }
+    }
+    row.append(button)
+    rows.append(row)
+    return button
+  })
+  updateChecks()
+  if (visible.length && !small.matches) {
+    const i = Math.max(0,visible.indexOf(selected))
+    selected = visible[i]
+    show(selected, buttons[i])
+  }
+  $('list').parentElement.classList.toggle('clear', !visible.length)
+  $('empty').hidden = !!visible.length
+  $('pages').hidden = !visible.length
+  $('prev').hidden = $('next').hidden = items.length <= lengthPerPage
+  $('prev').disabled = page === 0
+  $('next').disabled = start + lengthPerPage >= items.length
+  const range = items.length > lengthPerPage ? count(start+1) + '–' + count(start + visible.length) + ' of ' : ''
+  $('matches').textContent = range + count(items.length) + (items.length === 1 ? ' finding' : ' findings')
+}
+function setGroup(group,value) {
+  filters[group] = value
+  for (const button of $(group).children) button.setAttribute('aria-pressed', String(button.value === value))
+  if (group === 'kinds') {
+    for (const segment of document.querySelectorAll('[data-kind]')) {
+      segment.classList.toggle('dim', !!value && segment.dataset.kind !== value)
+    }
+  }
+}
+function refresh() { page = 0; render() }
+if (!findings.length) {
+  $('empty').firstElementChild.textContent = 'No findings in this scan'
+  $('reset').hidden = true
+  for (const control of document.querySelectorAll('.tools button, .tools input, .tools select')) control.disabled = true
+} else {
+  for (const group of Object.keys(filters)) for (const button of $(group).children) {
+    button.onclick = () => { setGroup(group,button.value); refresh() }
+  }
+  $('reset').onclick = () => {
+    query.value = ''
+    setGroup('kinds','')
+    setGroup('risk','')
+    refresh()
+    query.focus()
+  }
+  $('sort').onchange = query.oninput = refresh
+  for (const id of ['prev','next']) $(id).onclick = () => {
+    page += id === 'next' ? 1 : -1
+    render()
+    rows.querySelector('.finding').focus()
+    $('list').scrollIntoView({block:'start'})
+  }
+  document.addEventListener('keydown', event => {
+    if (event.key === '/' && event.target !== query && !dialog?.open && !event.ctrlKey && !event.altKey && !event.metaKey) {
+      event.preventDefault()
+      query.focus()
+    }
+  })
+  small.addEventListener('change', render)
+}
+render()
+</script>
+</body></html>

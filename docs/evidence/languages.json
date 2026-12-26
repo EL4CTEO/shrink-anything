@@ -1,0 +1,258 @@
+{
+  "version": "1.0.0",
+  "node": "v26.15.1",
+  "mode": "deep",
+  "description": "Isolated positive and negative examples only. Bytes belong to synthetic source fixtures. No project build or runtime suite.",
+  "cases": [
+    {
+      "language": "JavaScript",
+      "path": "math.js",
+      "name": "old",
+      "rule": "ts.unreachable-group",
+      "bytes": 33,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "live export"
+    },
+    {
+      "language": "TypeScript",
+      "path": "math.ts",
+      "name": "old",
+      "rule": "ts.unreachable-group",
+      "bytes": 41,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "live export"
+    },
+    {
+      "language": "Python",
+      "path": "maths.py",
+      "name": "_old",
+      "rule": "python.unreferenced-function",
+      "bytes": 30,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "Go",
+      "path": "maths.go",
+      "name": "old",
+      "rule": "go.unreferenced-function",
+      "bytes": 37,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "Rust",
+      "path": "maths.rs",
+      "name": "old",
+      "rule": "rust.unreferenced-function",
+      "bytes": 32,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "Java",
+      "path": "Calc.java",
+      "name": "unused",
+      "rule": "java.unreferenced-method",
+      "bytes": 53,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "Kotlin",
+      "path": "Calc.kt",
+      "name": "unused",
+      "rule": "kotlin.unreferenced-method",
+      "bytes": 42,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "Scala",
+      "path": "Calc.scala",
+      "name": "unused",
+      "rule": "scala.unreferenced-method",
+      "bytes": 42,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "C#",
+      "path": "Calc.cs",
+      "name": "Unused",
+      "rule": "csharp.unreferenced-method",
+      "bytes": 45,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "C",
+      "path": "calc.c",
+      "name": "old",
+      "rule": "c.unreferenced-function",
+      "bytes": 40,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "C++",
+      "path": "calc.cpp",
+      "name": "old",
+      "rule": "cpp.unreferenced-function",
+      "bytes": 40,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "Objective-C",
+      "path": "calc.m",
+      "name": "old",
+      "rule": "objc.unreferenced-function",
+      "bytes": 40,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "Zig",
+      "path": "numbers.zig",
+      "name": "twice",
+      "rule": "zig.unreferenced-function",
+      "bytes": 52,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "PHP",
+      "path": "Invoice.php",
+      "name": "oldPhp",
+      "rule": "php.unreferenced-method",
+      "bytes": 65,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "Ruby",
+      "path": "invoice.rb",
+      "name": "old_ruby",
+      "rule": "ruby.unreferenced-method",
+      "bytes": 34,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "Elixir",
+      "path": "invoice.ex",
+      "name": "old_elixir",
+      "rule": "elixir.unreferenced-function",
+      "bytes": 32,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "Swift",
+      "path": "Values.swift",
+      "name": "obsolete",
+      "rule": "swift.unreferenced-function",
+      "bytes": 64,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "Dart",
+      "path": "values.dart",
+      "name": "_twice",
+      "rule": "dart.unreferenced-function",
+      "bytes": 36,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "Solidity",
+      "path": "math.sol",
+      "name": "twice",
+      "rule": "solidity.unreferenced-method",
+      "bytes": 73,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "Lua",
+      "path": "scores.lua",
+      "name": "obsolete",
+      "rule": "lua.unreferenced-function",
+      "bytes": 44,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "Luau",
+      "path": "scores.luau",
+      "name": "obsolete",
+      "rule": "luau.unreferenced-function",
+      "bytes": 44,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "Shell",
+      "path": "scores.sh",
+      "name": "_obsolete",
+      "rule": "bash.unreferenced-function",
+      "bytes": 24,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "R",
+      "path": "scores.R",
+      "name": ".spare.value",
+      "rule": "r.unreferenced-function",
+      "bytes": 56,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "PowerShell",
+      "path": "tool.ps1",
+      "name": "Test-Old",
+      "rule": "powershell.unreferenced-function",
+      "bytes": 63,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    },
+    {
+      "language": "CSS",
+      "path": "theme.css",
+      "name": "--_old-token",
+      "rule": "css.unreferenced-constant",
+      "bytes": 25,
+      "reparsed": true,
+      "referencePreventedEdit": true,
+      "control": "reference in links.json"
+    }
+  ]
+}

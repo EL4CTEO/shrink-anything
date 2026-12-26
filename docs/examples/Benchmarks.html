@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U62CpIgw9fxf4SMHbpNJ+ZC90KbvH2EBp8TCaRFBqRw='; style-src 'sha256-9v89CvlWMRK6IJOeZQ603ILQWheeOrKCkR0tRi0xZMI='; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Repository benchmarks · Shrink Anything 1.0.0</title>
+<style>
+:root{color-scheme:dark;--bg:#111413;--surface:#191E1C;--lift:#202723;--ink:#F3F0E7;--mint:#49E7AD;--amber:#F6C16F;--muted:#AFBDB6;--dim:#93A69C;--line:#333D37;--rule:#435149;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,dl,dd,ul{margin:0}
+h1,h2,h3{line-height:1.16;font-weight:650;letter-spacing:-.035em}
+h1{font-size:clamp(34px,3.8vw,52px);letter-spacing:-.05em}
+h2{font-size:25px}
+h3{font-size:17px;letter-spacing:-.02em}
+a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--rule)}
+a:hover,button:hover,summary:hover{color:var(--mint)}
+a:hover{text-decoration-color:currentColor}
+button,input,select{font:inherit;color:inherit;background:transparent;border:0;min-width:0;padding:0}
+button,summary,select{cursor:pointer}
+button{border-radius:4px}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+code,.revision,.machine,.version,.date,kbd{font-family:var(--mono)}
+code{font-size:13px;overflow-wrap:anywhere;unicode-bidi:isolate}
+small{display:block;color:var(--muted);font:400 12.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;margin-top:3px;font-variant-numeric:tabular-nums}
+.mint{color:var(--mint)}
+.amber{color:var(--amber)}
+.zero{color:var(--dim);font-weight:400}
+.wrap{width:min(1360px,93%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.top,.intro,.tools,.search,.duration,.legend,footer{display:flex;align-items:center}
+.top{min-height:74px;gap:15px}
+.top img{width:232px;height:auto}
+.version,.machine,.date{font-size:13px;color:var(--muted)}
+.machine{margin-left:auto}
+.top a{font-size:14px;font-weight:550;padding-left:22px;border-left:1px solid var(--line);margin-left:7px;text-decoration:none}
+.top a span{color:var(--mint);padding-left:4px}
+.intro{justify-content:space-between;align-items:flex-end;gap:24px;padding:38px 0 25px}
+.intro p{color:var(--muted);margin-top:9px}
+.repeat{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14px;max-width:380px}
+.repeat svg{width:19px;height:19px;fill:none;stroke:var(--mint);stroke-width:1.7;flex:none}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:21px 0}
+.totals>div{padding:0 clamp(16px,2.4vw,36px);display:flex;flex-direction:column;justify-content:center}
+.totals>div+div{border-left:1px solid var(--line)}
+.totals dt{color:var(--muted);font-weight:550;font-size:14px}
+.totals dd{font-size:clamp(30px,3vw,42px);font-weight:650;letter-spacing:-.04em;line-height:1.15;margin:3px 0}
+.totals small{font-size:13px}
+.tools{gap:10px;flex-wrap:wrap;margin:32px 0 14px}
+.search,select{background:var(--surface);border:1px solid var(--rule);border-radius:9px;height:41px;font-size:14px}
+.search{width:clamp(235px,22vw,310px);padding:0 12px;gap:10px}
+.search svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.65;flex:none}
+.search:focus-within{outline:2px solid var(--mint);outline-offset:1px}
+.search input{flex:1;outline:none}
+::placeholder{color:var(--muted);opacity:1}
+kbd{padding:0 6px;border:1px solid var(--rule);border-radius:4px;color:var(--muted);font-size:12px}
+select{padding:0 12px}
+#status,#clear,.legend{font-size:13px;color:var(--muted)}
+#status{margin-left:5px}
+#clear{color:var(--mint);padding:5px}
+.legend{margin-left:auto;gap:9px}
+.legend::before{content:"";width:20px;height:5px;border-radius:4px;background:var(--mint)}
+#mobile-sort,.mobile-label{display:none}
+table{width:100%;border-spacing:0;text-align:right}
+th{font-weight:550}
+#projects{table-layout:fixed;border-bottom:1px solid var(--line)}
+#projects>thead th{background:var(--lift);position:sticky;top:0;z-index:1}
+#projects>thead th:first-child{border-radius:8px 0 0 8px}
+#projects>thead th:last-child{border-radius:0 8px 8px 0}
+#projects>thead button{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;width:100%;height:44px;color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
+#projects>thead .project button,#projects>thead .wall button{justify-content:flex-start}
+#projects>thead button span{width:12px}
+#projects>thead button span::after{content:"↕";opacity:.5}
+#projects>thead [aria-sort] button,#projects>thead button:hover{color:var(--mint)}
+#projects>thead [aria-sort=descending] span::after{content:"↓";opacity:1}
+#projects>thead [aria-sort=ascending] span::after{content:"↑";opacity:1}
+#projects>thead :focus-visible{outline-offset:-3px}
+.project{width:25%}
+.files{width:10%}
+.wall{width:26%}
+.peak{width:12%}
+.eligible,.review{width:8.5%}
+.warnings{width:10%}
+#projects>thead th,.row>th,.row>td{padding:0 clamp(9px,1.15vw,18px)}
+#projects>thead .wall,.row>.wall{padding-left:clamp(18px,2.4vw,34px);text-align:left}
+#projects>tbody+tbody>.row>*{border-top:1px solid var(--line)}
+.row{cursor:pointer}
+.row:hover,.row:has([aria-expanded=true]){background:var(--surface)}
+.row>th,.row>td{padding-block:14px;height:76px;font-weight:550;vertical-align:middle}
+.row>th{text-align:left}
+.toggle{display:flex;align-items:center;gap:10px;max-width:100%;text-align:left;font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.toggle svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.toggle[aria-expanded=true] svg{transform:rotate(90deg);stroke:var(--mint)}
+.owner{font-weight:400;color:var(--muted)}
+.revision{display:block;margin-left:26px;margin-top:3px;font-size:12.5px;color:var(--dim)}
+.out{font:12px/1 system-ui,sans-serif}
+.duration{gap:12px}
+.duration strong{font-weight:600;min-width:9ch;white-space:nowrap;text-align:right}
+.bar{display:block;flex:1;min-width:0;height:7px;border-radius:3px;color:var(--mint);background:#313E38;overflow:hidden}
+.peak,.eligible small{white-space:nowrap}
+.extra>td{text-align:left;padding:0}
+.details{padding:22px clamp(18px,3vw,48px) 25px;background:var(--surface);box-shadow:inset 3px 0 var(--mint);font-size:14px}
+.pair{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,4vw,64px)}
+.pair>div{min-width:0}
+.details p{color:var(--muted);margin:10px 0 0}
+.details h3{margin-bottom:12px}
+.details>section,.details>details{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+details{margin-top:14px}
+summary{font-weight:550}
+summary::marker{color:var(--mint)}
+.hashes{font-size:13px}
+.hashes dt{margin-top:10px;color:var(--muted)}
+.scroll{overflow:auto}
+.mini{font-size:13px;white-space:nowrap}
+.mini th,.mini td{padding:7px 10px;border-bottom:1px solid var(--line)}
+.mini th:first-child{text-align:left;padding-left:0}
+.mini td:last-child,.mini th:last-child{padding-right:0}
+.mini thead{color:var(--muted)}
+.mini tfoot tr:first-child{color:var(--mint);font-weight:600}
+.issues h3,.issues li::marker{color:var(--amber)}
+.issues ul{padding-left:20px;overflow-wrap:anywhere}
+.issues li+li{margin-top:6px}
+.findings{list-style:none;padding:0}
+.findings li{display:grid;grid-template-columns:14ch minmax(175px,.8fr) minmax(0,2fr);gap:12px;padding:8px 0;align-items:baseline}
+.findings li+li{border-top:1px solid var(--line)}
+.findings small{overflow-wrap:anywhere}
+.examples li{grid-template-columns:minmax(175px,.9fr) minmax(0,2fr)}
+#empty{text-align:center;color:var(--muted);padding:34px}
+#method{padding:45px 0 32px}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3.5vw,56px);margin-top:23px}
+.notes h3{margin-bottom:10px}
+.notes p,footer,noscript{font-size:14px;line-height:1.65;color:var(--muted)}
+.notes p+p{margin-top:10px}
+footer{padding:20px 0 38px;gap:20px;justify-content:space-between;border-top:1px solid var(--line);flex-wrap:wrap}
+footer a{color:var(--mint)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:1100px){
+  .pair{grid-template-columns:1fr}
+  .totals small{font-size:12.5px}
+  #projects>thead th,.row>th,.row>td{padding-inline:7px}
+  #projects>thead button{font-size:12px;gap:3px}
+}
+@media(max-width:980px){
+  .wrap{width:min(92%,860px)}
+  .machine{display:none}
+  .top a{margin-left:auto;border:0;padding-left:0}
+  .intro{padding-top:27px;align-items:start;gap:12px;flex-direction:column}
+  .repeat{max-width:none}
+  .totals{grid-template-columns:repeat(2,1fr);padding:0}
+  .totals>div{padding:16px 21px}
+  .totals>div:nth-child(odd){border-left:0}
+  .totals>div:nth-child(n+3){border-top:1px solid var(--line)}
+  #mobile-sort{display:block}
+  .legend{margin-left:auto}
+  #projects,#projects>tbody,.extra,.extra>td{display:block;width:100%}
+  #projects>thead{display:none}
+  .row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:start;padding:17px 0;gap:14px 12px}
+  #projects>tbody+tbody>.row>*{border:0}
+  #projects>tbody>.row{border-top:1px solid var(--line)}
+  .row>th,.row>td,.row>.wall{padding:0;text-align:left;width:auto;height:auto;white-space:normal}
+  .row>th,.row>.wall{grid-column:1/-1}
+  .row>th{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .row>.peak{grid-column:span 2}
+  .revision{margin:0;white-space:nowrap}
+  .mobile-label{display:block;color:var(--muted);font-size:12px;font-weight:450;margin-bottom:3px}
+  .row>.wall{grid-row:2}
+  .duration{gap:16px}
+  .notes{grid-template-columns:1fr}
+}
+@media(max-width:660px){
+  .top{gap:7px;min-height:62px}
+  .top img{width:min(52%,214px)}
+  .top a{font-size:13px}
+  .version,kbd{display:none}
+  .intro p,.repeat{font-size:13px}
+  .totals>div{padding:15px}
+  .totals dt{font-size:13px}
+  .totals dd{font-size:28px}
+  .totals small{font-size:12px}
+  .tools{margin-top:22px;gap:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .search,.legend{grid-column:1/-1;width:100%}
+  .search input,select{font-size:14px}
+  #status,#clear{margin:0;justify-self:start}
+  #clear{padding:0;justify-self:end}
+  .legend{font-size:12px}
+  .row{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px 8px}
+  .row>.files,.row>.peak{grid-column:span 1}
+  .row>.wall{grid-column:2/4}
+  .row>.files{grid-row:2}
+  .row>.peak{grid-row:3;grid-column:1/-1}
+  .row>.peak .mobile-label{display:inline;margin-right:8px}
+  .row>.peak{font-size:13px}
+  .row small{font-size:12px}
+  .toggle{font-size:14px;gap:4px}
+  .revision{font-size:11.5px}
+  .details{padding:18px 14px}
+  .findings li,.examples li{grid-template-columns:1fr;gap:2px}
+  .mini{font-size:12px}
+  .duration{gap:5px}
+  .pair{gap:20px}
+  footer{font-size:13px}
+}
+@media print{
+  :root{color-scheme:light;--bg:white;--surface:white;--lift:#eef2ee;--ink:#111413;--mint:#007954;--amber:#854c10;--muted:#37483e;--dim:#394b42;--line:#ccd5d0}
+  header,.tools,footer a{display:none}
+  .wrap{width:100%}
+  .row,.totals,.notes>section{break-inside:avoid}
+}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap top">
+  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2ODYiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2ODYgNjQiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iU2hyaW5rIEFueXRoaW5nIj48ZyB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgLTAuMjUgMSAxOCAwKSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiIGZpbGw9IiNGM0YwRTciIHN0cm9rZT0iI0YzRjBFNyIgZD0iTTYgNUg0NFYxN0gxNFYzOEg2TDAgMzJWMTFaIE0zOCA1OUgwVjQ3SDMwVjI2SDM4TDQ0IDMyVjUzWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiIGZpbGw9IiM0OUU3QUQiIHN0cm9rZT0iIzQ5RTdBRCIgZD0iTTE4IDI2SDI2VjM4SDE4WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUyIDApIiBmaWxsPSIjRjNGMEU3IiBzdHJva2U9IiNGM0YwRTciIGQ9Ik0wIDVIMTRWMjZIMzBWNUg0NFY1OUgzMFYzOEgxNFY1OUgwWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwNCAwKSIgZmlsbD0iI0YzRjBFNyIgc3Ryb2tlPSIjRjNGMEU3IiBkPSJNMCA1SDM2TDQyIDExVjMzTDM1IDQwTDQ0IDU5SDI4TDIwIDQxSDE0VjU5SDBaTTE0IDE3VjI5SDI4VjE3WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1NiAwKSIgZmlsbD0iI0YzRjBFNyIgc3Ryb2tlPSIjRjNGMEU3IiBkPSJNMCA1SDE0VjU5SDBaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTc4IDApIiBmaWxsPSIjRjNGMEU3IiBzdHJva2U9IiNGM0YwRTciIGQ9Ik0wIDU5VjVIMTRMMzIgMzNWNUg0NlY1OUgzMkwxNCAzMVY1OVoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMzIgMCkiIGZpbGw9IiNGM0YwRTciIHN0cm9rZT0iI0YzRjBFNyIgZD0iTTAgNUgxNFYyNUgxOEwyOCA1SDQ0TDMwIDMxTDQ0IDU5SDI4TDE4IDM4SDE0VjU5SDBaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjk0IDApIiBmaWxsPSIjNDlFN0FEIiBzdHJva2U9IiM0OUU3QUQiIGQ9Ik0wIDU5VjExTDYgNUgzNkw0MiAxMVY1OUgyOFY0MkgxNFY1OVpNMTQgMTdIMjhWMzBIMTRaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzQ0IDApIiBmaWxsPSIjNDlFN0FEIiBzdHJva2U9IiM0OUU3QUQiIGQ9Ik0wIDU5VjVIMTRMMzIgMzNWNUg0NlY1OUgzMkwxNCAzMVY1OVoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzOTggMCkiIGZpbGw9IiM0OUU3QUQiIHN0cm9rZT0iIzQ5RTdBRCIgZD0iTTAgNUgxNUwyMiAyMUwyOSA1SDQ0TDI5IDM2VjU5SDE1VjM2WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ1MCAwKSIgZmlsbD0iIzQ5RTdBRCIgc3Ryb2tlPSIjNDlFN0FEIiBkPSJNMCA1SDM4VjE3SDI2VjU5SDEyVjE3SDBaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDk2IDApIiBmaWxsPSIjNDlFN0FEIiBzdHJva2U9IiM0OUU3QUQiIGQ9Ik0wIDVIMTRWMjZIMzBWNUg0NFY1OUgzMFYzOEgxNFY1OUgwWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU0OCAwKSIgZmlsbD0iIzQ5RTdBRCIgc3Ryb2tlPSIjNDlFN0FEIiBkPSJNMCA1SDE0VjU5SDBaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTcwIDApIiBmaWxsPSIjNDlFN0FEIiBzdHJva2U9IiM0OUU3QUQiIGQ9Ik0wIDU5VjVIMTRMMzIgMzNWNUg0NlY1OUgzMkwxNCAzMVY1OVoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2MjQgMCkiIGZpbGw9IiM0OUU3QUQiIHN0cm9rZT0iIzQ5RTdBRCIgZD0iTTYgNUg0MlYxN0gxNFY0N0gyOFY0MEgyMlYyOEg0MlY1M0wzNiA1OUg2TDAgNTNWMTFaIi8+PC9nPjwvc3ZnPgo=" width="686" height="64" alt="Shrink Anything">
+  <span class="version">v1.0.0</span>
+  <span class="machine">Node v26.15.1 · Windows x64</span>
+  <a href="#method">Method &amp; limits <span aria-hidden="true">↓</span></a>
+</div></header>
+<main class="wrap">
+  <section class="intro" aria-labelledby="title">
+    <div><h1 id="title">Repository benchmarks</h1>
+      <p>14 pinned commits · 84 static scans · 6 runs each</p></div>
+    <div class="repeat"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="m6 10 3 3 5-6"/></svg>
+    14 repositories with matching inputs and results across repeated scans</div>
+  </section>
+  <dl aria-label="All repositories" class="totals">
+    <div><dt>Indexed files</dt><dd class="">7,448</dd><small>61.3 MiB across 14 repositories</small></div>
+    <div><dt>Eligible edits</dt><dd class="mint">13</dd><small>581 B estimated savings</small></div>
+    <div><dt>Manual review</dt><dd class="">357</dd><small>Across 11 repositories</small></div>
+    <div><dt>Scan warnings</dt><dd class="amber">14</dd><small>Across 5 repositories</small></div>
+  </dl>
+  <section aria-label="Repository results">
+    <div class="tools">
+      <label class="search">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.25"/><path d="m13 13 5 5"/></svg>
+        <input id="query" type="search" autocomplete="off" spellcheck="false" aria-label="Find a repository" aria-keyshortcuts="/" placeholder="Find a repository">
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+      <select id="filter" aria-label="Filter repositories"><option value="">All repositories</option>
+        <option value="eligible">Eligible edits</option><option value="review">Manual review</option><option value="warnings">Scan warnings</option>
+      </select>
+      <select id="mobile-sort" aria-label="Sort repositories"><option value="project-desc">Repository ↓</option><option value="project-asc">Repository ↑</option><option value="files-desc">Files ↓</option><option value="files-asc">Files ↑</option><option value="wall-desc" selected>Wall time ↓</option><option value="wall-asc">Wall time ↑</option><option value="peak-desc">Node peak ↓</option><option value="peak-asc">Node peak ↑</option><option value="eligible-desc">Eligible ↓</option><option value="eligible-asc">Eligible ↑</option><option value="review-desc">Review ↓</option><option value="review-asc">Review ↑</option><option value="warnings-desc">Warnings ↓</option><option value="warnings-asc">Warnings ↑</option></select>
+      <span id="status" role="status" aria-label="Repositories shown">14 of 14</span>
+      <button id="clear" type="button" hidden>Clear filters</button>
+      <span class="legend">Median wall time · 0 to 18.9155 s</span>
+    </div>
+    <noscript>Enable JavaScript for filters, sorting and individual run details.</noscript>
+    <table id="projects">
+      <caption class="sr">Results by repository. Select a repository to see individual samples, file locations, finding IDs and warnings. Links open pinned revisions on GitHub.</caption>
+      <thead><tr><th scope="col" class="project">
+   <button type="button" data-sort="project">Repository<span aria-hidden="true"></span></button></th><th scope="col" class="files">
+   <button type="button" data-sort="files">Files<span aria-hidden="true"></span></button></th><th scope="col" class="wall" aria-sort="descending">
+   <button type="button" data-sort="wall">Wall time<span aria-hidden="true"></span></button></th><th scope="col" class="peak">
+   <button type="button" data-sort="peak">Node peak<span aria-hidden="true"></span></button></th><th scope="col" class="eligible">
+   <button type="button" data-sort="eligible">Eligible<span aria-hidden="true"></span></button></th><th scope="col" class="review">
+   <button type="button" data-sort="review">Review<span aria-hidden="true"></span></button></th><th scope="col" class="warnings">
+   <button type="button" data-sort="warnings">Warnings<span aria-hidden="true"></span></button></th></tr></thead>
+      <tbody data-project="colinhacks/zod" data-files="749" data-wall="18915.5" data-peak="312228" data-eligible="0" data-review="48" data-warnings="0">
+    <tr class="row">
+      <th scope="row">
+        <button type="button" id="toggle-0" class="toggle" aria-controls="detail-0" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span><span class="owner">colinhacks/</span>zod</span>
+        </button>
+        <span class="revision"><a href="https://github.com/colinhacks/zod/commit/43ef1883df72bf73116cd49c5f9e5be057a6ced1" title="Open commit 43ef1883df72bf73116cd49c5f9e5be057a6ced1 on GitHub" target="_blank" rel="noopener noreferrer">43ef1883d <span class="out" aria-hidden="true">↗</span></a></span>
+      </th>
+      <td class="files"><span class="mobile-label">Files</span>749<small>15.1 MiB</small></td>
+      <td class="wall"><span class="mobile-label">Wall time</span><div class="duration">
+        <svg class="bar" aria-hidden="true" viewBox="0 0 1000 8" preserveAspectRatio="none">
+          <rect width="1000.000" height="8" fill="currentColor"/></svg>
+        <strong>18.9155 s</strong></div>
+        <small>6 runs · 6.757–60.651 s</small>
+      </td>
+      <td class="peak"><span class="mobile-label">Node peak</span>304.9 MiB</td>
+      <td class="eligible"><span class="mobile-label">Eligible</span><span class="zero">0</span>
+        </td>
+      <td class="review"><span class="mobile-label">Review</span><span class="">48</span></td>
+      <td class="warnings"><span class="mobile-label">Warnings</span><span class="zero">0</span></td>
+    </tr>
+    <tr class="extra" hidden id="detail-0"><td colspan="7">
+      <section role="region" aria-labelledby="toggle-0"><div class="details">
+    <div class="pair"><div><h3>Recorded samples</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Run measurements for colinhacks/zod">
+    <table class="mini"><thead><tr><th scope="col">Run</th><th scope="col">Wall (ms)</th><th scope="col">Scanner (ms)</th><th scope="col">Node CPU (ms)</th><th scope="col">Node peak (KiB)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>47,238</td><td>43,308</td><td>5,546</td><td>317,776</td></tr><tr><th scope="row">2</th><td>60,651</td><td>57,743</td><td>6,139</td><td>293,676</td></tr><tr><th scope="row">3</th><td>26,915</td><td>23,668</td><td>5,578</td><td>337,316</td></tr><tr><th scope="row">4</th><td>8,632</td><td>7,887</td><td>5,046</td><td>339,652</td></tr><tr><th scope="row">5</th><td>10,916</td><td>9,331</td><td>4,968</td><td>293,968</td></tr><tr><th scope="row">6</th><td>6,757</td><td>6,197</td><td>4,968</td><td>306,680</td></tr></tbody><tfoot><tr><th scope="row">Median</th><td>18,915.5</td><td>16,499.5</td><td>5,296</td><td>312,228</td></tr>
+    <tr><th scope="row">Range</th><td>6,757–60,651</td><td>6,197–57,743</td><td>4,968–6,139</td><td>293,676–339,652</td></tr>
+    </tfoot></table></div>
+
+    <p>Input fingerprint and result digest matched across all recorded runs.</p></div>
+    <div class="scope"><h3>Scan scope</h3>
+      <p>749 indexed files · 350 protected · 15,844,832 bytes</p>
+      <p>TypeScript 522 · JavaScript 8 · Shell 2</p>
+      <p>0 eligible · 48 for manual review · 0 B estimated savings</p>
+      <details><summary>Revision and hashes</summary>
+      <dl class="hashes"><dt>Commit</dt><dd><code><a href="https://github.com/colinhacks/zod/commit/43ef1883df72bf73116cd49c5f9e5be057a6ced1" title="Open commit on GitHub" target="_blank" rel="noopener noreferrer">43ef1883df72bf73116cd49c5f9e5be057a6ced1 <span class="out" aria-hidden="true">↗</span></a></code></dd>
+        <dt>Input fingerprint</dt><dd><code>8a5ef2acdb53dbfc50c1460db2665833768d62f3be8e2f497fd7431c5d10b981</code></dd>
+        <dt>Result digest</dt><dd><code>120cbc5e2e158e07d870f32481667c54e3abe5d81db705cd9448f94954f229b5</code></dd>
+      </dl></details>
+    </div></div><details><summary>Example locations · 6</summary>
+    <p>Up to six findings in scanner order. Some may also appear in the eligible list.</p>
+    <ul class="findings examples"><li><code>inventory.unreferenced-asset</code><code><a href="https://github.com/colinhacks/zod/blob/43ef1883df72bf73116cd49c5f9e5be057a6ced1/logo/Logo%20White.jpg#L1" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">logo/Logo White.jpg:1 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>inventory.identical-file</code><code><a href="https://github.com/colinhacks/zod/blob/43ef1883df72bf73116cd49c5f9e5be057a6ced1/packages/docs/public/logo/logo-white.jpg#L1" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/docs/public/logo/logo-white.jpg:1 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>inventory.unreferenced-asset</code><code><a href="https://github.com/colinhacks/zod/blob/43ef1883df72bf73116cd49c5f9e5be057a6ced1/packages/docs/public/logo/profile_circle.png#L1" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/docs/public/logo/profile_circle.png:1 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>inventory.unreferenced-asset</code><code><a href="https://github.com/colinhacks/zod/blob/43ef1883df72bf73116cd49c5f9e5be057a6ced1/packages/docs/public/logo/profile_square.png#L1" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/docs/public/logo/profile_square.png:1 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>inventory.unreferenced-asset</code><code><a href="https://github.com/colinhacks/zod/blob/43ef1883df72bf73116cd49c5f9e5be057a6ced1/logo/Logo%20Outer%20Glow.jpg#L1" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">logo/Logo Outer Glow.jpg:1 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>inventory.identical-file</code><code><a href="https://github.com/colinhacks/zod/blob/43ef1883df72bf73116cd49c5f9e5be057a6ced1/packages/docs/public/logo/logo-glow.jpg#L1" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/docs/public/logo/logo-glow.jpg:1 <span class="out" aria-hidden="true">↗</span></a></code></li></ul></details>
+    </div></section>
+    </td></tr>
+  </tbody>
+<tbody data-project="vitejs/vite" data-files="3090" data-wall="18655" data-peak="293340" data-eligible="0" data-review="37" data-warnings="2">
+    <tr class="row">
+      <th scope="row">
+        <button type="button" id="toggle-1" class="toggle" aria-controls="detail-1" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span><span class="owner">vitejs/</span>vite</span>
+        </button>
+        <span class="revision"><a href="https://github.com/vitejs/vite/commit/744c1c3c6a98234674b51a081467c4c17e16337f" title="Open commit 744c1c3c6a98234674b51a081467c4c17e16337f on GitHub" target="_blank" rel="noopener noreferrer">744c1c3c6 <span class="out" aria-hidden="true">↗</span></a></span>
+      </th>
+      <td class="files"><span class="mobile-label">Files</span>3,090<small>17.7 MiB</small></td>
+      <td class="wall"><span class="mobile-label">Wall time</span><div class="duration">
+        <svg class="bar" aria-hidden="true" viewBox="0 0 1000 8" preserveAspectRatio="none">
+          <rect width="986.228" height="8" fill="currentColor"/></svg>
+        <strong>18.655 s</strong></div>
+        <small>6 runs · 7.725–57.036 s</small>
+      </td>
+      <td class="peak"><span class="mobile-label">Node peak</span>286.5 MiB</td>
+      <td class="eligible"><span class="mobile-label">Eligible</span><span class="zero">0</span>
+        </td>
+      <td class="review"><span class="mobile-label">Review</span><span class="">37</span></td>
+      <td class="warnings"><span class="mobile-label">Warnings</span><span class="amber">2</span></td>
+    </tr>
+    <tr class="extra" hidden id="detail-1"><td colspan="7">
+      <section role="region" aria-labelledby="toggle-1"><div class="details">
+    <div class="pair"><div><h3>Recorded samples</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Run measurements for vitejs/vite">
+    <table class="mini"><thead><tr><th scope="col">Run</th><th scope="col">Wall (ms)</th><th scope="col">Scanner (ms)</th><th scope="col">Node CPU (ms)</th><th scope="col">Node peak (KiB)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>28,150</td><td>26,580</td><td>8,046</td><td>269,992</td></tr><tr><th scope="row">2</th><td>57,036</td><td>54,546</td><td>7,968</td><td>257,764</td></tr><tr><th scope="row">3</th><td>19,492</td><td>17,930</td><td>7,671</td><td>328,380</td></tr><tr><th scope="row">4</th><td>17,818</td><td>16,195</td><td>7,343</td><td>314,264</td></tr><tr><th scope="row">5</th><td>11,542</td><td>10,273</td><td>6,733</td><td>289,476</td></tr><tr><th scope="row">6</th><td>7,725</td><td>7,060</td><td>6,108</td><td>297,204</td></tr></tbody><tfoot><tr><th scope="row">Median</th><td>18,655</td><td>17,062.5</td><td>7,507</td><td>293,340</td></tr>
+    <tr><th scope="row">Range</th><td>7,725–57,036</td><td>7,060–54,546</td><td>6,108–8,046</td><td>257,764–328,380</td></tr>
+    </tfoot></table></div>
+
+    <p>Input fingerprint and result digest matched across all recorded runs.</p></div>
+    <div class="scope"><h3>Scan scope</h3>
+      <p>3,090 indexed files · 2,516 protected · 18,567,468 bytes</p>
+      <p>JavaScript 1,105 · TypeScript 660 · Shell 1</p>
+      <p>0 eligible · 37 for manual review · 0 B estimated savings</p>
+      <details><summary>Revision and hashes</summary>
+      <dl class="hashes"><dt>Commit</dt><dd><code><a href="https://github.com/vitejs/vite/commit/744c1c3c6a98234674b51a081467c4c17e16337f" title="Open commit on GitHub" target="_blank" rel="noopener noreferrer">744c1c3c6a98234674b51a081467c4c17e16337f <span class="out" aria-hidden="true">↗</span></a></code></dd>
+        <dt>Input fingerprint</dt><dd><code>909495770f2590386a76d44aacdd48c41aed3ecb229358a2ca4b4230cb3fd322</code></dd>
+        <dt>Result digest</dt><dd><code>d90017b59d6d9ab826ebc29ac1b42dfe31d41932dcf309b7b019879540740580</code></dd>
+      </dl></details>
+    </div></div><section class="issues"><h3>2 scan warnings</h3>
+    <ul><li>TypeScript skipped 4 file(s) with syntax or binding errors: packages/vite/src/node/ssr/__tests__/fixtures/errors/syntax-error.js, packages/vite/src/node/ssr/__tests__/fixtures/errors/syntax-error.ts, playground/preserve-symlinks/module-a/linked.js, playground/ssr-wasm/src/imports.js</li><li>packages/vite/src/node/index.ts: parser could not complete reduction analysis.</li></ul></section><details><summary>Example locations · 6</summary>
+    <p>Up to six findings in scanner order. Some may also appear in the eligible list.</p>
+    <ul class="findings examples"><li><code>inventory.unreferenced-asset</code><code><a href="https://github.com/vitejs/vite/blob/744c1c3c6a98234674b51a081467c4c17e16337f/docs/public/logo-uwu.webp#L1" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">docs/public/logo-uwu.webp:1 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>inventory.identical-file</code><code><a href="https://github.com/vitejs/vite/blob/744c1c3c6a98234674b51a081467c4c17e16337f/packages/create-vite/template-svelte/src/app.css#L1" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/create-vite/template-svelte/src/app.css:1 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>inventory.identical-file</code><code><a href="https://github.com/vitejs/vite/blob/744c1c3c6a98234674b51a081467c4c17e16337f/packages/create-vite/template-vanilla-ts/src/style.css#L1" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/create-vite/template-vanilla-ts/src/style.css:1 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>inventory.identical-file</code><code><a href="https://github.com/vitejs/vite/blob/744c1c3c6a98234674b51a081467c4c17e16337f/packages/create-vite/template-vanilla/src/style.css#L1" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/create-vite/template-vanilla/src/style.css:1 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>inventory.identical-file</code><code><a href="https://github.com/vitejs/vite/blob/744c1c3c6a98234674b51a081467c4c17e16337f/packages/create-vite/template-vue-ts/src/style.css#L1" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/create-vite/template-vue-ts/src/style.css:1 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>inventory.identical-file</code><code><a href="https://github.com/vitejs/vite/blob/744c1c3c6a98234674b51a081467c4c17e16337f/packages/create-vite/template-vue/src/style.css#L1" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/create-vite/template-vue/src/style.css:1 <span class="out" aria-hidden="true">↗</span></a></code></li></ul></details>
+    </div></section>
+    </td></tr>
+  </tbody>
+<tbody data-project="reduxjs/redux-toolkit" data-files="1021" data-wall="15807" data-peak="321154" data-eligible="12" data-review="152" data-warnings="8">
+    <tr class="row">
+      <th scope="row">
+        <button type="button" id="toggle-2" class="toggle" aria-controls="detail-2" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span><span class="owner">reduxjs/</span>redux-toolkit</span>
+        </button>
+        <span class="revision"><a href="https://github.com/reduxjs/redux-toolkit/commit/69820b1eeba213891b8b32c113358c8b748801c6" title="Open commit 69820b1eeba213891b8b32c113358c8b748801c6 on GitHub" target="_blank" rel="noopener noreferrer">69820b1ee <span class="out" aria-hidden="true">↗</span></a></span>
+      </th>
+      <td class="files"><span class="mobile-label">Files</span>1,021<small>6.4 MiB</small></td>
+      <td class="wall"><span class="mobile-label">Wall time</span><div class="duration">
+        <svg class="bar" aria-hidden="true" viewBox="0 0 1000 8" preserveAspectRatio="none">
+          <rect width="835.664" height="8" fill="currentColor"/></svg>
+        <strong>15.807 s</strong></div>
+        <small>6 runs · 4.128–89.870 s</small>
+      </td>
+      <td class="peak"><span class="mobile-label">Node peak</span>313.6 MiB</td>
+      <td class="eligible"><span class="mobile-label">Eligible</span><span class="mint">12</span>
+        <small>316 B</small></td>
+      <td class="review"><span class="mobile-label">Review</span><span class="">152</span></td>
+      <td class="warnings"><span class="mobile-label">Warnings</span><span class="amber">8</span></td>
+    </tr>
+    <tr class="extra" hidden id="detail-2"><td colspan="7">
+      <section role="region" aria-labelledby="toggle-2"><div class="details">
+    <div class="pair"><div><h3>Recorded samples</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Run measurements for reduxjs/redux-toolkit">
+    <table class="mini"><thead><tr><th scope="col">Run</th><th scope="col">Wall (ms)</th><th scope="col">Scanner (ms)</th><th scope="col">Node CPU (ms)</th><th scope="col">Node peak (KiB)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>89,870</td><td>85,898</td><td>6,030</td><td>329,980</td></tr><tr><th scope="row">2</th><td>16,882</td><td>14,119</td><td>6,171</td><td>309,584</td></tr><tr><th scope="row">3</th><td>18,765</td><td>16,849</td><td>6,375</td><td>302,092</td></tr><tr><th scope="row">4</th><td>14,732</td><td>13,738</td><td>5,609</td><td>360,120</td></tr><tr><th scope="row">5</th><td>8,433</td><td>6,761</td><td>5,765</td><td>319,248</td></tr><tr><th scope="row">6</th><td>4,128</td><td>3,642</td><td>4,967</td><td>323,060</td></tr></tbody><tfoot><tr><th scope="row">Median</th><td>15,807</td><td>13,928.5</td><td>5,897.5</td><td>321,154</td></tr>
+    <tr><th scope="row">Range</th><td>4,128–89,870</td><td>3,642–85,898</td><td>4,967–6,375</td><td>302,092–360,120</td></tr>
+    </tfoot></table></div>
+
+    <p>Input fingerprint and result digest matched across all recorded runs.</p></div>
+    <div class="scope"><h3>Scan scope</h3>
+      <p>1,021 indexed files · 287 protected · 6,662,748 bytes</p>
+      <p>TypeScript 636 · JavaScript 37 · Kotlin 2 · Ruby 1 · C 1</p>
+      <p>12 eligible · 152 for manual review · 316 B estimated savings</p>
+      <details><summary>Revision and hashes</summary>
+      <dl class="hashes"><dt>Commit</dt><dd><code><a href="https://github.com/reduxjs/redux-toolkit/commit/69820b1eeba213891b8b32c113358c8b748801c6" title="Open commit on GitHub" target="_blank" rel="noopener noreferrer">69820b1eeba213891b8b32c113358c8b748801c6 <span class="out" aria-hidden="true">↗</span></a></code></dd>
+        <dt>Input fingerprint</dt><dd><code>a1dfde76a0175fc8a07e01f929782f43edab2f977ee2c4e77b63609d96092310</code></dd>
+        <dt>Result digest</dt><dd><code>4795654a495585d9bbb2bd6e11ffc7c1085a376ceaabe9a7780206df4f19c9b7</code></dd>
+      </dl></details>
+    </div></div><section class="issues"><h3>8 scan warnings</h3>
+    <ul><li>Skipped declaration analysis for 1 unparsed file(s): examples/publish-ci/react-native/ios/reduxTemplate/AppDelegate.h</li><li>packages/toolkit/src/combineSlices.ts: parser could not complete reduction analysis.</li><li>packages/toolkit/src/createAsyncThunk.ts: parser could not complete reduction analysis.</li><li>packages/toolkit/src/createSlice.ts: parser could not complete reduction analysis.</li><li>packages/toolkit/src/devtoolsExtension.ts: parser could not complete reduction analysis.</li><li>packages/toolkit/src/listenerMiddleware/types.ts: parser could not complete reduction analysis.</li><li>packages/toolkit/src/query/core/module.ts: parser could not complete reduction analysis.</li><li>packages/toolkit/src/query/react/module.ts: parser could not complete reduction analysis.</li></ul></section><section><h3>Eligible findings</h3>
+
+    <ul class="findings"><li><code class="mint">f5c16d60bbbf</code><code>ts.unused-import</code>
+      <span><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/buildMiddleware/types.ts#L32" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/buildMiddleware/types.ts:32 <span class="out" aria-hidden="true">↗</span></a></code><small>InfiniteQueryActionCreatorResult, MutationActionCreatorResult</small></span></li><li><code class="mint">560a87ee491f</code><code>ts.unused-import</code>
+      <span><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/buildMiddleware/index.ts#L12" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/buildMiddleware/index.ts:12 <span class="out" aria-hidden="true">↗</span></a></code><small>QueryThunkArg</small></span></li><li><code class="mint">501262104253</code><code>ts.unused-import</code>
+      <span><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/buildMiddleware/types.ts#L28" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/buildMiddleware/types.ts:28 <span class="out" aria-hidden="true">↗</span></a></code><small>QueryThunkArg, ThunkResult</small></span></li><li><code class="mint">c48a2233b562</code><code>ts.unused-import</code>
+      <span><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/buildMiddleware/polling.ts#L14" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/buildMiddleware/polling.ts:14 <span class="out" aria-hidden="true">↗</span></a></code><small>QueryStateMeta, TimeoutId</small></span></li><li><code class="mint">71807c239d81</code><code>ts.unused-import</code>
+      <span><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts#L9" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts:9 <span class="out" aria-hidden="true">↗</span></a></code><small>EndpointDefinitions</small></span></li><li><code class="mint">76f536a6fad0</code><code>ts.unused-import</code>
+      <span><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/buildMiddleware/types.ts#L3" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/buildMiddleware/types.ts:3 <span class="out" aria-hidden="true">↗</span></a></code><small>AsyncThunkAction</small></span></li><li><code class="mint">218c98a9ee7b</code><code>ts.unused-import</code>
+      <span><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/buildThunks.ts#L52" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/buildThunks.ts:52 <span class="out" aria-hidden="true">↗</span></a></code><small>QueryCacheKey</small></span></li><li><code class="mint">67f7b137c307</code><code>ts.unused-import</code>
+      <span><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/module.ts#L22" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/module.ts:22 <span class="out" aria-hidden="true">↗</span></a></code><small>QueryArgFrom</small></span></li><li><code class="mint">ba99715ff105</code><code>ts.unused-import</code>
+      <span><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/buildMiddleware/cacheCollection.ts#L3" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/buildMiddleware/cacheCollection.ts:3 <span class="out" aria-hidden="true">↗</span></a></code><small>QuerySubState</small></span></li><li><code class="mint">78aff1e6bca7</code><code>ts.unused-import</code>
+      <span><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts#L13" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts:13 <span class="out" aria-hidden="true">↗</span></a></code><small>CombinedState</small></span></li><li><code class="mint">229f074692ff</code><code>ts.unused-import</code>
+      <span><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/buildMiddleware/polling.ts#L7" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/buildMiddleware/polling.ts:7 <span class="out" aria-hidden="true">↗</span></a></code><small>Subscribers</small></span></li><li><code class="mint">18e425001c21</code><code>ts.unused-import</code>
+      <span><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/module.ts#L37" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/module.ts:37 <span class="out" aria-hidden="true">↗</span></a></code><small>QueryKeys</small></span></li></ul></section><details><summary>Example locations · 6</summary>
+    <p>Up to six findings in scanner order. Some may also appear in the eligible list.</p>
+    <ul class="findings examples"><li><code>ts.unused-import</code><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/buildMiddleware/types.ts#L32" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/buildMiddleware/types.ts:32 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>ts.unused-import</code><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/buildMiddleware/index.ts#L12" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/buildMiddleware/index.ts:12 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>ts.unused-import</code><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/buildMiddleware/types.ts#L28" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/buildMiddleware/types.ts:28 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>ts.unused-import</code><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/buildMiddleware/polling.ts#L14" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/buildMiddleware/polling.ts:14 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>ts.unused-import</code><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts#L9" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts:9 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>ts.unused-import</code><code><a href="https://github.com/reduxjs/redux-toolkit/blob/69820b1eeba213891b8b32c113358c8b748801c6/packages/toolkit/src/query/core/buildMiddleware/types.ts#L3" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/toolkit/src/query/core/buildMiddleware/types.ts:3 <span class="out" aria-hidden="true">↗</span></a></code></li></ul></details>
+    </div></section>
+    </td></tr>
+  </tbody>
+<tbody data-project="vuejs/core" data-files="710" data-wall="11641" data-peak="394232" data-eligible="1" data-review="6" data-warnings="2">
+    <tr class="row">
+      <th scope="row">
+        <button type="button" id="toggle-3" class="toggle" aria-controls="detail-3" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span><span class="owner">vuejs/</span>core</span>
+        </button>
+        <span class="revision"><a href="https://github.com/vuejs/core/commit/2f58b13776679d67f1de87f45e148d72ea73ef9e" title="Open commit 2f58b13776679d67f1de87f45e148d72ea73ef9e on GitHub" target="_blank" rel="noopener noreferrer">2f58b1377 <span class="out" aria-hidden="true">↗</span></a></span>
+      </th>
+      <td class="files"><span class="mobile-label">Files</span>710<small>6.7 MiB</small></td>
+      <td class="wall"><span class="mobile-label">Wall time</span><div class="duration">
+        <svg class="bar" aria-hidden="true" viewBox="0 0 1000 8" preserveAspectRatio="none">
+          <rect width="615.421" height="8" fill="currentColor"/></svg>
+        <strong>11.641 s</strong></div>
+        <small>6 runs · 8.213–133.365 s</small>
+      </td>
+      <td class="peak"><span class="mobile-label">Node peak</span>385.0 MiB</td>
+      <td class="eligible"><span class="mobile-label">Eligible</span><span class="mint">1</span>
+        <small>265 B</small></td>
+      <td class="review"><span class="mobile-label">Review</span><span class="">6</span></td>
+      <td class="warnings"><span class="mobile-label">Warnings</span><span class="amber">2</span></td>
+    </tr>
+    <tr class="extra" hidden id="detail-3"><td colspan="7">
+      <section role="region" aria-labelledby="toggle-3"><div class="details">
+    <div class="pair"><div><h3>Recorded samples</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Run measurements for vuejs/core">
+    <table class="mini"><thead><tr><th scope="col">Run</th><th scope="col">Wall (ms)</th><th scope="col">Scanner (ms)</th><th scope="col">Node CPU (ms)</th><th scope="col">Node peak (KiB)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>60,138</td><td>57,780</td><td>6,733</td><td>382,372</td></tr><tr><th scope="row">2</th><td>133,365</td><td>129,400</td><td>7,983</td><td>323,016</td></tr><tr><th scope="row">3</th><td>12,938</td><td>10,646</td><td>6,702</td><td>397,376</td></tr><tr><th scope="row">4</th><td>9,753</td><td>9,104</td><td>6,046</td><td>394,896</td></tr><tr><th scope="row">5</th><td>10,344</td><td>9,442</td><td>6,577</td><td>396,404</td></tr><tr><th scope="row">6</th><td>8,213</td><td>7,385</td><td>5,608</td><td>393,568</td></tr></tbody><tfoot><tr><th scope="row">Median</th><td>11,641</td><td>10,044</td><td>6,639.5</td><td>394,232</td></tr>
+    <tr><th scope="row">Range</th><td>8,213–133,365</td><td>7,385–129,400</td><td>5,608–7,983</td><td>323,016–397,376</td></tr>
+    </tfoot></table></div>
+
+    <p>Input fingerprint and result digest matched across all recorded runs.</p></div>
+    <div class="scope"><h3>Scan scope</h3>
+      <p>710 indexed files · 336 protected · 7,008,681 bytes</p>
+      <p>TypeScript 498 · JavaScript 36</p>
+      <p>1 eligible · 6 for manual review · 265 B estimated savings</p>
+      <details><summary>Revision and hashes</summary>
+      <dl class="hashes"><dt>Commit</dt><dd><code><a href="https://github.com/vuejs/core/commit/2f58b13776679d67f1de87f45e148d72ea73ef9e" title="Open commit on GitHub" target="_blank" rel="noopener noreferrer">2f58b13776679d67f1de87f45e148d72ea73ef9e <span class="out" aria-hidden="true">↗</span></a></code></dd>
+        <dt>Input fingerprint</dt><dd><code>3e964d440b586b6233a84cfd84ce5b124b230a5bdc23247fce41a77aecef6252</code></dd>
+        <dt>Result digest</dt><dd><code>fa3e8667fec48d7bfab1cefb1c66d1ff6f852cd76cb6c739fc1157a39f7047ca</code></dd>
+      </dl></details>
+    </div></div><section class="issues"><h3>2 scan warnings</h3>
+    <ul><li>packages/compiler-sfc/src/parse.ts: parser could not complete reduction analysis.</li><li>packages/runtime-dom/src/jsx.ts: parser could not complete reduction analysis.</li></ul></section><section><h3>Eligible findings</h3>
+
+    <ul class="findings"><li><code class="mint">f22164facab6</code><code>ts.unreachable-group</code>
+      <span><code><a href="https://github.com/vuejs/core/blob/2f58b13776679d67f1de87f45e148d72ea73ef9e/scripts/release.js#L92" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">scripts/release.js:92 <span class="out" aria-hidden="true">↗</span></a></code><small>isCorePackage</small></span></li></ul></section><details><summary>Example locations · 6</summary>
+    <p>Up to six findings in scanner order. Some may also appear in the eligible list.</p>
+    <ul class="findings examples"><li><code>ts.unreachable-group</code><code><a href="https://github.com/vuejs/core/blob/2f58b13776679d67f1de87f45e148d72ea73ef9e/scripts/release.js#L92" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">scripts/release.js:92 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>inventory.identical-file</code><code><a href="https://github.com/vuejs/core/blob/2f58b13776679d67f1de87f45e148d72ea73ef9e/packages/vue/src/dev.ts#L1" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/vue/src/dev.ts:1 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>duplicate.body</code><code><a href="https://github.com/vuejs/core/blob/2f58b13776679d67f1de87f45e148d72ea73ef9e/packages/vue-compat/src/index.ts#L79" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/vue-compat/src/index.ts:79 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>duplicate.body</code><code><a href="https://github.com/vuejs/core/blob/2f58b13776679d67f1de87f45e148d72ea73ef9e/packages/compiler-sfc/src/sourceMap.ts#L575" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/compiler-sfc/src/sourceMap.ts:575 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>duplicate.body</code><code><a href="https://github.com/vuejs/core/blob/2f58b13776679d67f1de87f45e148d72ea73ef9e/packages/vue/jsx-runtime/index.js#L3" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/vue/jsx-runtime/index.js:3 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>simplify.boolean-return</code><code><a href="https://github.com/vuejs/core/blob/2f58b13776679d67f1de87f45e148d72ea73ef9e/packages/compiler-sfc/src/compileScript.ts#L1334" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">packages/compiler-sfc/src/compileScript.ts:1334 <span class="out" aria-hidden="true">↗</span></a></code></li></ul></details>
+    </div></section>
+    </td></tr>
+  </tbody>
+<tbody data-project="axios/axios" data-files="535" data-wall="8373.5" data-peak="256634" data-eligible="0" data-review="3" data-warnings="1">
+    <tr class="row">
+      <th scope="row">
+        <button type="button" id="toggle-4" class="toggle" aria-controls="detail-4" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span><span class="owner">axios/</span>axios</span>
+        </button>
+        <span class="revision"><a href="https://github.com/axios/axios/commit/336118113ba94460b58e93842315e8701163ab9f" title="Open commit 336118113ba94460b58e93842315e8701163ab9f on GitHub" target="_blank" rel="noopener noreferrer">336118113 <span class="out" aria-hidden="true">↗</span></a></span>
+      </th>
+      <td class="files"><span class="mobile-label">Files</span>535<small>5.0 MiB</small></td>
+      <td class="wall"><span class="mobile-label">Wall time</span><div class="duration">
+        <svg class="bar" aria-hidden="true" viewBox="0 0 1000 8" preserveAspectRatio="none">
+          <rect width="442.679" height="8" fill="currentColor"/></svg>
+        <strong>8.3735 s</strong></div>
+        <small>6 runs · 2.727–61.987 s</small>
+      </td>
+      <td class="peak"><span class="mobile-label">Node peak</span>250.6 MiB</td>
+      <td class="eligible"><span class="mobile-label">Eligible</span><span class="zero">0</span>
+        </td>
+      <td class="review"><span class="mobile-label">Review</span><span class="">3</span></td>
+      <td class="warnings"><span class="mobile-label">Warnings</span><span class="amber">1</span></td>
+    </tr>
+    <tr class="extra" hidden id="detail-4"><td colspan="7">
+      <section role="region" aria-labelledby="toggle-4"><div class="details">
+    <div class="pair"><div><h3>Recorded samples</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Run measurements for axios/axios">
+    <table class="mini"><thead><tr><th scope="col">Run</th><th scope="col">Wall (ms)</th><th scope="col">Scanner (ms)</th><th scope="col">Node CPU (ms)</th><th scope="col">Node peak (KiB)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>61,987</td><td>58,332</td><td>3,546</td><td>176,972</td></tr><tr><th scope="row">2</th><td>10,083</td><td>7,098</td><td>3,139</td><td>243,744</td></tr><tr><th scope="row">3</th><td>11,230</td><td>8,522</td><td>2,983</td><td>264,544</td></tr><tr><th scope="row">4</th><td>6,664</td><td>5,132</td><td>3,109</td><td>248,724</td></tr><tr><th scope="row">5</th><td>3,941</td><td>2,957</td><td>2,577</td><td>269,460</td></tr><tr><th scope="row">6</th><td>2,727</td><td>2,188</td><td>2,468</td><td>272,524</td></tr></tbody><tfoot><tr><th scope="row">Median</th><td>8,373.5</td><td>6,115</td><td>3,046</td><td>256,634</td></tr>
+    <tr><th scope="row">Range</th><td>2,727–61,987</td><td>2,188–58,332</td><td>2,468–3,546</td><td>176,972–272,524</td></tr>
+    </tfoot></table></div>
+
+    <p>Input fingerprint and result digest matched across all recorded runs.</p></div>
+    <div class="scope"><h3>Scan scope</h3>
+      <p>535 indexed files · 227 protected · 5,191,350 bytes</p>
+      <p>JavaScript 259 · TypeScript 33</p>
+      <p>0 eligible · 3 for manual review · 0 B estimated savings</p>
+      <details><summary>Revision and hashes</summary>
+      <dl class="hashes"><dt>Commit</dt><dd><code><a href="https://github.com/axios/axios/commit/336118113ba94460b58e93842315e8701163ab9f" title="Open commit on GitHub" target="_blank" rel="noopener noreferrer">336118113ba94460b58e93842315e8701163ab9f <span class="out" aria-hidden="true">↗</span></a></code></dd>
+        <dt>Input fingerprint</dt><dd><code>55adf56e8fa11ef0d3f4dcd5e10b7750d3604d15ee075d591000a6b19af2b9f9</code></dd>
+        <dt>Result digest</dt><dd><code>6802e860e64f3e1493caa2d8d032e0df3e9066c597f4f86a95318b6ce1300827</code></dd>
+      </dl></details>
+    </div></div><section class="issues"><h3>1 scan warning</h3>
+    <ul><li>TypeScript skipped 1 file(s) with syntax or binding errors: docs/.vitepress/theme/index.ts</li></ul></section><details><summary>Example locations · 3</summary>
+    <p>Up to six findings in scanner order. Some may also appear in the eligible list.</p>
+    <ul class="findings examples"><li><code>duplicate.structure</code><code><a href="https://github.com/axios/axios/blob/336118113ba94460b58e93842315e8701163ab9f/lib/core/AxiosHeaders.js#L35" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">lib/core/AxiosHeaders.js:35 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>duplicate.body</code><code><a href="https://github.com/axios/axios/blob/336118113ba94460b58e93842315e8701163ab9f/lib/adapters/fetch.js#L52" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">lib/adapters/fetch.js:52 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>simplify.boolean-return</code><code><a href="https://github.com/axios/axios/blob/336118113ba94460b58e93842315e8701163ab9f/rollup.config.js#L68" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">rollup.config.js:68 <span class="out" aria-hidden="true">↗</span></a></code></li></ul></details>
+    </div></section>
+    </td></tr>
+  </tbody>
+<tbody data-project="tokio-rs/axum" data-files="504" data-wall="6278.5" data-peak="183168" data-eligible="0" data-review="65" data-warnings="1">
+    <tr class="row">
+      <th scope="row">
+        <button type="button" id="toggle-5" class="toggle" aria-controls="detail-5" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span><span class="owner">tokio-rs/</span>axum</span>
+        </button>
+        <span class="revision"><a href="https://github.com/tokio-rs/axum/commit/de3d9b5265bcf389a9e3a2763fec1b3768c56bc1" title="Open commit de3d9b5265bcf389a9e3a2763fec1b3768c56bc1 on GitHub" target="_blank" rel="noopener noreferrer">de3d9b526 <span class="out" aria-hidden="true">↗</span></a></span>
+      </th>
+      <td class="files"><span class="mobile-label">Files</span>504<small>2.0 MiB</small></td>
+      <td class="wall"><span class="mobile-label">Wall time</span><div class="duration">
+        <svg class="bar" aria-hidden="true" viewBox="0 0 1000 8" preserveAspectRatio="none">
+          <rect width="331.924" height="8" fill="currentColor"/></svg>
+        <strong>6.2785 s</strong></div>
+        <small>6 runs · 3.148–16.542 s</small>
+      </td>
+      <td class="peak"><span class="mobile-label">Node peak</span>178.9 MiB</td>
+      <td class="eligible"><span class="mobile-label">Eligible</span><span class="zero">0</span>
+        </td>
+      <td class="review"><span class="mobile-label">Review</span><span class="">65</span></td>
+      <td class="warnings"><span class="mobile-label">Warnings</span><span class="amber">1</span></td>
+    </tr>
+    <tr class="extra" hidden id="detail-5"><td colspan="7">
+      <section role="region" aria-labelledby="toggle-5"><div class="details">
+    <div class="pair"><div><h3>Recorded samples</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Run measurements for tokio-rs/axum">
+    <table class="mini"><thead><tr><th scope="col">Run</th><th scope="col">Wall (ms)</th><th scope="col">Scanner (ms)</th><th scope="col">Node CPU (ms)</th><th scope="col">Node peak (KiB)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>16,542</td><td>12,927</td><td>3,577</td><td>183,244</td></tr><tr><th scope="row">2</th><td>12,354</td><td>8,556</td><td>3,984</td><td>183,424</td></tr><tr><th scope="row">3</th><td>6,721</td><td>5,271</td><td>3,702</td><td>183,084</td></tr><tr><th scope="row">4</th><td>5,836</td><td>4,629</td><td>3,437</td><td>182,840</td></tr><tr><th scope="row">5</th><td>4,167</td><td>3,439</td><td>3,359</td><td>183,092</td></tr><tr><th scope="row">6</th><td>3,148</td><td>2,555</td><td>2,655</td><td>183,868</td></tr></tbody><tfoot><tr><th scope="row">Median</th><td>6,278.5</td><td>4,950</td><td>3,507</td><td>183,168</td></tr>
+    <tr><th scope="row">Range</th><td>3,148–16,542</td><td>2,555–12,927</td><td>2,655–3,984</td><td>182,840–183,868</td></tr>
+    </tfoot></table></div>
+
+    <p>Input fingerprint and result digest matched across all recorded runs.</p></div>
+    <div class="scope"><h3>Scan scope</h3>
+      <p>504 indexed files · 214 protected · 2,055,792 bytes</p>
+      <p>Rust 310 · JavaScript 5</p>
+      <p>0 eligible · 65 for manual review · 0 B estimated savings</p>
+      <details><summary>Revision and hashes</summary>
+      <dl class="hashes"><dt>Commit</dt><dd><code><a href="https://github.com/tokio-rs/axum/commit/de3d9b5265bcf389a9e3a2763fec1b3768c56bc1" title="Open commit on GitHub" target="_blank" rel="noopener noreferrer">de3d9b5265bcf389a9e3a2763fec1b3768c56bc1 <span class="out" aria-hidden="true">↗</span></a></code></dd>
+        <dt>Input fingerprint</dt><dd><code>465d94dbb032bf75d2e4e37001581c4be4777245fe491c07ddd092f49ff674d1</code></dd>
+        <dt>Result digest</dt><dd><code>536f51beb6f39c1efbc8c5556bc0857a5cb94ffe9b3b96a234f57345f83608c0</code></dd>
+      </dl></details>
+    </div></div><section class="issues"><h3>1 scan warning</h3>
+    <ul><li>Skipped declaration analysis for 1 unparsed file(s): axum/src/routing/mod.rs</li></ul></section><details><summary>Example locations · 6</summary>
+    <p>Up to six findings in scanner order. Some may also appear in the eligible list.</p>
+    <ul class="findings examples"><li><code>duplicate.body</code><code><a href="https://github.com/tokio-rs/axum/blob/de3d9b5265bcf389a9e3a2763fec1b3768c56bc1/examples/form/src/main.rs#L12" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">examples/form/src/main.rs:12 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>duplicate.body</code><code><a href="https://github.com/tokio-rs/axum/blob/de3d9b5265bcf389a9e3a2763fec1b3768c56bc1/axum-extra/src/extract/multipart.rs#L270" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">axum-extra/src/extract/multipart.rs:270 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>duplicate.body</code><code><a href="https://github.com/tokio-rs/axum/blob/de3d9b5265bcf389a9e3a2763fec1b3768c56bc1/axum-extra/src/extract/form.rs#L127" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">axum-extra/src/extract/form.rs:127 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>duplicate.body</code><code><a href="https://github.com/tokio-rs/axum/blob/de3d9b5265bcf389a9e3a2763fec1b3768c56bc1/axum-extra/src/extract/multipart.rs#L410" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">axum-extra/src/extract/multipart.rs:410 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>duplicate.body</code><code><a href="https://github.com/tokio-rs/axum/blob/de3d9b5265bcf389a9e3a2763fec1b3768c56bc1/axum-extra/src/extract/query.rs#L218" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">axum-extra/src/extract/query.rs:218 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>duplicate.body</code><code><a href="https://github.com/tokio-rs/axum/blob/de3d9b5265bcf389a9e3a2763fec1b3768c56bc1/axum/src/extract/multipart.rs#L330" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">axum/src/extract/multipart.rs:330 <span class="out" aria-hidden="true">↗</span></a></code></li></ul></details>
+    </div></section>
+    </td></tr>
+  </tbody>
+<tbody data-project="expressjs/express" data-files="215" data-wall="4528" data-peak="179292" data-eligible="0" data-review="0" data-warnings="0">
+    <tr class="row">
+      <th scope="row">
+        <button type="button" id="toggle-6" class="toggle" aria-controls="detail-6" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span><span class="owner">expressjs/</span>express</span>
+        </button>
+        <span class="revision"><a href="https://github.com/expressjs/express/commit/43fca52d28a422c8be48fd489cbd4f2d6152bab6" title="Open commit 43fca52d28a422c8be48fd489cbd4f2d6152bab6 on GitHub" target="_blank" rel="noopener noreferrer">43fca52d2 <span class="out" aria-hidden="true">↗</span></a></span>
+      </th>
+      <td class="files"><span class="mobile-label">Files</span>215<small>709.7 KiB</small></td>
+      <td class="wall"><span class="mobile-label">Wall time</span><div class="duration">
+        <svg class="bar" aria-hidden="true" viewBox="0 0 1000 8" preserveAspectRatio="none">
+          <rect width="239.380" height="8" fill="currentColor"/></svg>
+        <strong>4.528 s</strong></div>
+        <small>6 runs · 1.735–12.091 s</small>
+      </td>
+      <td class="peak"><span class="mobile-label">Node peak</span>175.1 MiB</td>
+      <td class="eligible"><span class="mobile-label">Eligible</span><span class="zero">0</span>
+        </td>
+      <td class="review"><span class="mobile-label">Review</span><span class="zero">0</span></td>
+      <td class="warnings"><span class="mobile-label">Warnings</span><span class="zero">0</span></td>
+    </tr>
+    <tr class="extra" hidden id="detail-6"><td colspan="7">
+      <section role="region" aria-labelledby="toggle-6"><div class="details">
+    <div class="pair"><div><h3>Recorded samples</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Run measurements for expressjs/express">
+    <table class="mini"><thead><tr><th scope="col">Run</th><th scope="col">Wall (ms)</th><th scope="col">Scanner (ms)</th><th scope="col">Node CPU (ms)</th><th scope="col">Node peak (KiB)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>5,413</td><td>3,655</td><td>2,234</td><td>175,256</td></tr><tr><th scope="row">2</th><td>12,091</td><td>8,140</td><td>2,202</td><td>175,060</td></tr><tr><th scope="row">3</th><td>7,328</td><td>5,118</td><td>2,061</td><td>182,088</td></tr><tr><th scope="row">4</th><td>3,643</td><td>2,469</td><td>1,296</td><td>176,496</td></tr><tr><th scope="row">5</th><td>1,847</td><td>1,054</td><td>1,296</td><td>183,260</td></tr><tr><th scope="row">6</th><td>1,735</td><td>1,065</td><td>1,515</td><td>183,636</td></tr></tbody><tfoot><tr><th scope="row">Median</th><td>4,528</td><td>3,062</td><td>1,788</td><td>179,292</td></tr>
+    <tr><th scope="row">Range</th><td>1,735–12,091</td><td>1,054–8,140</td><td>1,296–2,234</td><td>175,060–183,636</td></tr>
+    </tfoot></table></div>
+
+    <p>Input fingerprint and result digest matched across all recorded runs.</p></div>
+    <div class="scope"><h3>Scan scope</h3>
+      <p>215 indexed files · 122 protected · 726,710 bytes</p>
+      <p>JavaScript 142</p>
+      <p>0 eligible · 0 for manual review · 0 B estimated savings</p>
+      <details><summary>Revision and hashes</summary>
+      <dl class="hashes"><dt>Commit</dt><dd><code><a href="https://github.com/expressjs/express/commit/43fca52d28a422c8be48fd489cbd4f2d6152bab6" title="Open commit on GitHub" target="_blank" rel="noopener noreferrer">43fca52d28a422c8be48fd489cbd4f2d6152bab6 <span class="out" aria-hidden="true">↗</span></a></code></dd>
+        <dt>Input fingerprint</dt><dd><code>cbb5841d7946fe96f9946765765541822dd3707848b65e77ac8cc1523d558511</code></dd>
+        <dt>Result digest</dt><dd><code>bdb2972cbab45051867417141e9750ab9dbbbd9268b68ff8fc11591dced93b95</code></dd>
+      </dl></details>
+    </div></div>
+    </div></section>
+    </td></tr>
+  </tbody>
+<tbody data-project="developit/mitt" data-files="13" data-wall="3394.5" data-peak="111946" data-eligible="0" data-review="0" data-warnings="0">
+    <tr class="row">
+      <th scope="row">
+        <button type="button" id="toggle-7" class="toggle" aria-controls="detail-7" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span><span class="owner">developit/</span>mitt</span>
+        </button>
+        <span class="revision"><a href="https://github.com/developit/mitt/commit/6b41670516ed8e8b738612f60491995470aa63b3" title="Open commit 6b41670516ed8e8b738612f60491995470aa63b3 on GitHub" target="_blank" rel="noopener noreferrer">6b4167051 <span class="out" aria-hidden="true">↗</span></a></span>
+      </th>
+      <td class="files"><span class="mobile-label">Files</span>13<small>23.6 KiB</small></td>
+      <td class="wall"><span class="mobile-label">Wall time</span><div class="duration">
+        <svg class="bar" aria-hidden="true" viewBox="0 0 1000 8" preserveAspectRatio="none">
+          <rect width="179.456" height="8" fill="currentColor"/></svg>
+        <strong>3.3945 s</strong></div>
+        <small>6 runs · 0.994–6.722 s</small>
+      </td>
+      <td class="peak"><span class="mobile-label">Node peak</span>109.3 MiB</td>
+      <td class="eligible"><span class="mobile-label">Eligible</span><span class="zero">0</span>
+        </td>
+      <td class="review"><span class="mobile-label">Review</span><span class="zero">0</span></td>
+      <td class="warnings"><span class="mobile-label">Warnings</span><span class="zero">0</span></td>
+    </tr>
+    <tr class="extra" hidden id="detail-7"><td colspan="7">
+      <section role="region" aria-labelledby="toggle-7"><div class="details">
+    <div class="pair"><div><h3>Recorded samples</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Run measurements for developit/mitt">
+    <table class="mini"><thead><tr><th scope="col">Run</th><th scope="col">Wall (ms)</th><th scope="col">Scanner (ms)</th><th scope="col">Node CPU (ms)</th><th scope="col">Node peak (KiB)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>6,722</td><td>4,330</td><td>1,406</td><td>111,028</td></tr><tr><th scope="row">2</th><td>6,091</td><td>3,269</td><td>1,483</td><td>111,204</td></tr><tr><th scope="row">3</th><td>5,138</td><td>2,338</td><td>1,358</td><td>110,000</td></tr><tr><th scope="row">4</th><td>1,651</td><td>371</td><td>781</td><td>113,832</td></tr><tr><th scope="row">5</th><td>1,402</td><td>604</td><td>1,030</td><td>112,688</td></tr><tr><th scope="row">6</th><td>994</td><td>437</td><td>811</td><td>112,924</td></tr></tbody><tfoot><tr><th scope="row">Median</th><td>3,394.5</td><td>1,471</td><td>1,194</td><td>111,946</td></tr>
+    <tr><th scope="row">Range</th><td>994–6,722</td><td>371–4,330</td><td>781–1,483</td><td>110,000–113,832</td></tr>
+    </tfoot></table></div>
+
+    <p>Input fingerprint and result digest matched across all recorded runs.</p></div>
+    <div class="scope"><h3>Scan scope</h3>
+      <p>13 indexed files · 7 protected · 24,116 bytes</p>
+      <p>TypeScript 3</p>
+      <p>0 eligible · 0 for manual review · 0 B estimated savings</p>
+      <details><summary>Revision and hashes</summary>
+      <dl class="hashes"><dt>Commit</dt><dd><code><a href="https://github.com/developit/mitt/commit/6b41670516ed8e8b738612f60491995470aa63b3" title="Open commit on GitHub" target="_blank" rel="noopener noreferrer">6b41670516ed8e8b738612f60491995470aa63b3 <span class="out" aria-hidden="true">↗</span></a></code></dd>
+        <dt>Input fingerprint</dt><dd><code>346b87c041174cbb7ce14ef5c7852c2a4e800c8abd16294056a8a4def038a3e6</code></dd>
+        <dt>Result digest</dt><dd><code>c7f02520bdc69b31b5710f47813c672d875dd7dc9a3bbb02125dd0fc7a533831</code></dd>
+      </dl></details>
+    </div></div>
+    </div></section>
+    </td></tr>
+  </tbody>
+<tbody data-project="psf/requests" data-files="123" data-wall="3202.5" data-peak="107282" data-eligible="0" data-review="31" data-warnings="0">
+    <tr class="row">
+      <th scope="row">
+        <button type="button" id="toggle-8" class="toggle" aria-controls="detail-8" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span><span class="owner">psf/</span>requests</span>
+        </button>
+        <span class="revision"><a href="https://github.com/psf/requests/commit/76dfda3dbbe33933fa68700320ad889a3b97aa6a" title="Open commit 76dfda3dbbe33933fa68700320ad889a3b97aa6a on GitHub" target="_blank" rel="noopener noreferrer">76dfda3db <span class="out" aria-hidden="true">↗</span></a></span>
+      </th>
+      <td class="files"><span class="mobile-label">Files</span>123<small>4.2 MiB</small></td>
+      <td class="wall"><span class="mobile-label">Wall time</span><div class="duration">
+        <svg class="bar" aria-hidden="true" viewBox="0 0 1000 8" preserveAspectRatio="none">
+          <rect width="169.306" height="8" fill="currentColor"/></svg>
+        <strong>3.2025 s</strong></div>
+        <small>6 runs · 1.097–5.135 s</small>
+      </td>
+      <td class="peak"><span class="mobile-label">Node peak</span>104.8 MiB</td>
+      <td class="eligible"><span class="mobile-label">Eligible</span><span class="zero">0</span>
+        </td>
+      <td class="review"><span class="mobile-label">Review</span><span class="">31</span></td>
+      <td class="warnings"><span class="mobile-label">Warnings</span><span class="zero">0</span></td>
+    </tr>
+    <tr class="extra" hidden id="detail-8"><td colspan="7">
+      <section role="region" aria-labelledby="toggle-8"><div class="details">
+    <div class="pair"><div><h3>Recorded samples</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Run measurements for psf/requests">
+    <table class="mini"><thead><tr><th scope="col">Run</th><th scope="col">Wall (ms)</th><th scope="col">Scanner (ms)</th><th scope="col">Node CPU (ms)</th><th scope="col">Node peak (KiB)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>3,951</td><td>2,217</td><td>1,655</td><td>107,104</td></tr><tr><th scope="row">2</th><td>5,135</td><td>2,380</td><td>1,796</td><td>107,240</td></tr><tr><th scope="row">3</th><td>4,381</td><td>1,720</td><td>1,968</td><td>107,036</td></tr><tr><th scope="row">4</th><td>2,454</td><td>1,010</td><td>1,358</td><td>107,544</td></tr><tr><th scope="row">5</th><td>1,736</td><td>899</td><td>1,390</td><td>107,784</td></tr><tr><th scope="row">6</th><td>1,097</td><td>628</td><td>1,186</td><td>107,324</td></tr></tbody><tfoot><tr><th scope="row">Median</th><td>3,202.5</td><td>1,365</td><td>1,522.5</td><td>107,282</td></tr>
+    <tr><th scope="row">Range</th><td>1,097–5,135</td><td>628–2,380</td><td>1,186–1,968</td><td>107,036–107,784</td></tr>
+    </tfoot></table></div>
+
+    <p>Input fingerprint and result digest matched across all recorded runs.</p></div>
+    <div class="scope"><h3>Scan scope</h3>
+      <p>123 indexed files · 60 protected · 4,436,724 bytes</p>
+      <p>Python 37</p>
+      <p>0 eligible · 31 for manual review · 0 B estimated savings</p>
+      <details><summary>Revision and hashes</summary>
+      <dl class="hashes"><dt>Commit</dt><dd><code><a href="https://github.com/psf/requests/commit/76dfda3dbbe33933fa68700320ad889a3b97aa6a" title="Open commit on GitHub" target="_blank" rel="noopener noreferrer">76dfda3dbbe33933fa68700320ad889a3b97aa6a <span class="out" aria-hidden="true">↗</span></a></code></dd>
+        <dt>Input fingerprint</dt><dd><code>114ca5e88ffe220aba71a968df79961d4e296f6512f7d6be35e7045ab634704e</code></dd>
+        <dt>Result digest</dt><dd><code>b0d2f426813ce310a63085b0985d4d424931438a4b4822a63f37b9811cdee002</code></dd>
+      </dl></details>
+    </div></div><details><summary>Example locations · 6</summary>
+    <p>Up to six findings in scanner order. Some may also appear in the eligible list.</p>
+    <ul class="findings examples"><li><code>python.unreferenced-method</code><code><a href="https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/adapters.py#L512" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">src/requests/adapters.py:512 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>python.unreferenced-function</code><code><a href="https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/utils.py#L633" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">src/requests/utils.py:633 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>python.unreferenced-function</code><code><a href="https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/utils.py#L408" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">src/requests/utils.py:408 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>python.unreferenced-method</code><code><a href="https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/cookies.py#L401" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">src/requests/cookies.py:401 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>python.unreferenced-function</code><code><a href="https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/utils.py#L341" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">src/requests/utils.py:341 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>python.unreferenced-method</code><code><a href="https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/cookies.py#L60" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">src/requests/cookies.py:60 <span class="out" aria-hidden="true">↗</span></a></code></li></ul></details>
+    </div></section>
+    </td></tr>
+  </tbody>
+<tbody data-project="pallets/flask" data-files="235" data-wall="2723" data-peak="161904" data-eligible="0" data-review="11" data-warnings="0">
+    <tr class="row">
+      <th scope="row">
+        <button type="button" id="toggle-9" class="toggle" aria-controls="detail-9" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span><span class="owner">pallets/</span>flask</span>
+        </button>
+        <span class="revision"><a href="https://github.com/pallets/flask/commit/49943b5a94413a530761350f04e896f76e8d620e" title="Open commit 49943b5a94413a530761350f04e896f76e8d620e on GitHub" target="_blank" rel="noopener noreferrer">49943b5a9 <span class="out" aria-hidden="true">↗</span></a></span>
+      </th>
+      <td class="files"><span class="mobile-label">Files</span>235<small>1.7 MiB</small></td>
+      <td class="wall"><span class="mobile-label">Wall time</span><div class="duration">
+        <svg class="bar" aria-hidden="true" viewBox="0 0 1000 8" preserveAspectRatio="none">
+          <rect width="143.956" height="8" fill="currentColor"/></svg>
+        <strong>2.723 s</strong></div>
+        <small>6 runs · 1.476–5.364 s</small>
+      </td>
+      <td class="peak"><span class="mobile-label">Node peak</span>158.1 MiB</td>
+      <td class="eligible"><span class="mobile-label">Eligible</span><span class="zero">0</span>
+        </td>
+      <td class="review"><span class="mobile-label">Review</span><span class="">11</span></td>
+      <td class="warnings"><span class="mobile-label">Warnings</span><span class="zero">0</span></td>
+    </tr>
+    <tr class="extra" hidden id="detail-9"><td colspan="7">
+      <section role="region" aria-labelledby="toggle-9"><div class="details">
+    <div class="pair"><div><h3>Recorded samples</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Run measurements for pallets/flask">
+    <table class="mini"><thead><tr><th scope="col">Run</th><th scope="col">Wall (ms)</th><th scope="col">Scanner (ms)</th><th scope="col">Node CPU (ms)</th><th scope="col">Node peak (KiB)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>5,324</td><td>2,365</td><td>2,217</td><td>161,884</td></tr><tr><th scope="row">2</th><td>5,364</td><td>2,328</td><td>2,156</td><td>161,316</td></tr><tr><th scope="row">3</th><td>2,922</td><td>2,049</td><td>1,968</td><td>161,924</td></tr><tr><th scope="row">4</th><td>2,524</td><td>1,578</td><td>1,843</td><td>152,212</td></tr><tr><th scope="row">5</th><td>1,679</td><td>1,001</td><td>2,078</td><td>163,200</td></tr><tr><th scope="row">6</th><td>1,476</td><td>799</td><td>1,593</td><td>164,320</td></tr></tbody><tfoot><tr><th scope="row">Median</th><td>2,723</td><td>1,813.5</td><td>2,023</td><td>161,904</td></tr>
+    <tr><th scope="row">Range</th><td>1,476–5,364</td><td>799–2,365</td><td>1,593–2,217</td><td>152,212–164,320</td></tr>
+    </tfoot></table></div>
+
+    <p>Input fingerprint and result digest matched across all recorded runs.</p></div>
+    <div class="scope"><h3>Scan scope</h3>
+      <p>235 indexed files · 86 protected · 1,787,460 bytes</p>
+      <p>Python 83 · Shell 1</p>
+      <p>0 eligible · 11 for manual review · 0 B estimated savings</p>
+      <details><summary>Revision and hashes</summary>
+      <dl class="hashes"><dt>Commit</dt><dd><code><a href="https://github.com/pallets/flask/commit/49943b5a94413a530761350f04e896f76e8d620e" title="Open commit on GitHub" target="_blank" rel="noopener noreferrer">49943b5a94413a530761350f04e896f76e8d620e <span class="out" aria-hidden="true">↗</span></a></code></dd>
+        <dt>Input fingerprint</dt><dd><code>b5de3b8dd74a19013f78954aa4783d16b17f66f333a89caa26668957546278be</code></dd>
+        <dt>Result digest</dt><dd><code>cb3c9f8a2186fe97eba11cbad5d2078a59743c38dace52b25bab449cae2a5294</code></dd>
+      </dl></details>
+    </div></div><details><summary>Example locations · 6</summary>
+    <p>Up to six findings in scanner order. Some may also appear in the eligible list.</p>
+    <ul class="findings examples"><li><code>python.unreferenced-method</code><code><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/cli.py#L609" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">src/flask/cli.py:609 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>python.unreferenced-method</code><code><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/cli.py#L636" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">src/flask/cli.py:636 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>python.unreferenced-method</code><code><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/app.py#L445" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">src/flask/app.py:445 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>duplicate.body</code><code><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/app.py#L390" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">src/flask/app.py:390 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>python.unreferenced-method</code><code><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/cli.py#L678" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">src/flask/cli.py:678 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>python.unreferenced-method</code><code><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/wrappers.py#L197" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">src/flask/wrappers.py:197 <span class="out" aria-hidden="true">↗</span></a></code></li></ul></details>
+    </div></section>
+    </td></tr>
+  </tbody>
+<tbody data-project="ai/nanoid" data-files="46" data-wall="2541.5" data-peak="164738" data-eligible="0" data-review="2" data-warnings="0">
+    <tr class="row">
+      <th scope="row">
+        <button type="button" id="toggle-10" class="toggle" aria-controls="detail-10" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span><span class="owner">ai/</span>nanoid</span>
+        </button>
+        <span class="revision"><a href="https://github.com/ai/nanoid/commit/194748e3074ecf4252bde95afabf28141b83aade" title="Open commit 194748e3074ecf4252bde95afabf28141b83aade on GitHub" target="_blank" rel="noopener noreferrer">194748e30 <span class="out" aria-hidden="true">↗</span></a></span>
+      </th>
+      <td class="files"><span class="mobile-label">Files</span>46<small>229.8 KiB</small></td>
+      <td class="wall"><span class="mobile-label">Wall time</span><div class="duration">
+        <svg class="bar" aria-hidden="true" viewBox="0 0 1000 8" preserveAspectRatio="none">
+          <rect width="134.361" height="8" fill="currentColor"/></svg>
+        <strong>2.5415 s</strong></div>
+        <small>6 runs · 1.242–4.842 s</small>
+      </td>
+      <td class="peak"><span class="mobile-label">Node peak</span>160.9 MiB</td>
+      <td class="eligible"><span class="mobile-label">Eligible</span><span class="zero">0</span>
+        </td>
+      <td class="review"><span class="mobile-label">Review</span><span class="">2</span></td>
+      <td class="warnings"><span class="mobile-label">Warnings</span><span class="zero">0</span></td>
+    </tr>
+    <tr class="extra" hidden id="detail-10"><td colspan="7">
+      <section role="region" aria-labelledby="toggle-10"><div class="details">
+    <div class="pair"><div><h3>Recorded samples</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Run measurements for ai/nanoid">
+    <table class="mini"><thead><tr><th scope="col">Run</th><th scope="col">Wall (ms)</th><th scope="col">Scanner (ms)</th><th scope="col">Node CPU (ms)</th><th scope="col">Node peak (KiB)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>4,842</td><td>2,226</td><td>1,312</td><td>165,628</td></tr><tr><th scope="row">2</th><td>3,583</td><td>1,688</td><td>1,656</td><td>169,676</td></tr><tr><th scope="row">3</th><td>3,031</td><td>1,315</td><td>1,374</td><td>159,180</td></tr><tr><th scope="row">4</th><td>2,052</td><td>948</td><td>1,265</td><td>163,848</td></tr><tr><th scope="row">5</th><td>1,798</td><td>873</td><td>1,046</td><td>172,492</td></tr><tr><th scope="row">6</th><td>1,242</td><td>599</td><td>1,062</td><td>151,012</td></tr></tbody><tfoot><tr><th scope="row">Median</th><td>2,541.5</td><td>1,131.5</td><td>1,288.5</td><td>164,738</td></tr>
+    <tr><th scope="row">Range</th><td>1,242–4,842</td><td>599–2,226</td><td>1,046–1,656</td><td>151,012–172,492</td></tr>
+    </tfoot></table></div>
+
+    <p>Input fingerprint and result digest matched across all recorded runs.</p></div>
+    <div class="scope"><h3>Scan scope</h3>
+      <p>46 indexed files · 20 protected · 235,332 bytes</p>
+      <p>JavaScript 16 · TypeScript 4</p>
+      <p>0 eligible · 2 for manual review · 0 B estimated savings</p>
+      <details><summary>Revision and hashes</summary>
+      <dl class="hashes"><dt>Commit</dt><dd><code><a href="https://github.com/ai/nanoid/commit/194748e3074ecf4252bde95afabf28141b83aade" title="Open commit on GitHub" target="_blank" rel="noopener noreferrer">194748e3074ecf4252bde95afabf28141b83aade <span class="out" aria-hidden="true">↗</span></a></code></dd>
+        <dt>Input fingerprint</dt><dd><code>7feb98f560f28a259d3e2ba2c51dbb867f24d41313560b52edd39396a446166f</code></dd>
+        <dt>Result digest</dt><dd><code>e486d0789bec3593af04ec8184b37b0ec9724e8552257065a11bd680de523097</code></dd>
+      </dl></details>
+    </div></div><details><summary>Example locations · 2</summary>
+    <p>Up to six findings in scanner order. Some may also appear in the eligible list.</p>
+    <ul class="findings examples"><li><code>duplicate.structure</code><code><a href="https://github.com/ai/nanoid/blob/194748e3074ecf4252bde95afabf28141b83aade/index.browser.js#L12" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">index.browser.js:12 <span class="out" aria-hidden="true">↗</span></a></code></li><li><code>ts.unreferenced-module</code><code><a href="https://github.com/ai/nanoid/blob/194748e3074ecf4252bde95afabf28141b83aade/.prettierrc.js#L1" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">.prettierrc.js:1 <span class="out" aria-hidden="true">↗</span></a></code></li></ul></details>
+    </div></section>
+    </td></tr>
+  </tbody>
+<tbody data-project="gin-gonic/gin" data-files="134" data-wall="2228.5" data-peak="105298" data-eligible="0" data-review="1" data-warnings="0">
+    <tr class="row">
+      <th scope="row">
+        <button type="button" id="toggle-11" class="toggle" aria-controls="detail-11" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span><span class="owner">gin-gonic/</span>gin</span>
+        </button>
+        <span class="revision"><a href="https://github.com/gin-gonic/gin/commit/27797b1555615c36e807deaa7fe0b8623475c425" title="Open commit 27797b1555615c36e807deaa7fe0b8623475c425 on GitHub" target="_blank" rel="noopener noreferrer">27797b155 <span class="out" aria-hidden="true">↗</span></a></span>
+      </th>
+      <td class="files"><span class="mobile-label">Files</span>134<small>911.8 KiB</small></td>
+      <td class="wall"><span class="mobile-label">Wall time</span><div class="duration">
+        <svg class="bar" aria-hidden="true" viewBox="0 0 1000 8" preserveAspectRatio="none">
+          <rect width="117.813" height="8" fill="currentColor"/></svg>
+        <strong>2.2285 s</strong></div>
+        <small>6 runs · 0.945–4.529 s</small>
+      </td>
+      <td class="peak"><span class="mobile-label">Node peak</span>102.8 MiB</td>
+      <td class="eligible"><span class="mobile-label">Eligible</span><span class="zero">0</span>
+        </td>
+      <td class="review"><span class="mobile-label">Review</span><span class="">1</span></td>
+      <td class="warnings"><span class="mobile-label">Warnings</span><span class="zero">0</span></td>
+    </tr>
+    <tr class="extra" hidden id="detail-11"><td colspan="7">
+      <section role="region" aria-labelledby="toggle-11"><div class="details">
+    <div class="pair"><div><h3>Recorded samples</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Run measurements for gin-gonic/gin">
+    <table class="mini"><thead><tr><th scope="col">Run</th><th scope="col">Wall (ms)</th><th scope="col">Scanner (ms)</th><th scope="col">Node CPU (ms)</th><th scope="col">Node peak (KiB)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>4,529</td><td>1,393</td><td>1,405</td><td>105,100</td></tr><tr><th scope="row">2</th><td>3,590</td><td>2,020</td><td>1,592</td><td>103,500</td></tr><tr><th scope="row">3</th><td>1,891</td><td>927</td><td>1,530</td><td>105,496</td></tr><tr><th scope="row">4</th><td>2,566</td><td>995</td><td>1,484</td><td>105,060</td></tr><tr><th scope="row">5</th><td>1,576</td><td>785</td><td>1,359</td><td>106,996</td></tr><tr><th scope="row">6</th><td>945</td><td>496</td><td>1,202</td><td>106,316</td></tr></tbody><tfoot><tr><th scope="row">Median</th><td>2,228.5</td><td>961</td><td>1,444.5</td><td>105,298</td></tr>
+    <tr><th scope="row">Range</th><td>945–4,529</td><td>496–2,020</td><td>1,202–1,592</td><td>103,500–106,996</td></tr>
+    </tfoot></table></div>
+
+    <p>Input fingerprint and result digest matched across all recorded runs.</p></div>
+    <div class="scope"><h3>Scan scope</h3>
+      <p>134 indexed files · 64 protected · 933,675 bytes</p>
+      <p>Go 105</p>
+      <p>0 eligible · 1 for manual review · 0 B estimated savings</p>
+      <details><summary>Revision and hashes</summary>
+      <dl class="hashes"><dt>Commit</dt><dd><code><a href="https://github.com/gin-gonic/gin/commit/27797b1555615c36e807deaa7fe0b8623475c425" title="Open commit on GitHub" target="_blank" rel="noopener noreferrer">27797b1555615c36e807deaa7fe0b8623475c425 <span class="out" aria-hidden="true">↗</span></a></code></dd>
+        <dt>Input fingerprint</dt><dd><code>7616557dcd5887c3974a1de1129893274579537b1ef0e64d5da8a25cdef4f784</code></dd>
+        <dt>Result digest</dt><dd><code>677f5a74fc2f5e4b154e93b3220465926003e679119ffbd26771861d70ae4c29</code></dd>
+      </dl></details>
+    </div></div><details><summary>Example locations · 1</summary>
+    <p>Up to six findings in scanner order. Some may also appear in the eligible list.</p>
+    <ul class="findings examples"><li><code>duplicate.body</code><code><a href="https://github.com/gin-gonic/gin/blob/27797b1555615c36e807deaa7fe0b8623475c425/binding/binding.go#L122" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">binding/binding.go:122 <span class="out" aria-hidden="true">↗</span></a></code></li></ul></details>
+    </div></section>
+    </td></tr>
+  </tbody>
+<tbody data-project="more-itertools/more-itertools" data-files="40" data-wall="2094" data-peak="105678" data-eligible="0" data-review="1" data-warnings="0">
+    <tr class="row">
+      <th scope="row">
+        <button type="button" id="toggle-12" class="toggle" aria-controls="detail-12" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span><span class="owner">more-itertools/</span>more-itertools</span>
+        </button>
+        <span class="revision"><a href="https://github.com/more-itertools/more-itertools/commit/dee080e17b6f9130c3e381f49578caa258e08a36" title="Open commit dee080e17b6f9130c3e381f49578caa258e08a36 on GitHub" target="_blank" rel="noopener noreferrer">dee080e17 <span class="out" aria-hidden="true">↗</span></a></span>
+      </th>
+      <td class="files"><span class="mobile-label">Files</span>40<small>722.8 KiB</small></td>
+      <td class="wall"><span class="mobile-label">Wall time</span><div class="duration">
+        <svg class="bar" aria-hidden="true" viewBox="0 0 1000 8" preserveAspectRatio="none">
+          <rect width="110.703" height="8" fill="currentColor"/></svg>
+        <strong>2.094 s</strong></div>
+        <small>6 runs · 1.014–6.846 s</small>
+      </td>
+      <td class="peak"><span class="mobile-label">Node peak</span>103.2 MiB</td>
+      <td class="eligible"><span class="mobile-label">Eligible</span><span class="zero">0</span>
+        </td>
+      <td class="review"><span class="mobile-label">Review</span><span class="">1</span></td>
+      <td class="warnings"><span class="mobile-label">Warnings</span><span class="zero">0</span></td>
+    </tr>
+    <tr class="extra" hidden id="detail-12"><td colspan="7">
+      <section role="region" aria-labelledby="toggle-12"><div class="details">
+    <div class="pair"><div><h3>Recorded samples</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Run measurements for more-itertools/more-itertools">
+    <table class="mini"><thead><tr><th scope="col">Run</th><th scope="col">Wall (ms)</th><th scope="col">Scanner (ms)</th><th scope="col">Node CPU (ms)</th><th scope="col">Node peak (KiB)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>6,846</td><td>2,317</td><td>1,467</td><td>105,612</td></tr><tr><th scope="row">2</th><td>3,528</td><td>1,446</td><td>1,562</td><td>105,744</td></tr><tr><th scope="row">3</th><td>2,354</td><td>758</td><td>1,483</td><td>105,184</td></tr><tr><th scope="row">4</th><td>1,265</td><td>523</td><td>1,281</td><td>105,744</td></tr><tr><th scope="row">5</th><td>1,834</td><td>806</td><td>1,312</td><td>106,000</td></tr><tr><th scope="row">6</th><td>1,014</td><td>447</td><td>1,186</td><td>105,444</td></tr></tbody><tfoot><tr><th scope="row">Median</th><td>2,094</td><td>782</td><td>1,389.5</td><td>105,678</td></tr>
+    <tr><th scope="row">Range</th><td>1,014–6,846</td><td>447–2,317</td><td>1,186–1,562</td><td>105,184–106,000</td></tr>
+    </tfoot></table></div>
+
+    <p>Input fingerprint and result digest matched across all recorded runs.</p></div>
+    <div class="scope"><h3>Scan scope</h3>
+      <p>40 indexed files · 10 protected · 740,097 bytes</p>
+      <p>Python 10</p>
+      <p>0 eligible · 1 for manual review · 0 B estimated savings</p>
+      <details><summary>Revision and hashes</summary>
+      <dl class="hashes"><dt>Commit</dt><dd><code><a href="https://github.com/more-itertools/more-itertools/commit/dee080e17b6f9130c3e381f49578caa258e08a36" title="Open commit on GitHub" target="_blank" rel="noopener noreferrer">dee080e17b6f9130c3e381f49578caa258e08a36 <span class="out" aria-hidden="true">↗</span></a></code></dd>
+        <dt>Input fingerprint</dt><dd><code>10814cec148f9461ec8992213b515164695ac1ae9e4b8fe484e7f3c585b22a95</code></dd>
+        <dt>Result digest</dt><dd><code>c7b7495503d5b79f9e0655352fe0b11e8ae71678ab0f967d6416c75bdd9a571f</code></dd>
+      </dl></details>
+    </div></div><details><summary>Example locations · 1</summary>
+    <p>Up to six findings in scanner order. Some may also appear in the eligible list.</p>
+    <ul class="findings examples"><li><code>duplicate.body</code><code><a href="https://github.com/more-itertools/more-itertools/blob/dee080e17b6f9130c3e381f49578caa258e08a36/more_itertools/more.py#L388" title="Open this location at the scanned commit" target="_blank" rel="noopener noreferrer">more_itertools/more.py:388 <span class="out" aria-hidden="true">↗</span></a></code></li></ul></details>
+    </div></section>
+    </td></tr>
+  </tbody>
+<tbody data-project="google/uuid" data-files="33" data-wall="1051" data-peak="104074" data-eligible="0" data-review="0" data-warnings="0">
+    <tr class="row">
+      <th scope="row">
+        <button type="button" id="toggle-13" class="toggle" aria-controls="detail-13" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span><span class="owner">google/</span>uuid</span>
+        </button>
+        <span class="revision"><a href="https://github.com/google/uuid/commit/2d3c2a9cc518326daf99a383f07c4d3c44317e4d" title="Open commit 2d3c2a9cc518326daf99a383f07c4d3c44317e4d on GitHub" target="_blank" rel="noopener noreferrer">2d3c2a9cc <span class="out" aria-hidden="true">↗</span></a></span>
+      </th>
+      <td class="files"><span class="mobile-label">Files</span>33<small>84.8 KiB</small></td>
+      <td class="wall"><span class="mobile-label">Wall time</span><div class="duration">
+        <svg class="bar" aria-hidden="true" viewBox="0 0 1000 8" preserveAspectRatio="none">
+          <rect width="55.563" height="8" fill="currentColor"/></svg>
+        <strong>1.051 s</strong></div>
+        <small>6 runs · 0.643–4.685 s</small>
+      </td>
+      <td class="peak"><span class="mobile-label">Node peak</span>101.6 MiB</td>
+      <td class="eligible"><span class="mobile-label">Eligible</span><span class="zero">0</span>
+        </td>
+      <td class="review"><span class="mobile-label">Review</span><span class="zero">0</span></td>
+      <td class="warnings"><span class="mobile-label">Warnings</span><span class="zero">0</span></td>
+    </tr>
+    <tr class="extra" hidden id="detail-13"><td colspan="7">
+      <section role="region" aria-labelledby="toggle-13"><div class="details">
+    <div class="pair"><div><h3>Recorded samples</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Run measurements for google/uuid">
+    <table class="mini"><thead><tr><th scope="col">Run</th><th scope="col">Wall (ms)</th><th scope="col">Scanner (ms)</th><th scope="col">Node CPU (ms)</th><th scope="col">Node peak (KiB)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>4,685</td><td>978</td><td>1,124</td><td>102,660</td></tr><tr><th scope="row">2</th><td>1,037</td><td>407</td><td>765</td><td>103,948</td></tr><tr><th scope="row">3</th><td>1,872</td><td>417</td><td>983</td><td>101,812</td></tr><tr><th scope="row">4</th><td>735</td><td>339</td><td>749</td><td>104,976</td></tr><tr><th scope="row">5</th><td>1,065</td><td>277</td><td>953</td><td>104,544</td></tr><tr><th scope="row">6</th><td>643</td><td>195</td><td>765</td><td>104,200</td></tr></tbody><tfoot><tr><th scope="row">Median</th><td>1,051</td><td>373</td><td>859</td><td>104,074</td></tr>
+    <tr><th scope="row">Range</th><td>643–4,685</td><td>195–978</td><td>749–1,124</td><td>101,812–104,976</td></tr>
+    </tfoot></table></div>
+
+    <p>Input fingerprint and result digest matched across all recorded runs.</p></div>
+    <div class="scope"><h3>Scan scope</h3>
+      <p>33 indexed files · 13 protected · 86,837 bytes</p>
+      <p>Go 23</p>
+      <p>0 eligible · 0 for manual review · 0 B estimated savings</p>
+      <details><summary>Revision and hashes</summary>
+      <dl class="hashes"><dt>Commit</dt><dd><code><a href="https://github.com/google/uuid/commit/2d3c2a9cc518326daf99a383f07c4d3c44317e4d" title="Open commit on GitHub" target="_blank" rel="noopener noreferrer">2d3c2a9cc518326daf99a383f07c4d3c44317e4d <span class="out" aria-hidden="true">↗</span></a></code></dd>
+        <dt>Input fingerprint</dt><dd><code>304e9ad7319bc3611e8e9effe16ad2fff7448efcb025de9e8ebaaa45ed73a7fa</code></dd>
+        <dt>Result digest</dt><dd><code>141df378bfd3b9cd685ef93ece5ce84e5c0107f6ebf7ef11abbfd551abd7ffec</code></dd>
+      </dl></details>
+    </div></div>
+    </div></section>
+    </td></tr>
+  </tbody>
+    </table>
+    <p id="empty" hidden>No repositories match these filters.</p>
+  </section>
+  <section id="method" aria-labelledby="method-title">
+    <h2 id="method-title">Method &amp; limits</h2>
+    <div class="notes">
+      <section><h3>What was measured</h3>
+        <p>Each run started a fresh Node process for a static scan of a clean checkout at the linked commit. Wall time includes Node startup and shutdown. Scanner time covers the scan itself. The harness did not flush the operating system file cache.</p>
+        <p>Windows ran on a shared machine under heavy concurrent load. Timing varies with machine contention. Intel(R) Core(TM) i5-10500 CPU @ 3.10GHz · Node v26.15.1 · Windows x64</p>
+      </section>
+      <section><h3>Reading the table</h3>
+        <p>Times and peak memory show medians. Ranges span the lowest and highest recorded values. Bars use a fixed scale from zero to the longest median across all repositories. Open a row for individual runs.</p>
+        <p>Node peak is the process maximum resident memory from <code>maxRSS</code>. It excludes the separate native TypeScript process. Node CPU adds user and system CPU time for the Node process.</p>
+      </section>
+      <section><h3>Interpreting findings</h3>
+        <p>The harness stops if a repeated scan changes either the input fingerprint or the result digest covering the summary, findings and warnings. Repeat checks require at least two samples.</p>
+        <p>Counts include each repository once. Eligible edits exclude overlaps. Manual review findings require inspection, and warnings may indicate incomplete coverage. No project tests ran. These counts cannot establish precision or verified savings.</p>
+      </section>
+    </div>
+  </section>
+  <footer><span>Shrink Anything v1.0.0</span><span class="date">Updated 2026-12-26 15:19 UTC</span><a href="#top">Back to top ↑</a></footer>
+</main>
+<script>(function interactions() {
+  const byId = (id) => document.getElementById(id)
+  const table = byId('projects')
+  const groups = Array.from(table.tBodies)
+  const query = byId('query')
+  const scope = byId('filter')
+  const sortBy = byId('mobile-sort')
+  const buttons = Array.from(table.tHead.querySelectorAll('button'))
+  const status = byId('status')
+  let order = 'wall-desc'
+  function toggle(group, open) {
+    group.querySelector('.toggle').setAttribute('aria-expanded', String(open))
+    group.rows[1].hidden = !open
+  }
+  for (const group of groups) {
+    group.rows[0].addEventListener('click', (event) => {
+      if (!event.target.closest('a')) toggle(group, group.rows[1].hidden)
+    })
+    group.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !group.rows[1].hidden) {
+        toggle(group, false)
+        group.querySelector('.toggle').focus()
+      }
+    })
+  }
+  function filter() {
+    const term = query.value.trim().toLowerCase()
+    let shown = 0
+    for (const group of groups) {
+      const match = group.dataset.project.toLowerCase().includes(term)
+      group.hidden = !match || (scope.value !== '' && !Number(group.dataset[scope.value]))
+      if (!group.hidden) shown++
+    }
+    status.textContent = shown + ' of ' + groups.length
+    byId('empty').hidden = shown > 0
+    byId('clear').hidden = !term && !scope.value
+  }
+  function sort(value) {
+    order = value
+    const [key, direction] = value.split('-')
+    const up = direction === 'asc'
+    for (const b of buttons) {
+      if (b.dataset.sort === key) b.parentElement.setAttribute('aria-sort', up ? 'ascending' : 'descending')
+      else b.parentElement.removeAttribute('aria-sort')
+    }
+    groups.sort((a, b) => {
+      const names = a.dataset.project.localeCompare(b.dataset.project, 'en')
+      const diff = key === 'project' ? names : Number(a.dataset[key]) - Number(b.dataset[key])
+      return (up ? diff : -diff) || names
+    })
+    for (const group of groups) table.append(group)
+    sortBy.value = value
+  }
+  for (const b of buttons)
+    b.addEventListener('click', () => {
+      const key = b.dataset.sort
+      const [old, dir] = order.split('-')
+      const asc = key === old ? dir === 'desc' : key === 'project'
+      sort(key + (asc ? '-asc' : '-desc'))
+    })
+  sortBy.addEventListener('change', () => sort(sortBy.value))
+  query.addEventListener('input', filter)
+  scope.addEventListener('change', filter)
+  byId('clear').addEventListener('click', () => {
+    query.value = scope.value = ''
+    filter()
+    query.focus()
+  })
+  document.addEventListener('keydown', (event) => {
+    if (
+      event.key === '/' &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      !['INPUT', 'SELECT'].includes(event.target.tagName)
+    ) {
+      event.preventDefault()
+      query.focus()
+    }
+  })
+  filter()
+})()</script>
+</body>
+</html>

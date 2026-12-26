@@ -1,0 +1,38 @@
+{
+  "version": "1.0.0",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "checkout": "redux-toolkit",
+  "revision": "69820b1eeba213891b8b32c113358c8b748801c6",
+  "samples": [
+    {
+      "cached": false,
+      "wallMs": 10191
+    },
+    {
+      "cached": true,
+      "wallMs": 3439
+    },
+    {
+      "cached": true,
+      "wallMs": 4187
+    },
+    {
+      "cached": true,
+      "wallMs": 2291
+    },
+    {
+      "cached": true,
+      "wallMs": 1771
+    },
+    {
+      "cached": true,
+      "wallMs": 2275
+    }
+  ],
+  "fingerprint": "a1dfde76a0175fc8a07e01f929782f43edab2f977ee2c4e77b63609d96092310",
+  "digest": "4795654a495585d9bbb2bd6e11ffc7c1085a376ceaabe9a7780206df4f19c9b7",
+  "files": 1021,
+  "findings": 164,
+  "warnings": 8
+}

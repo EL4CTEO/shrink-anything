@@ -7,18 +7,18 @@
     {
       "name": "shrink-anything",
       "source": "./",
-      "description": "Make a codebase smaller and prove with its own tests that nothing broke.",
+      "description": "Find dead code, unused dependencies and assets. Review the diff, test changes on a copy and undo them later.",
       "keywords": [
         "dead-code",
-        "dependencies",
-        "duplicates",
+        "unused-dependencies",
+        "static-analysis",
+        "code-cleanup",
         "refactoring",
-        "cleanup",
-        "tests",
+        "typescript",
         "mcp",
         "cli"
       ]
     }
   ],
-  "description": "shrink-anything: make a codebase smaller and prove with its own tests that nothing broke."
+  "description": "Find dead code, unused dependencies and assets. Review the diff, test changes on a copy and undo them later."
 }

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "bytes": "608 KiB",
+  "gzipBytes": "216 KiB",
+  "files": 180,
+  "largestFileBytes": "48 KiB",
+  "groups": {
+    "JavaScript": {
+      "bytes": "560 KiB",
+      "gzipBytes": "192 KiB"
+    }
+  }
+}

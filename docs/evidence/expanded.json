@@ -1,0 +1,966 @@
+{
+  "shrink": "1.0.0",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "arch": "x64",
+  "processor": "Intel(R) Core(TM) i5-10500 CPU @ 3.10GHz",
+  "started": "2026-12-26T15:15:03.031Z",
+  "workloads": [
+    {
+      "project": "colinhacks/zod",
+      "revision": "43ef1883df72bf73116cd49c5f9e5be057a6ced1",
+      "samples": [
+        {
+          "wallMs": 8632,
+          "elapsedMs": 7887,
+          "peakKiB": 339652,
+          "nodeCpuMs": 5046
+        },
+        {
+          "wallMs": 10916,
+          "elapsedMs": 9331,
+          "peakKiB": 293968,
+          "nodeCpuMs": 4968
+        },
+        {
+          "wallMs": 6757,
+          "elapsedMs": 6197,
+          "peakKiB": 306680,
+          "nodeCpuMs": 4968
+        }
+      ],
+      "digest": "120cbc5e2e158e07d870f32481667c54e3abe5d81db705cd9448f94954f229b5",
+      "summary": {
+        "name": "zod",
+        "files": 749,
+        "bytes": 15844832,
+        "protected": 350,
+        "languages": {
+          "TypeScript": 522,
+          "JavaScript": 8,
+          "Shell": 2
+        },
+        "eligible": 0,
+        "estimatedBytes": 0,
+        "review": 48
+      },
+      "warnings": [],
+      "examples": [
+        [
+          "inventory.unreferenced-asset",
+          "logo/Logo White.jpg",
+          1
+        ],
+        [
+          "inventory.identical-file",
+          "packages/docs/public/logo/logo-white.jpg",
+          1
+        ],
+        [
+          "inventory.unreferenced-asset",
+          "packages/docs/public/logo/profile_circle.png",
+          1
+        ],
+        [
+          "inventory.unreferenced-asset",
+          "packages/docs/public/logo/profile_square.png",
+          1
+        ],
+        [
+          "inventory.unreferenced-asset",
+          "logo/Logo Outer Glow.jpg",
+          1
+        ],
+        [
+          "inventory.identical-file",
+          "packages/docs/public/logo/logo-glow.jpg",
+          1
+        ]
+      ],
+      "eligible": [],
+      "fingerprint": "8a5ef2acdb53dbfc50c1460db2665833768d62f3be8e2f497fd7431c5d10b981"
+    },
+    {
+      "project": "vuejs/core",
+      "revision": "2f58b13776679d67f1de87f45e148d72ea73ef9e",
+      "samples": [
+        {
+          "wallMs": 9753,
+          "elapsedMs": 9104,
+          "peakKiB": 394896,
+          "nodeCpuMs": 6046
+        },
+        {
+          "wallMs": 10344,
+          "elapsedMs": 9442,
+          "peakKiB": 396404,
+          "nodeCpuMs": 6577
+        },
+        {
+          "wallMs": 8213,
+          "elapsedMs": 7385,
+          "peakKiB": 393568,
+          "nodeCpuMs": 5608
+        }
+      ],
+      "digest": "fa3e8667fec48d7bfab1cefb1c66d1ff6f852cd76cb6c739fc1157a39f7047ca",
+      "summary": {
+        "name": "core",
+        "files": 710,
+        "bytes": 7008681,
+        "protected": 336,
+        "languages": {
+          "TypeScript": 498,
+          "JavaScript": 36
+        },
+        "eligible": 1,
+        "estimatedBytes": 265,
+        "review": 6
+      },
+      "warnings": [
+        "packages/compiler-sfc/src/parse.ts: parser could not complete reduction analysis.",
+        "packages/runtime-dom/src/jsx.ts: parser could not complete reduction analysis."
+      ],
+      "examples": [
+        [
+          "ts.unreachable-group",
+          "scripts/release.js",
+          92
+        ],
+        [
+          "inventory.identical-file",
+          "packages/vue/src/dev.ts",
+          1
+        ],
+        [
+          "duplicate.body",
+          "packages/vue-compat/src/index.ts",
+          79
+        ],
+        [
+          "duplicate.body",
+          "packages/compiler-sfc/src/sourceMap.ts",
+          575
+        ],
+        [
+          "duplicate.body",
+          "packages/vue/jsx-runtime/index.js",
+          3
+        ],
+        [
+          "simplify.boolean-return",
+          "packages/compiler-sfc/src/compileScript.ts",
+          1334
+        ]
+      ],
+      "eligible": [
+        [
+          "f22164facab6",
+          "ts.unreachable-group",
+          "scripts/release.js",
+          92,
+          "isCorePackage"
+        ]
+      ],
+      "fingerprint": "3e964d440b586b6233a84cfd84ce5b124b230a5bdc23247fce41a77aecef6252"
+    },
+    {
+      "project": "vitejs/vite",
+      "revision": "744c1c3c6a98234674b51a081467c4c17e16337f",
+      "samples": [
+        {
+          "wallMs": 17818,
+          "elapsedMs": 16195,
+          "peakKiB": 314264,
+          "nodeCpuMs": 7343
+        },
+        {
+          "wallMs": 11542,
+          "elapsedMs": 10273,
+          "peakKiB": 289476,
+          "nodeCpuMs": 6733
+        },
+        {
+          "wallMs": 7725,
+          "elapsedMs": 7060,
+          "peakKiB": 297204,
+          "nodeCpuMs": 6108
+        }
+      ],
+      "digest": "d90017b59d6d9ab826ebc29ac1b42dfe31d41932dcf309b7b019879540740580",
+      "summary": {
+        "name": "vite",
+        "files": 3090,
+        "bytes": 18567468,
+        "protected": 2516,
+        "languages": {
+          "JavaScript": 1105,
+          "TypeScript": 660,
+          "Shell": 1
+        },
+        "eligible": 0,
+        "estimatedBytes": 0,
+        "review": 37
+      },
+      "warnings": [
+        "TypeScript skipped 4 file(s) with syntax or binding errors: packages/vite/src/node/ssr/__tests__/fixtures/errors/syntax-error.js, packages/vite/src/node/ssr/__tests__/fixtures/errors/syntax-error.ts, playground/preserve-symlinks/module-a/linked.js, playground/ssr-wasm/src/imports.js",
+        "packages/vite/src/node/index.ts: parser could not complete reduction analysis."
+      ],
+      "examples": [
+        [
+          "inventory.unreferenced-asset",
+          "docs/public/logo-uwu.webp",
+          1
+        ],
+        [
+          "inventory.identical-file",
+          "packages/create-vite/template-svelte/src/app.css",
+          1
+        ],
+        [
+          "inventory.identical-file",
+          "packages/create-vite/template-vanilla-ts/src/style.css",
+          1
+        ],
+        [
+          "inventory.identical-file",
+          "packages/create-vite/template-vanilla/src/style.css",
+          1
+        ],
+        [
+          "inventory.identical-file",
+          "packages/create-vite/template-vue-ts/src/style.css",
+          1
+        ],
+        [
+          "inventory.identical-file",
+          "packages/create-vite/template-vue/src/style.css",
+          1
+        ]
+      ],
+      "eligible": [],
+      "fingerprint": "909495770f2590386a76d44aacdd48c41aed3ecb229358a2ca4b4230cb3fd322"
+    },
+    {
+      "project": "expressjs/express",
+      "revision": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+      "samples": [
+        {
+          "wallMs": 3643,
+          "elapsedMs": 2469,
+          "peakKiB": 176496,
+          "nodeCpuMs": 1296
+        },
+        {
+          "wallMs": 1847,
+          "elapsedMs": 1054,
+          "peakKiB": 183260,
+          "nodeCpuMs": 1296
+        },
+        {
+          "wallMs": 1735,
+          "elapsedMs": 1065,
+          "peakKiB": 183636,
+          "nodeCpuMs": 1515
+        }
+      ],
+      "digest": "bdb2972cbab45051867417141e9750ab9dbbbd9268b68ff8fc11591dced93b95",
+      "summary": {
+        "name": "express",
+        "files": 215,
+        "bytes": 726710,
+        "protected": 122,
+        "languages": {
+          "JavaScript": 142
+        },
+        "eligible": 0,
+        "estimatedBytes": 0,
+        "review": 0
+      },
+      "warnings": [],
+      "examples": [],
+      "eligible": [],
+      "fingerprint": "cbb5841d7946fe96f9946765765541822dd3707848b65e77ac8cc1523d558511"
+    },
+    {
+      "project": "pallets/flask",
+      "revision": "49943b5a94413a530761350f04e896f76e8d620e",
+      "samples": [
+        {
+          "wallMs": 2524,
+          "elapsedMs": 1578,
+          "peakKiB": 152212,
+          "nodeCpuMs": 1843
+        },
+        {
+          "wallMs": 1679,
+          "elapsedMs": 1001,
+          "peakKiB": 163200,
+          "nodeCpuMs": 2078
+        },
+        {
+          "wallMs": 1476,
+          "elapsedMs": 799,
+          "peakKiB": 164320,
+          "nodeCpuMs": 1593
+        }
+      ],
+      "digest": "cb3c9f8a2186fe97eba11cbad5d2078a59743c38dace52b25bab449cae2a5294",
+      "summary": {
+        "name": "flask",
+        "files": 235,
+        "bytes": 1787460,
+        "protected": 86,
+        "languages": {
+          "Python": 83,
+          "Shell": 1
+        },
+        "eligible": 0,
+        "estimatedBytes": 0,
+        "review": 11
+      },
+      "warnings": [],
+      "examples": [
+        [
+          "python.unreferenced-method",
+          "src/flask/cli.py",
+          609
+        ],
+        [
+          "python.unreferenced-method",
+          "src/flask/cli.py",
+          636
+        ],
+        [
+          "python.unreferenced-method",
+          "src/flask/app.py",
+          445
+        ],
+        [
+          "duplicate.body",
+          "src/flask/app.py",
+          390
+        ],
+        [
+          "python.unreferenced-method",
+          "src/flask/cli.py",
+          678
+        ],
+        [
+          "python.unreferenced-method",
+          "src/flask/wrappers.py",
+          197
+        ]
+      ],
+      "eligible": [],
+      "fingerprint": "b5de3b8dd74a19013f78954aa4783d16b17f66f333a89caa26668957546278be"
+    },
+    {
+      "project": "gin-gonic/gin",
+      "revision": "27797b1555615c36e807deaa7fe0b8623475c425",
+      "samples": [
+        {
+          "wallMs": 2566,
+          "elapsedMs": 995,
+          "peakKiB": 105060,
+          "nodeCpuMs": 1484
+        },
+        {
+          "wallMs": 1576,
+          "elapsedMs": 785,
+          "peakKiB": 106996,
+          "nodeCpuMs": 1359
+        },
+        {
+          "wallMs": 945,
+          "elapsedMs": 496,
+          "peakKiB": 106316,
+          "nodeCpuMs": 1202
+        }
+      ],
+      "digest": "677f5a74fc2f5e4b154e93b3220465926003e679119ffbd26771861d70ae4c29",
+      "summary": {
+        "name": "gin",
+        "files": 134,
+        "bytes": 933675,
+        "protected": 64,
+        "languages": {
+          "Go": 105
+        },
+        "eligible": 0,
+        "estimatedBytes": 0,
+        "review": 1
+      },
+      "warnings": [],
+      "examples": [
+        [
+          "duplicate.body",
+          "binding/binding.go",
+          122
+        ]
+      ],
+      "eligible": [],
+      "fingerprint": "7616557dcd5887c3974a1de1129893274579537b1ef0e64d5da8a25cdef4f784"
+    },
+    {
+      "project": "tokio-rs/axum",
+      "revision": "de3d9b5265bcf389a9e3a2763fec1b3768c56bc1",
+      "samples": [
+        {
+          "wallMs": 5836,
+          "elapsedMs": 4629,
+          "peakKiB": 182840,
+          "nodeCpuMs": 3437
+        },
+        {
+          "wallMs": 4167,
+          "elapsedMs": 3439,
+          "peakKiB": 183092,
+          "nodeCpuMs": 3359
+        },
+        {
+          "wallMs": 3148,
+          "elapsedMs": 2555,
+          "peakKiB": 183868,
+          "nodeCpuMs": 2655
+        }
+      ],
+      "digest": "536f51beb6f39c1efbc8c5556bc0857a5cb94ffe9b3b96a234f57345f83608c0",
+      "summary": {
+        "name": "axum",
+        "files": 504,
+        "bytes": 2055792,
+        "protected": 214,
+        "languages": {
+          "Rust": 310,
+          "JavaScript": 5
+        },
+        "eligible": 0,
+        "estimatedBytes": 0,
+        "review": 65
+      },
+      "warnings": [
+        "Skipped declaration analysis for 1 unparsed file(s): axum/src/routing/mod.rs"
+      ],
+      "examples": [
+        [
+          "duplicate.body",
+          "examples/form/src/main.rs",
+          12
+        ],
+        [
+          "duplicate.body",
+          "axum-extra/src/extract/multipart.rs",
+          270
+        ],
+        [
+          "duplicate.body",
+          "axum-extra/src/extract/form.rs",
+          127
+        ],
+        [
+          "duplicate.body",
+          "axum-extra/src/extract/multipart.rs",
+          410
+        ],
+        [
+          "duplicate.body",
+          "axum-extra/src/extract/query.rs",
+          218
+        ],
+        [
+          "duplicate.body",
+          "axum/src/extract/multipart.rs",
+          330
+        ]
+      ],
+      "eligible": [],
+      "fingerprint": "465d94dbb032bf75d2e4e37001581c4be4777245fe491c07ddd092f49ff674d1"
+    },
+    {
+      "project": "axios/axios",
+      "revision": "336118113ba94460b58e93842315e8701163ab9f",
+      "samples": [
+        {
+          "wallMs": 6664,
+          "elapsedMs": 5132,
+          "peakKiB": 248724,
+          "nodeCpuMs": 3109
+        },
+        {
+          "wallMs": 3941,
+          "elapsedMs": 2957,
+          "peakKiB": 269460,
+          "nodeCpuMs": 2577
+        },
+        {
+          "wallMs": 2727,
+          "elapsedMs": 2188,
+          "peakKiB": 272524,
+          "nodeCpuMs": 2468
+        }
+      ],
+      "digest": "6802e860e64f3e1493caa2d8d032e0df3e9066c597f4f86a95318b6ce1300827",
+      "summary": {
+        "name": "axios",
+        "files": 535,
+        "bytes": 5191350,
+        "protected": 227,
+        "languages": {
+          "JavaScript": 259,
+          "TypeScript": 33
+        },
+        "eligible": 0,
+        "estimatedBytes": 0,
+        "review": 3
+      },
+      "warnings": [
+        "TypeScript skipped 1 file(s) with syntax or binding errors: docs/.vitepress/theme/index.ts"
+      ],
+      "examples": [
+        [
+          "duplicate.structure",
+          "lib/core/AxiosHeaders.js",
+          35
+        ],
+        [
+          "duplicate.body",
+          "lib/adapters/fetch.js",
+          52
+        ],
+        [
+          "simplify.boolean-return",
+          "rollup.config.js",
+          68
+        ]
+      ],
+      "eligible": [],
+      "fingerprint": "55adf56e8fa11ef0d3f4dcd5e10b7750d3604d15ee075d591000a6b19af2b9f9"
+    },
+    {
+      "project": "psf/requests",
+      "revision": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+      "samples": [
+        {
+          "wallMs": 2454,
+          "elapsedMs": 1010,
+          "peakKiB": 107544,
+          "nodeCpuMs": 1358
+        },
+        {
+          "wallMs": 1736,
+          "elapsedMs": 899,
+          "peakKiB": 107784,
+          "nodeCpuMs": 1390
+        },
+        {
+          "wallMs": 1097,
+          "elapsedMs": 628,
+          "peakKiB": 107324,
+          "nodeCpuMs": 1186
+        }
+      ],
+      "digest": "b0d2f426813ce310a63085b0985d4d424931438a4b4822a63f37b9811cdee002",
+      "summary": {
+        "name": "requests",
+        "files": 123,
+        "bytes": 4436724,
+        "protected": 60,
+        "languages": {
+          "Python": 37
+        },
+        "eligible": 0,
+        "estimatedBytes": 0,
+        "review": 31
+      },
+      "warnings": [],
+      "examples": [
+        [
+          "python.unreferenced-method",
+          "src/requests/adapters.py",
+          512
+        ],
+        [
+          "python.unreferenced-function",
+          "src/requests/utils.py",
+          633
+        ],
+        [
+          "python.unreferenced-function",
+          "src/requests/utils.py",
+          408
+        ],
+        [
+          "python.unreferenced-method",
+          "src/requests/cookies.py",
+          401
+        ],
+        [
+          "python.unreferenced-function",
+          "src/requests/utils.py",
+          341
+        ],
+        [
+          "python.unreferenced-method",
+          "src/requests/cookies.py",
+          60
+        ]
+      ],
+      "eligible": [],
+      "fingerprint": "114ca5e88ffe220aba71a968df79961d4e296f6512f7d6be35e7045ab634704e"
+    },
+    {
+      "project": "reduxjs/redux-toolkit",
+      "revision": "69820b1eeba213891b8b32c113358c8b748801c6",
+      "samples": [
+        {
+          "wallMs": 14732,
+          "elapsedMs": 13738,
+          "peakKiB": 360120,
+          "nodeCpuMs": 5609
+        },
+        {
+          "wallMs": 8433,
+          "elapsedMs": 6761,
+          "peakKiB": 319248,
+          "nodeCpuMs": 5765
+        },
+        {
+          "wallMs": 4128,
+          "elapsedMs": 3642,
+          "peakKiB": 323060,
+          "nodeCpuMs": 4967
+        }
+      ],
+      "digest": "4795654a495585d9bbb2bd6e11ffc7c1085a376ceaabe9a7780206df4f19c9b7",
+      "summary": {
+        "name": "redux-toolkit",
+        "files": 1021,
+        "bytes": 6662748,
+        "protected": 287,
+        "languages": {
+          "TypeScript": 636,
+          "JavaScript": 37,
+          "Kotlin": 2,
+          "Ruby": 1,
+          "C": 1
+        },
+        "eligible": 12,
+        "estimatedBytes": 316,
+        "review": 152
+      },
+      "warnings": [
+        "Skipped declaration analysis for 1 unparsed file(s): examples/publish-ci/react-native/ios/reduxTemplate/AppDelegate.h",
+        "packages/toolkit/src/combineSlices.ts: parser could not complete reduction analysis.",
+        "packages/toolkit/src/createAsyncThunk.ts: parser could not complete reduction analysis.",
+        "packages/toolkit/src/createSlice.ts: parser could not complete reduction analysis.",
+        "packages/toolkit/src/devtoolsExtension.ts: parser could not complete reduction analysis.",
+        "packages/toolkit/src/listenerMiddleware/types.ts: parser could not complete reduction analysis.",
+        "packages/toolkit/src/query/core/module.ts: parser could not complete reduction analysis.",
+        "packages/toolkit/src/query/react/module.ts: parser could not complete reduction analysis."
+      ],
+      "examples": [
+        [
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+          32
+        ],
+        [
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/buildMiddleware/index.ts",
+          12
+        ],
+        [
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+          28
+        ],
+        [
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+          14
+        ],
+        [
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts",
+          9
+        ],
+        [
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+          3
+        ]
+      ],
+      "eligible": [
+        [
+          "f5c16d60bbbf",
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+          32,
+          "InfiniteQueryActionCreatorResult, MutationActionCreatorResult"
+        ],
+        [
+          "560a87ee491f",
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/buildMiddleware/index.ts",
+          12,
+          "QueryThunkArg"
+        ],
+        [
+          "501262104253",
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+          28,
+          "QueryThunkArg, ThunkResult"
+        ],
+        [
+          "c48a2233b562",
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+          14,
+          "QueryStateMeta, TimeoutId"
+        ],
+        [
+          "71807c239d81",
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts",
+          9,
+          "EndpointDefinitions"
+        ],
+        [
+          "76f536a6fad0",
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/buildMiddleware/types.ts",
+          3,
+          "AsyncThunkAction"
+        ],
+        [
+          "218c98a9ee7b",
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/buildThunks.ts",
+          52,
+          "QueryCacheKey"
+        ],
+        [
+          "67f7b137c307",
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/module.ts",
+          22,
+          "QueryArgFrom"
+        ],
+        [
+          "ba99715ff105",
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/buildMiddleware/cacheCollection.ts",
+          3,
+          "QuerySubState"
+        ],
+        [
+          "78aff1e6bca7",
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/buildMiddleware/invalidationByTags.ts",
+          13,
+          "CombinedState"
+        ],
+        [
+          "229f074692ff",
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/buildMiddleware/polling.ts",
+          7,
+          "Subscribers"
+        ],
+        [
+          "18e425001c21",
+          "ts.unused-import",
+          "packages/toolkit/src/query/core/module.ts",
+          37,
+          "QueryKeys"
+        ]
+      ],
+      "fingerprint": "a1dfde76a0175fc8a07e01f929782f43edab2f977ee2c4e77b63609d96092310"
+    },
+    {
+      "project": "developit/mitt",
+      "revision": "6b41670516ed8e8b738612f60491995470aa63b3",
+      "samples": [
+        {
+          "wallMs": 1651,
+          "elapsedMs": 371,
+          "peakKiB": 113832,
+          "nodeCpuMs": 781
+        },
+        {
+          "wallMs": 1402,
+          "elapsedMs": 604,
+          "peakKiB": 112688,
+          "nodeCpuMs": 1030
+        },
+        {
+          "wallMs": 994,
+          "elapsedMs": 437,
+          "peakKiB": 112924,
+          "nodeCpuMs": 811
+        }
+      ],
+      "digest": "c7f02520bdc69b31b5710f47813c672d875dd7dc9a3bbb02125dd0fc7a533831",
+      "summary": {
+        "name": "mitt",
+        "files": 13,
+        "bytes": 24116,
+        "protected": 7,
+        "languages": {
+          "TypeScript": 3
+        },
+        "eligible": 0,
+        "estimatedBytes": 0,
+        "review": 0
+      },
+      "warnings": [],
+      "examples": [],
+      "eligible": [],
+      "fingerprint": "346b87c041174cbb7ce14ef5c7852c2a4e800c8abd16294056a8a4def038a3e6"
+    },
+    {
+      "project": "ai/nanoid",
+      "revision": "194748e3074ecf4252bde95afabf28141b83aade",
+      "samples": [
+        {
+          "wallMs": 2052,
+          "elapsedMs": 948,
+          "peakKiB": 163848,
+          "nodeCpuMs": 1265
+        },
+        {
+          "wallMs": 1798,
+          "elapsedMs": 873,
+          "peakKiB": 172492,
+          "nodeCpuMs": 1046
+        },
+        {
+          "wallMs": 1242,
+          "elapsedMs": 599,
+          "peakKiB": 151012,
+          "nodeCpuMs": 1062
+        }
+      ],
+      "digest": "e486d0789bec3593af04ec8184b37b0ec9724e8552257065a11bd680de523097",
+      "summary": {
+        "name": "nanoid",
+        "files": 46,
+        "bytes": 235332,
+        "protected": 20,
+        "languages": {
+          "JavaScript": 16,
+          "TypeScript": 4
+        },
+        "eligible": 0,
+        "estimatedBytes": 0,
+        "review": 2
+      },
+      "warnings": [],
+      "examples": [
+        [
+          "duplicate.structure",
+          "index.browser.js",
+          12
+        ],
+        [
+          "ts.unreferenced-module",
+          ".prettierrc.js",
+          1
+        ]
+      ],
+      "eligible": [],
+      "fingerprint": "7feb98f560f28a259d3e2ba2c51dbb867f24d41313560b52edd39396a446166f"
+    },
+    {
+      "project": "google/uuid",
+      "revision": "2d3c2a9cc518326daf99a383f07c4d3c44317e4d",
+      "samples": [
+        {
+          "wallMs": 735,
+          "elapsedMs": 339,
+          "peakKiB": 104976,
+          "nodeCpuMs": 749
+        },
+        {
+          "wallMs": 1065,
+          "elapsedMs": 277,
+          "peakKiB": 104544,
+          "nodeCpuMs": 953
+        },
+        {
+          "wallMs": 643,
+          "elapsedMs": 195,
+          "peakKiB": 104200,
+          "nodeCpuMs": 765
+        }
+      ],
+      "digest": "141df378bfd3b9cd685ef93ece5ce84e5c0107f6ebf7ef11abbfd551abd7ffec",
+      "summary": {
+        "name": "uuid",
+        "files": 33,
+        "bytes": 86837,
+        "protected": 13,
+        "languages": {
+          "Go": 23
+        },
+        "eligible": 0,
+        "estimatedBytes": 0,
+        "review": 0
+      },
+      "warnings": [],
+      "examples": [],
+      "eligible": [],
+      "fingerprint": "304e9ad7319bc3611e8e9effe16ad2fff7448efcb025de9e8ebaaa45ed73a7fa"
+    },
+    {
+      "project": "more-itertools/more-itertools",
+      "revision": "dee080e17b6f9130c3e381f49578caa258e08a36",
+      "samples": [
+        {
+          "wallMs": 1265,
+          "elapsedMs": 523,
+          "peakKiB": 105744,
+          "nodeCpuMs": 1281
+        },
+        {
+          "wallMs": 1834,
+          "elapsedMs": 806,
+          "peakKiB": 106000,
+          "nodeCpuMs": 1312
+        },
+        {
+          "wallMs": 1014,
+          "elapsedMs": 447,
+          "peakKiB": 105444,
+          "nodeCpuMs": 1186
+        }
+      ],
+      "digest": "c7b7495503d5b79f9e0655352fe0b11e8ae71678ab0f967d6416c75bdd9a571f",
+      "summary": {
+        "name": "more-itertools",
+        "files": 40,
+        "bytes": 740097,
+        "protected": 10,
+        "languages": {
+          "Python": 10
+        },
+        "eligible": 0,
+        "estimatedBytes": 0,
+        "review": 1
+      },
+      "warnings": [],
+      "examples": [
+        [
+          "duplicate.body",
+          "more_itertools/more.py",
+          388
+        ]
+      ],
+      "eligible": [],
+      "fingerprint": "10814cec148f9461ec8992213b515164695ac1ae9e4b8fe484e7f3c585b22a95"
+    }
+  ],
+  "updated": "2026-12-26T15:19:55.295Z"
+}
