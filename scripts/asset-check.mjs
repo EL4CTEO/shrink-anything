@@ -218,7 +218,7 @@ function main() {
   if (input === '--check' && option) {
     const original = JSON.parse(readFileSync(option, 'utf8'))
     console.log(JSON.stringify(check(realpathSync.native('.'), original)))
-    console.log(original.length + ' passed asset comparisons')
+    console.log('Tests: ' + original.length + ' passed')
     return
   }
   if (!input || option || input === '--help') {

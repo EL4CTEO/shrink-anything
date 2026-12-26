@@ -4,7 +4,7 @@
   "zlib": "1.4-02826db",
   "platform": "win32",
   "arch": "x64",
-  "scriptSha256": "8750e53825313c5f65b844a616c4e31014107c9954de6fe781c1857a107d761c",
+  "scriptSha256": "e8538aa1da416bb786a2458f13497360aa51a14d302458c359fe5838541d7e05",
   "scope": "Real CLI checks in three disposable copies. Each selected file is one independent asset comparison. No checkout scripts, upstream tests or network transfer claims. These files are a subset of assets.json.",
   "inputs": "Use scripts/field-setup.mjs for Zod and Axios. Use the US states clone command from docs/assets-optimizer.md. Git core.autocrlf=true and core.symlinks=false.",
   "commands": [

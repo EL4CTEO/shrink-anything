@@ -38,6 +38,21 @@ function workspace() {
   return { dir, root, run, opts }
 }
 
+it('replays the asset benchmark with recognized pass counts through verification, cut and undo', () => {
+  const { root, opts } = workspace()
+  const script = resolve('scripts/asset-check.mjs')
+  const evidence = JSON.parse(readFileSync(resolve('docs/evidence/asset-verify.json'), 'utf8'))
+  expect(hash('sha256', readFileSync(script))).toBe(evidence.scriptSha256)
+  const input = '{ "type" : "FeatureCollection", "features" : [] }\n'
+  writeFileSync(join(root, 'world.geojson'), input)
+  const result = JSON.parse(execFileSync(process.execPath, [script, root], opts))
+  expect(result.accepted).toBe(1)
+  expect(result.savedBytes).toBeGreaterThan(0)
+  expect(result.beforeTree).toBe(result.restoredTree)
+  expect(result.before.contentDigest).toBe(result.after.contentDigest)
+  expect(readFileSync(join(root, 'world.geojson'), 'utf8')).toBe(input)
+}, 60000)
+
 it('keeps checked-in generated workers readable and respects their no-modification notice', async () => {
   const { root } = workspace()
   mkdirSync(join(root, 'public'))
