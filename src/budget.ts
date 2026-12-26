@@ -63,6 +63,19 @@ function limit(value: unknown, key: Metric, field: string) {
   throw new Error(field + ' must be a nonnegative safe byte count or a size such as "1.5 MiB".')
 }
 
+/** Parse a CLI byte limit with the same units as budget files. */
+export function byteLimit(value: string, field: string, minimum = false) {
+  const bytes = limit(value, 'bytes', field)
+  if (!minimum || !value.includes('.')) return bytes
+  const [, whole, fraction, unit] = /^(\d+)\.(\d+) *(KiB|MiB|GiB)$/i.exec(value.trim())!
+  const exponent = ['b', 'kib', 'mib', 'gib'].indexOf(unit.toLowerCase())
+  const roundedUp =
+    bytes +
+    Number((BigInt(whole + fraction) * 1024n ** BigInt(exponent)) % 10n ** BigInt(fraction.length) !== 0n)
+  if (!Number.isSafeInteger(roundedUp)) throw new Error(field + ' exceeds the byte limit.')
+  return roundedUp
+}
+
 function normalize(value: unknown): BuildBudget {
   const raw = limitsObject(value, 'budget', ['version', ...metrics, 'groups'])
   if (raw.version !== 1) throw new Error('Expected budget version 1.')

@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-26",
+  "node": "v26.15.1",
+  "zlib": "1.4-02826db",
+  "platform": "win32",
+  "arch": "x64",
+  "scriptSha256": "8750e53825313c5f65b844a616c4e31014107c9954de6fe781c1857a107d761c",
+  "scope": "Real CLI checks in three disposable copies. Each selected file is one independent asset comparison. No checkout scripts, upstream tests or network transfer claims. These files are a subset of assets.json.",
+  "inputs": "Use scripts/field-setup.mjs for Zod and Axios. Use the US states clone command from docs/assets-optimizer.md. Git core.autocrlf=true and core.symlinks=false.",
+  "commands": [
+    "node dist/cli.js -C <copy> --json --assets --only asset scan",
+    "node dist/cli.js -C <copy> --json --assets --only asset --id <all assets.png and assets.json IDs> --max-runs 1 verify --expect <fingerprint> -- node <trusted-script> --check <manifest>",
+    "node dist/cli.js -C <copy> --json --assets --only asset --id <same IDs> --max-runs 1 cut --expect <fingerprint> -- node <trusted-script> --check <manifest>",
+    "node dist/cli.js -C <copy> --json undo --session <cut session>"
+  ],
+  "validation": "Both verify and cut accepted all selected IDs in one trial each. Each baseline and trial exited 0 with one checked asset per ID. The exact raw baseline and trial digests repeated. The applied bytes matched both trials. The selected paths alone changed, then undo restored every copied file. The original checkout was read-only.",
+  "digests": {
+    "format": "Every digest is SHA-256, with sets encoded as JSON.stringify of path-sorted arrays.",
+    "contentDigest": "Selected [path, content] rows. PNG content is [digest of signature and non-IDAT chunks, digest of RGBA render via @resvg/resvg-js 2.6.2]. JSON content is [BOM present, digest of non-trivia token text joined in order via jsonc-parser 3.3.1].",
+    "rawDigest": "Selected [path, raw file digest] rows.",
+    "changeDigest": "[path, original file digest, applied file digest] rows. These match the earlier read-only preview in assets.json.",
+    "beforeTree": "[path, raw file digest] rows across all copied files, excluding the .shrink session store. restoredTree uses the same format after undo."
+  },
+  "totals": {
+    "projects": 3,
+    "png": 40,
+    "json": 52,
+    "accepted": 92,
+    "beforeBytes": 7532769,
+    "afterBytes": 4067166,
+    "savedBytes": 3465603,
+    "restoredFiles": 1339
+  },
+  "projects": [
+    {
+      "project": "colinhacks/zod",
+      "revision": "43ef1883df72bf73116cd49c5f9e5be057a6ced1",
+      "command": "node scripts/asset-check.mjs ../field/zod",
+      "version": "1.5.0",
+      "png": 30,
+      "json": 0,
+      "accepted": 30,
+      "savedBytes": 1913629,
+      "before": {
+        "bytes": 4549386,
+        "contentDigest": "7010735ed24fae49d4c401bfcd995b0b5a47608f337247740a94e1f1d237d6e1",
+        "rawDigest": "9a97c04aacb9528f77e1c92cc2b03525b007249fe16b110bfc660dc1afc397e5"
+      },
+      "after": {
+        "bytes": 2635757,
+        "contentDigest": "7010735ed24fae49d4c401bfcd995b0b5a47608f337247740a94e1f1d237d6e1",
+        "rawDigest": "f382e285e70bffae7ce896cfdce218ac5355d18dccdd241d4e0f36980d2d053d"
+      },
+      "changeDigest": "d3dd998efb3ce6822a5e0de636d4772124ba6de7b4a59fa924fe21701775f61f",
+      "copiedFiles": 751,
+      "beforeTree": "af24806e493ee3198be307a81c45fc2e2e78e9e23cfa704e47822f54f16b91da",
+      "restoredTree": "af24806e493ee3198be307a81c45fc2e2e78e9e23cfa704e47822f54f16b91da"
+    },
+    {
+      "project": "axios/axios",
+      "revision": "336118113ba94460b58e93842315e8701163ab9f",
+      "command": "node scripts/asset-check.mjs ../field/axios",
+      "version": "1.5.0",
+      "png": 10,
+      "json": 2,
+      "accepted": 12,
+      "savedBytes": 65130,
+      "before": {
+        "bytes": 298341,
+        "contentDigest": "1813af3741091edf719f478ffd6e9f2b80a197b130439bd38d4a38870709294d",
+        "rawDigest": "8ff6eb1a8e6fb4a05d5c84dc9d6983dc9936efa466a13056d6e6f382fc92bdb2"
+      },
+      "after": {
+        "bytes": 233211,
+        "contentDigest": "1813af3741091edf719f478ffd6e9f2b80a197b130439bd38d4a38870709294d",
+        "rawDigest": "a6d2df568dd09aeb561f186ecfb29e7245ab8eea4dc8dad33aa0e9c9342aa2b0"
+      },
+      "changeDigest": "169c1ba75257c2ccdcb285210199f1e6dde653d7812ec6a1e317220d64e28171",
+      "copiedFiles": 535,
+      "beforeTree": "3fd771109536e5c5227cc1ff0493047685dcf1711cee2d9da22f2e645500903c",
+      "restoredTree": "3fd771109536e5c5227cc1ff0493047685dcf1711cee2d9da22f2e645500903c"
+    },
+    {
+      "project": "glynnbird/usstatesgeojson",
+      "revision": "e1487ea743d0c517744bb7419376126cfec04b16",
+      "command": "node scripts/asset-check.mjs ../asset-field/usstatesgeojson",
+      "version": "1.5.0",
+      "png": 0,
+      "json": 50,
+      "accepted": 50,
+      "savedBytes": 1486844,
+      "before": {
+        "bytes": 2685042,
+        "contentDigest": "925882fcd74ee3bfc341449f7d5f8cf9e374e9353158291b18baba185d3cfcc8",
+        "rawDigest": "a31c034ee74ef84e34c647ae2206b9bdda6d594c567fbefdb5269896d03d15d2"
+      },
+      "after": {
+        "bytes": 1198198,
+        "contentDigest": "925882fcd74ee3bfc341449f7d5f8cf9e374e9353158291b18baba185d3cfcc8",
+        "rawDigest": "8157fa38080c1ed4399b878b3cba1ca5d36c5946f125904ba3193375fa0886dc"
+      },
+      "changeDigest": "a45f7aac4e35b15aa5b901d09181d69b1bfaa2ae37ca9a1c016cd4823feadb43",
+      "copiedFiles": 53,
+      "beforeTree": "cf535b4bea905999e57b4b729e2e046fd848ae46de98489de7e48347a5840897",
+      "restoredTree": "cf535b4bea905999e57b4b729e2e046fd848ae46de98489de7e48347a5840897"
+    }
+  ]
+}

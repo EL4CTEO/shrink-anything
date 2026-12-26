@@ -10,7 +10,11 @@ const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => {
   for (const fn of cleanups.splice(0).reverse()) await fn()
 })
-async function setup(writes: boolean, argv: string[] = []) {
+async function setup(
+  writes: boolean,
+  argv: string[] = [],
+  extra: Partial<Parameters<typeof createServer>[0]> = {},
+) {
   const root = await mkdtemp(join(tmpdir(), 'shrink-mcp-'))
   cleanups.push(() => rm(root, { recursive: true, force: true, maxRetries: 3 }))
   const before = 'export const alive=3\nfunction unused(){return 42}\n'
@@ -20,7 +24,7 @@ async function setup(writes: boolean, argv: string[] = []) {
     join(root, 'math.test.js'),
     "import {test} from 'node:test';import {alive} from './math.js';test('alive',()=>{if(alive!==3)throw Error()})",
   )
-  const server = createServer({ root, allowWrite: writes, argv, maxRuns: 3, timeoutMs: 30000 })
+  const server = createServer({ ...extra, root, allowWrite: writes, argv, maxRuns: 3, timeoutMs: 30000 })
   const client = new Client({ name: 'test', version: '1' })
   const [a, b] = InMemoryTransport.createLinkedPair()
   await Promise.all([client.connect(a), server.connect(b)])
@@ -38,6 +42,55 @@ async function setup(writes: boolean, argv: string[] = []) {
   const change = (params: Record<string, unknown>) => call('shrink_change', params)
   return { root, source, before, client, inspect, change }
 }
+
+it('explains a route and exposes only the configured capabilities to the client', async () => {
+  const { root, inspect } = await setup(false, [], { full: true, entries: ['entry.js'] })
+  await writeFile(join(root, 'entry.js'), 'import "./middle.js"')
+  await writeFile(join(root, 'middle.js'), 'import "./util.js"')
+  await writeFile(join(root, 'util.js'), 'export const flag=3')
+  expect(await inspect({ action: 'status' })).toMatchObject({
+    canWrite: false,
+    canPack: false,
+    canVerify: false,
+    profile: { deep: true, graph: true, assets: true, deps: true, entries: ['entry.js'] },
+  })
+  await expect(inspect({ action: 'pack', allowPack: true })).rejects.toThrow(/--allow-pack/)
+  await expect(inspect({ action: 'graph', path: '../private.ts' })).rejects.toThrow(/project-relative/i)
+  expect(await inspect({ action: 'graph', path: 'util.js', limit: 1 })).toMatchObject({
+    path: 'util.js',
+    isReachable: true,
+    entry: { path: 'entry.js' },
+    chainLength: 2,
+    chain: [{ from: 'entry.js', to: 'middle.js' }],
+  })
+  expect(await inspect({ action: 'graph', path: 'util.js', offset: 1, limit: 1 })).toMatchObject({
+    chain: [{ from: 'middle.js', to: 'util.js' }],
+  })
+  expect(await inspect({ action: 'deps' })).toMatchObject({ enabled: true, total: 0 })
+})
+
+it('enforces the fixed analysis scope for graph and dependencies', async () => {
+  const { inspect } = await setup(false, [], { only: ['asset'] })
+  await expect(inspect({ action: 'graph' })).rejects.toThrow(/file or code/)
+  await expect(inspect({ action: 'deps' })).rejects.toThrow(/disabled/)
+})
+
+it('binds build savings thresholds to the server command and never writes in read-only mode', async () => {
+  const command =
+    "const fs = require('node:fs'); fs.mkdirSync('dist'); fs.copyFileSync('math.js','dist/out.js');console.log('Tests: 1 passed')"
+  const { inspect, change, source, before } = await setup(false, [process.execPath, '-e', command], {
+    measure: 'dist',
+    minSaved: 1,
+    only: ['code'],
+  })
+  const { ids, fingerprint } = await inspect({ action: 'plan' })
+  const response = await change({ action: 'verify', ids, fingerprint, measure: 'elsewhere' })
+  expect(response.measurement.path).toBe('dist')
+  expect(response.measurement.saved.bytes).toBeGreaterThan(0)
+  expect(response.baseline.tests).toBe(1)
+  expect(response).not.toHaveProperty('receipt')
+  expect(await readFile(source, 'utf8')).toBe(before)
+})
 
 it('exposes only two tools, reads without writes and refuses a supplied command', async () => {
   const { client, root, inspect, change } = await setup(false)

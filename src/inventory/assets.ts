@@ -4,7 +4,7 @@ import { decodeEscapes } from './literals.js'
 
 // Keep the removable set narrow. Data, translations, templates, executables and
 // configuration are commonly loaded by convention or through directory APIs.
-const media = new Set(
+export const media = new Set(
   'avif bmp gif ico jpeg jpg png svg tif tiff webp apng svgz otf ttf woff woff2 eot aac flac m4a mp3 ogg opus wav m4v mov mp4 webm ogv'
     .split(' ')
     .map((ext) => '.' + ext),

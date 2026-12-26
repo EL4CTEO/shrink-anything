@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { Command, CommanderError, InvalidArgumentError } from 'commander'
+import { Command, CommanderError, Help, InvalidArgumentError } from 'commander'
 import { lstat, readFile, realpath, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { basename, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import {
   check,
@@ -31,6 +31,8 @@ import {
 } from './display.js'
 import { history, recover, undo } from './transaction/index.js'
 import type { Kind } from './model.js'
+import { profile } from './scope.js'
+import { newFile, registerInspections } from './inspect-cli.js'
 
 const raw = process.argv.slice(2)
 const split = raw.indexOf('--')
@@ -64,12 +66,30 @@ const progress = (message: string) => {
   if (process.stderr.isTTY && !json && !cli.opts().quiet) process.stderr.write('  · ' + clean(message) + '\n')
 }
 function scanOptions(): ScanOptions {
-  const { exclude, only, deep } = cli.opts()
-  return { exclude, only, deep, signal: controller.signal, progress }
+  const { exclude, only, deep, graph, entry, deps, assets, full } = cli.opts()
+  return {
+    exclude,
+    only,
+    ...profile({ deep, graph, entries: entry, deps, assets, full }),
+    signal: controller.signal,
+    progress,
+  }
 }
 function verifyOptions() {
   const { timeout, maxRuns } = cli.opts()
   return { argv, maxRuns, timeoutMs: 1000 * timeout, signal: controller.signal, onProgress: progress }
+}
+async function buildOptions(opts: { measure?: string; minSaved?: string; minGzipSaved?: string }) {
+  const { measure, minSaved, minGzipSaved } = opts
+  if (measure === undefined && (minSaved !== undefined || minGzipSaved !== undefined))
+    throw new Error('Savings thresholds require --measure <path>.')
+  if (measure === undefined) return {}
+  const { byteLimit } = await import('./budget.js')
+  return {
+    measure,
+    minSaved: minSaved !== undefined ? byteLimit(minSaved, '--min-saved', true) : 0,
+    minGzipSaved: minGzipSaved !== undefined ? byteLimit(minGzipSaved, '--min-gzip-saved', true) : undefined,
+  }
 }
 function root() {
   return resolve(cli.opts().dir)
@@ -104,13 +124,19 @@ async function inspectSurface() {
 
 cli
   .version(VERSION, '-V, --version')
-  .description('Trace unused code. Verify each change. Keep an undo history.')
+  .description('Find unused code, test changes and measure what ships.')
+  .option('--help-all', 'list every command and shared option')
   .option('-C, --dir <path>', 'project directory', '.')
   .option('--json', 'machine-readable output')
   .option('-q, --quiet', 'hide progress')
   .option('--exclude <glob>', 'protect matches but keep them as usage evidence, repeatable', collect)
   .option('--only <kinds>', 'comma-separated ' + kinds.join(', '), selectedKinds)
-  .option('--deep', 'include language-specific private code and import checks')
+  .option('--full', 'run all static passes, including graph, deps and assets')
+  .option('--deep', 'check private code, imports and near duplicates across languages')
+  .option('--graph', 'trace JS/TS entry points and unreachable module groups')
+  .option('--entry <path>', 'add a JS/TS entry point, repeatable, implies --graph', collect)
+  .option('--deps', 'check private npm projects with lockfile updates')
+  .option('--assets', 'try lossless PNG and JSON data reductions')
   .option('--id <ids>', 'select one or more comma-separated IDs, repeatable', collect)
   .option('--max-runs <n>', 'maximum trials after the baseline', numberIn(1, 1000), 20)
   .option('--timeout <seconds>', 'time limit per check', numberIn(1, 86400), 120)
@@ -118,15 +144,6 @@ cli
   .exitOverride()
   .configureOutput({ writeErr: () => {} })
   .addHelpText('before', '\n  ' + heading(p) + '\n')
-  .addHelpText(
-    'after',
-    [
-      '',
-      'Start with shrink-anything scan or open the console with shrink-anything.',
-      'Use --deep for all 25 languages. Run <command> --help for details.',
-      'Verify only with trusted commands. Review items stay untouched.',
-    ].join('\n'),
-  )
 
 cli
   .command('scan')
@@ -168,6 +185,7 @@ cli
     if ((opts.failOn === 'safe' && a.summary.eligible) || (opts.failOn === 'any' && a.findings.length))
       process.exitCode = 2
   })
+registerInspections(cli, { root, scanOptions, output, p, limit: numberIn(1, 1000000) })
 cli
   .command('watch')
   .description('Rescan after local changes and show what appeared or cleared')
@@ -280,7 +298,7 @@ cli
         heading(p) +
         '    ' +
         items.length +
-        ' changes · ' +
+        (items.length === 1 ? ' change · ' : ' changes · ') +
         size(bytes) +
         '\n\n' +
         (diff ? colorDiff(diff, p) : 'No eligible changes.') +
@@ -301,17 +319,21 @@ for (const command of ['verify', 'cut']) {
     )
     .option('--expect <fingerprint>', 'require a matching project fingerprint from scan or plan')
     .option('--from-plan <file>', 'recheck the saved selection against this exact project and scope')
+    .option('--measure <path>', 'require a fresh build output and reject raw size increases')
+    .option('--min-saved <size>', 'require a minimum raw build reduction, e.g. 10KiB')
+    .option('--min-gzip-saved <size>', 'require a minimum gzip reduction, e.g. 1KiB')
     .addHelpText('after', '\nExample  shrink-anything ' + command + ' -- npm test\n')
   if (apply) cmd.alias('go')
   else cmd.option('--patch <file>', 'export a Git patch containing only edits that passed')
   cmd.action(async (opts) => {
     needCheck()
+    const gates = await buildOptions(opts)
     const a = await scan(root(), scanOptions())
     if (opts.expect !== undefined && opts.expect !== a.fingerprint)
       throw new Error('Project changed. Review a new plan.')
     if (!json) for (const w of warnings(a, p)) process.stderr.write(w + '\n')
     const selection = await selectedIds(a, opts.fromPlan)
-    const plan = await check(a, selection, verifyOptions())
+    const plan = await check(a, selection, { ...verifyOptions(), ...gates })
     controller.signal.throwIfAborted()
     const session = apply && plan.accepted.length ? await deliver(a, plan) : undefined
     const v = plan.verification
@@ -339,9 +361,60 @@ for (const command of ['verify', 'cut']) {
             : 'No edits passed. No patch written.',
         )
     }
-    if (!v.baseline.ok || v.rejected.length || v.skipped.length) process.exitCode = 1
+    if (
+      !v.baseline.ok ||
+      v.rejected.length ||
+      v.skipped.length ||
+      ((gates.minSaved || gates.minGzipSaved) && !plan.accepted.length)
+    )
+      process.exitCode = 1
   })
 }
+
+cli
+  .command('bundle <output>')
+  .description('Try smaller imports against your real build and confirm the result twice')
+  .option('--min-saved <size>', 'minimum raw reduction, at least one byte', '1')
+  .option('--min-gzip-saved <size>', 'minimum gzip reduction', '0')
+  .option('--expect <fingerprint>', 'require the reviewed inputs, accepted changes, tests and build outputs')
+  .option('--patch <file>', 'save only a verified import patch outside the project')
+  .option('--html <file>', 'save an offline build comparison outside the project')
+  .option('--write', 'apply the verified result with undo')
+  .addHelpText(
+    'after',
+    '\nExample  shrink-anything bundle dist -- npm run test-and-build\nUse a trusted command that emits a fresh output in each private copy.\n',
+  )
+  .action(async (measure, opts) => {
+    needCheck()
+    const flags = cli.opts()
+    if (opts.html !== undefined && (opts.write || opts.patch !== undefined))
+      throw new Error('Choose --html, --patch or --write per run.')
+    if (flags.id || flags.only || flags.entry)
+      throw new Error('Bundle verifies import groups together. Use --exclude to protect specific files.')
+    const gates = await buildOptions({ ...opts, measure })
+    if (!gates.minSaved) throw new Error('Bundle needs --min-saved of at least one byte.')
+    const { optimizeBundle } = await import('./bundle/index.js')
+    const result = await optimizeBundle(root(), {
+      ...verifyOptions(),
+      ...gates,
+      measure,
+      exclude: flags.exclude,
+      expect: opts.expect,
+      write: !!opts.write,
+      patch: opts.patch,
+    })
+    if (opts.html !== undefined) {
+      const { bundlePage } = await import('./explorer/bundle.js')
+      await newFile(opts.html, root(), bundlePage(basename(root()), result))
+    }
+    if (json) write(JSON.stringify({ version: VERSION, ...result, html: opts.html }))
+    else {
+      const { bundleVerdict } = await import('./bundle/display.js')
+      write(bundleVerdict(result, p) + (opts.html !== undefined ? '\n  Saved ' + clean(opts.html) : ''))
+    }
+    if (result.status !== 'verified' && result.status !== 'unchanged') process.exitCode = 1
+    else if (result.status === 'unchanged' && (opts.patch !== undefined || opts.write)) process.exitCode = 1
+  })
 
 cli
   .command('report')
@@ -621,13 +694,19 @@ cli
   .command('mcp')
   .description('Serve two MCP tools over stdio in this project')
   .option('--allow-write', 'allow verified receipts and named undo')
+  .option('--allow-pack', 'allow the inspector to run npm pack offline without lifecycle scripts')
+  .option('--measure <path>', 'require fresh build measurements on every verification')
+  .option('--min-saved <size>', 'minimum raw build reduction')
+  .option('--min-gzip-saved <size>', 'minimum gzip build reduction')
   .action(async (opts) => {
     const { serve } = await import('./mcp.js')
     await serve({
       root: await realpath(root()),
       ...verifyOptions(),
+      ...(await buildOptions(opts)),
       ...scanOptions(),
       allowWrite: !!opts.allowWrite,
+      allowPack: !!opts.allowPack,
     })
   })
 
@@ -645,7 +724,7 @@ async function open() {
           '  shrink-anything plan            Preview changes',
           '  shrink-anything verify -- npm test   Test on a copy',
           '',
-          '  Add --deep for 25 languages or -C <path> to choose a project.',
+          '  Try scan --full for all checks or -C <path> to choose a project.',
           '  Use --help for every command and option.',
         ].join('\n'),
       )
@@ -671,7 +750,7 @@ for (const command of cli.commands) {
   const name = command.name()
   const group = ['ui', 'demo', 'doctor', 'languages'].includes(name)
     ? 'Getting started'
-    : ['scan', 'watch', 'since', 'surface', 'explain'].includes(name)
+    : ['scan', 'watch', 'since', 'surface', 'explain', 'graph', 'deps'].includes(name)
       ? 'Find and understand'
       : ['plan', 'verify', 'cut', 'status', 'undo', 'recover'].includes(name)
         ? 'Check and change'
@@ -679,6 +758,58 @@ for (const command of cli.commands) {
   command.helpGroup(p.accent(group))
 }
 cli.commandsGroup(p.accent('Getting started'))
+
+// Keep the everyday path visible on a 24-line terminal. The complete reference
+// and shell completion still come from Commander's registered options.
+cli.configureHelp({
+  formatHelp(command, helper) {
+    if (command !== cli || flags.includes('--help-all'))
+      return Help.prototype.formatHelp.call(helper, command, helper)
+    const row = (name: string, description: string) => '  ' + p.ink(name.padEnd(27)) + description
+    return [
+      '  shrink-anything [command] [options]',
+      '',
+      p.accent('  Start here'),
+      row('shrink-anything', 'Open the interactive console'),
+      row('demo', 'Try a project you can safely change'),
+      row('scan --full', 'Find unused code, packages and assets'),
+      row('plan --full', 'Preview the proposed changes'),
+      row('verify --full -- npm test', 'Run a trusted check in copies'),
+      '',
+      p.accent('  Measure'),
+      row('graph [path]', 'Follow imports from entry points'),
+      row('deps', 'See installed bytes you could remove'),
+      row('pack', 'Compare offline npm tarballs'),
+      row('bundle dist -- <check>', 'Try smaller imports against a build'),
+      '',
+      p.accent('  Apply and restore'),
+      row('cut --id <id> -- <check>', 'Verify and write a selected edit'),
+      row('status  ·  undo', 'List sessions or restore the latest'),
+      '',
+      '  -C <path>   Choose a folder     --json   Machine-readable output',
+      '  Run <command> --help for details or --help-all for the full list.',
+      '',
+    ].join('\n')
+  },
+})
+cli.on('option:help-all', () => cli.help())
+for (const command of cli.commands) {
+  const name = command.name()
+  if (
+    ['scan', 'watch', 'since', 'plan', 'verify', 'cut', 'report', 'explain', 'task', 'mcp'].includes(name)
+  ) {
+    command.addHelpText(
+      'after',
+      [
+        '',
+        'Scope  --full  or choose --deep, --graph, --deps and --assets',
+        '       --entry <path>  ·  --exclude <glob>  ·  --only <kinds>',
+        'Kinds  ' + kinds.join(', '),
+        'Keep these flags when checking a saved selection. Use --help-all for all options.',
+      ].join('\n'),
+    )
+  }
+}
 
 process.stdout.on('error', (e) => {
   if ((e as NodeJS.ErrnoException).code === 'EPIPE') process.exit(0)

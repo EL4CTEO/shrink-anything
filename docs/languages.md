@@ -16,6 +16,14 @@ A **ready** finding (`safe` in JSON) includes an edit you can test. A **review**
 
 ## Which edits can I test?
 
+### Additional reductions in 1.5
+
+`scan --deep --only simplify` tries single-expression arrows and literal object shorthand in JS/TS, [Python control flow](python-reductions.md) and [Go declarations](go-reductions.md). Skip this pass for projects that inspect exact source text. Review line-length limits, profiler line numbers and generated API documentation before accepting a change.
+
+`--deep --only duplicate` also searches for [near duplicates](research.md#what-a-near-duplicate-score-means) in supported function bodies. The candidate search is bounded. An exact edit distance on normalized tokens explains a reported match. Similarity alone never produces an edit. Inline Rust test code still supplies usage evidence.
+
+With `--graph`, [eligible JS/TS internal exports and closed groups of modules](graph.md) can enter verification. The separate `surface` report remains review-only. Language coverage varies by construct and project conventions.
+
 The first 20 rows follow RedMonk’s ranking. [RedMonk, January 2026](https://redmonk.com/sogrady/2026/04/14/language-rankings-1-26/)
 
 The final five rows cover Lua, Luau, Zig, Solidity and Elixir. The file column includes inputs that supply reference evidence only.
@@ -58,6 +66,6 @@ Other languages use Tree-sitter syntax trees and project-wide name matching. A r
 
 Connected private helpers can form one finding. If `_odd` and `_even` call each other and have no outside references, one finding can cover both edits. A caller in a test keeps the cycle. Attached comments, reflection, unreadable sources or incomplete parses can block edits. Review scan warnings before relying on the results.
 
-Possible unused modules, duplicate functions and simplifications stay under manual review. JavaScript and TypeScript trace literal module links from inferred entry points. Python, PHP, Ruby, Lua, Luau and Dart check mentions of module names and their declarations. Private naming conventions alone cannot establish that external consumers have stopped using a name.
+Duplicate functions and uncertain simplifications stay under manual review. The optional [graph pass](graph.md) can propose removing an isolated JS/TS module group after checking known roots and importers. Python, PHP, Ruby, Lua, Luau and Dart check mentions of module names and their declarations. Private naming conventions alone cannot establish that external consumers have stopped using a name.
 
 The [25 sample cases](evidence/languages.json) record one synthetic example per language. Each edited sample parsed again, and a reference in the corresponding control prevented the edit. These checks cover the examples only. Use a trusted project build and tests before applying changes.

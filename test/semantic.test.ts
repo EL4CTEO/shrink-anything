@@ -1,5 +1,6 @@
 import path from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { Checker, Program } from 'typescript/async'
+import { describe, expect, it, vi } from 'vitest'
 import type { Project, Proposal } from '../src/model.js'
 import { analyzeSemantic, checkSyntax } from '../src/semantic/index.js'
 
@@ -29,6 +30,220 @@ function apply(text: string, proposals: Proposal[]): string {
 // A cold Windows compiler launch can exceed Vitest's default five seconds
 // when integration suites are spawning their own child processes.
 describe('TypeScript symbol reachability', { timeout: 60_000 }, () => {
+  it('resolves named workspace configs without reading node_modules or running config code', async () => {
+    const p = project({
+      'tsconfig.json': '{"extends":["@team/config/base.json","team-jsx","@external/missing"]}',
+      'configs/paths/package.json': '{"name":"@team/config"}',
+      'configs/paths/base.json':
+        '{"compilerOptions":{"baseUrl":"../../src","paths":{"@data":["actual.ts"]}}}',
+      'configs/jsx/package.json': '{"name":"team-jsx","tsconfig":"./custom.json"}',
+      'configs/jsx/custom.json': '{"compilerOptions":{"jsxFactory":"makeElement"}}',
+      'src/index.tsx': 'import "@data"; import { makeElement } from "jsx-tools"; export const app=<main/>',
+      'src/actual.ts': 'export const value = true',
+      'src/unused.ts': 'export const hidden = true',
+    })
+    expect((await analyzeSemantic(p)).map((item) => item.path)).toEqual(['src/unused.ts'])
+    expect(p.warnings).toEqual([])
+  })
+
+  it('keeps JSX aliases, implicit factory receivers and custom pragma names', async () => {
+    const p = project({
+      'tsconfig.json': '{"extends":["./config/jsx","./config/extra.json"]}',
+      'config/jsx.json':
+        '{"compilerOptions":{"jsxFactory":"\\u5de5\\u5177.h", "jsxFragmentFactory":"Fragments.create",},}',
+      'config/extra.json': '{"extends":"../tsconfig.json"}',
+      'src/view.tsx': [
+        'import { Factory as 工具, Fragments } from "./runtime"',
+        'import * as UI from "./ui"',
+        'import { Button as Action } from "./controls"',
+        'import type { Props as Options } from "./types"',
+        'export const render = (options: Options) => <><Action {...options}/><UI.Card/></>',
+      ].join('\n'),
+      'src/custom.jsx': [
+        '// @jsx custom.h',
+        '// @jsxFrag section',
+        'import { h as custom, Fragment as section } from "./custom-runtime"',
+        'export const render = () => <><span /></>',
+      ].join('\n'),
+    })
+    expect(await analyzeSemantic(p, ['code'])).toEqual([])
+    expect(p.warnings).toEqual([])
+  })
+
+  it('leaves JSX-producing private groups for review because of emitted runtime imports', async () => {
+    const p = project({
+      'src/view.tsx': 'export {}; function dead(){return <span/>}; function plain(){return 1}',
+      'src/custom.jsx': 'import React from "react"; const hidden = () => <></>',
+    })
+    const findings = await analyzeSemantic(p, ['code'])
+    expect(findings.map(({ name, risk }) => [name, risk])).toEqual([
+      ['dead', 'review'],
+      ['plain', 'safe'],
+      ['hidden', 'review'],
+    ])
+    for (const item of findings.filter((f) => f.risk === 'review')) {
+      expect(item.edits).toBeUndefined()
+      expect(item.evidence.join(' ')).toContain('JSX')
+    }
+  })
+
+  it('follows project references, relative config chains and inherited base URLs without recursion', async () => {
+    const p = project({
+      'tsconfig.json': '{"references":[{"path":"./config/web.json"}]}',
+      'config/web.json':
+        '{"extends":"./base","compilerOptions":{"paths":{"@views/*":["components/*-view.ts"]}}}',
+      'config/base.json':
+        '{"extends":"./web.json","compilerOptions":{"baseUrl":"../src","paths":{"@startup":["init/bootstrap-ui.ts"]}}}',
+      'src/index.ts': 'import "@startup"; export {view} from "@views/admin?browser"',
+      'src/init/bootstrap-ui.ts': 'export const online=true',
+      'src/components/admin-view.ts': 'export const view=true',
+      'src/components/stale-view.ts': 'export const unused=true',
+    })
+    expect((await analyzeSemantic(p, ['file'])).map((item) => item.path)).toEqual([
+      'src/components/stale-view.ts',
+    ])
+    expect(p.warnings).toEqual([])
+  })
+
+  it('distinguishes property names, remote exports and local aliases from local reads', async () => {
+    const source = [
+      'import { join, dirname } from "node:path"',
+      'import type { Remote as Active } from "./api"',
+      'type Remote = number',
+      'type Old = boolean',
+      'type Public = string',
+      'type Device = unknown',
+      'const count = 0',
+      'const fallback = 3',
+      'const key = "name"',
+      'const receiver = { read: 1 }',
+      'export type { Active as Public }',
+      'export type { Old } from "./other"',
+      'export type External = import("./other").Device',
+      'export function show(fields: any, input: any) {',
+      '  const { count: total } = input',
+      '  return [fields.join(","), dirname("a"), input[key], receiver.read, total, {fallback}]',
+      '}',
+    ].join('\n')
+    const findings = await analyzeSemantic(project({ 'src/consumer.ts': source }))
+    expect(findings.map((item) => item.name)).toEqual(['join', 'Remote', 'Old', 'Public', 'Device', 'count'])
+    expect(findings[0]).toMatchObject({ risk: 'review', rule: 'ts.unused-import' })
+    expect(findings[0].edits).toBeUndefined()
+    const result = apply(source, findings)
+    expect(result).toContain('export type { Active as Public }')
+    expect(result).toContain('import { join, dirname }')
+    expect(result).not.toContain('type Device = unknown')
+  })
+
+  it('distinguishes a namespace receiver from an import type qualifier with the same spelling', async () => {
+    const source = [
+      'import type * as Models from "./models"',
+      'import type * as Other from "./unused"',
+      'type User = unknown',
+      'export type RecordView = Models.User | import("./types").Other.User',
+    ].join('\n')
+    const findings = await analyzeSemantic(project({ 'src/types.ts': source }), ['code'])
+    expect(findings.map((item) => item.name)).toEqual(['Other', 'User'])
+    expect(apply(source, findings)).toBe(
+      'import type * as Models from "./models"\nexport type RecordView = Models.User | import("./types").Other.User',
+    )
+  })
+
+  it('uses the assignment target symbol only for the shorthand name, never its default', async () => {
+    const source = [
+      'import { imported } from "./lib"',
+      'const fallback = 1',
+      'const unused = 2',
+      'function read(input: any) {',
+      '  let x = 0, y = 0',
+      '  ;({ x = fallback, y = imported } = input)',
+      '  return x + y',
+      '}',
+      'export { read }',
+    ].join('\n')
+    const findings = await analyzeSemantic(project({ 'src/read.ts': source }))
+    expect(findings.map((item) => item.name)).toEqual(['unused'])
+    expect(apply(source, findings)).toBe(source.replace('const unused = 2\n', ''))
+  })
+
+  it('honors explicit retention comments even for uses injected by build tools', async () => {
+    const source = [
+      '// This must remain here for the build transform.',
+      'import { injected } from "./injected"',
+      'export { injected } from "./injected"',
+      '// Do not remove this type.',
+      'type Generated = number',
+      'const required = 1; // keep this declaration',
+      'const unused = 2;',
+      'export class Live {',
+      '  // Must stay for the runtime wrapper.',
+      '  private install() {}',
+      '}',
+    ].join('\n')
+    const findings = await analyzeSemantic(project({ 'src/build.ts': source }))
+    expect(findings.map((item) => item.name)).toEqual(['unused'])
+  })
+
+  it('traces unshadowed reads without querying every use or fetching irrelevant test trees', async () => {
+    const p = project(
+      {
+        'src/index.ts': [
+          'import { run } from "./api"',
+          'type Payload = string',
+          'function invoke(value: Payload) { return run(value) }',
+          'export function execute() { return invoke("x") }',
+          'export function load(name: string) { return import(name) }',
+        ].join('\n'),
+        'src/index.test.ts': 'import { execute } from "./index"; execute()',
+      },
+      ['src/index.test.ts'],
+    )
+    const trees = vi.spyOn(Program.prototype, 'getSourceFile')
+    const requests = vi.spyOn(Checker.prototype, 'getSymbolAtLocation')
+    try {
+      expect(await analyzeSemantic(p)).toEqual([])
+      expect(p.warnings).toEqual([])
+      expect(trees.mock.calls.map(([path]) => path)).toEqual(['src/index.ts'])
+      expect(requests).not.toHaveBeenCalled()
+    } finally {
+      trees.mockRestore()
+      requests.mockRestore()
+    }
+  })
+
+  it('still checks protected consumers for unresolved private methods after a computed load', async () => {
+    const p = project(
+      {
+        'src/index.ts': 'export class Service { private pending(){} private stale(){} }; import(dynamic)',
+        'src/unused.ts': 'export const value = 2',
+        'tests/spec.ts': 'import { Service } from "../src/index"; spyOn(new Service(), "pending")',
+      },
+      ['tests/spec.ts'],
+    )
+    const findings = await analyzeSemantic(p)
+    expect(findings.map((item) => item.name)).toEqual(['Service.stale'])
+    expect(p.warnings).toEqual([])
+    p.files[2].text = 'export const broken = ;'
+    expect(await analyzeSemantic(p)).toEqual([])
+    expect(p.warnings[0]).toContain('tests/spec.ts')
+  })
+
+  it('keeps checker resolution for generic and parameter shadowing and import elision', async () => {
+    const source = [
+      'import { plugin } from "./plugin"',
+      'type Param = number',
+      'const field = 1',
+      'export function live<Param>(field: Param) { return {field, plugin} }',
+      'function privateUser(){return plugin()}',
+    ].join('\n')
+    const findings = await analyzeSemantic(project({ 'src/shadowed.ts': source }))
+    expect(findings.map((item) => [item.name, item.risk])).toEqual([
+      ['Param', 'safe'],
+      ['field', 'safe'],
+      ['privateUser', 'review'],
+    ])
+  })
+
   it('resolves private method groups and keeps live constructor, field and brand references', async () => {
     const p = project(
       {

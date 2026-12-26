@@ -1,0 +1,188 @@
+{
+  "mixed": {
+    "node": "v26.15.1",
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i5-10500 CPU @ 3.10GHz",
+    "uvThreadPoolSize": "default",
+    "packageLockSha256": "c05a3a2c2dc5fee052ce487e4a5d9166538750c50e22881720b67193173366e2",
+    "verifierSha256": "4f6e68fa21a810fab79203b1205039baafee6a3b16a73eab6268c37c3a5d0076",
+    "beforeWorkspaceSha256": "00b314999c0e2ea5c579eb898e3adcc0efeeeb2e9b35d9e56f13974ef8faa613",
+    "afterWorkspaceSha256": "7092740c5a93e384c4ef9934daef4bf7a3bb23480e0069e45e501eb16af06d38",
+    "contents": {
+      "files": 11626,
+      "directories": 1514,
+      "links": 0,
+      "bytes": 385858672,
+      "sha256": "a4cf9c939c6ea37ddb46f24e6938591cb653180719e4b5884419d08bf49ac7b9"
+    },
+    "verifiedFreshCopies": 16,
+    "samples": [
+      {
+        "pair": 1,
+        "variant": "before",
+        "wallMs": 32951,
+        "parentCpuMs": 48531,
+        "baselineMs": 16688,
+        "trialMs": 16263,
+        "commandsMs": 259
+      },
+      {
+        "pair": 1,
+        "variant": "after",
+        "wallMs": 44214,
+        "parentCpuMs": 47969,
+        "baselineMs": 18084,
+        "trialMs": 26130,
+        "commandsMs": 441
+      },
+      {
+        "pair": 2,
+        "variant": "after",
+        "wallMs": 36110,
+        "parentCpuMs": 48500,
+        "baselineMs": 17560,
+        "trialMs": 18549,
+        "commandsMs": 362
+      },
+      {
+        "pair": 2,
+        "variant": "before",
+        "wallMs": 53844,
+        "parentCpuMs": 50703,
+        "baselineMs": 26177,
+        "trialMs": 27667,
+        "commandsMs": 721
+      },
+      {
+        "pair": 3,
+        "variant": "before",
+        "wallMs": 44589,
+        "parentCpuMs": 50359,
+        "baselineMs": 26838,
+        "trialMs": 17751,
+        "commandsMs": 401
+      },
+      {
+        "pair": 3,
+        "variant": "after",
+        "wallMs": 27089,
+        "parentCpuMs": 48844,
+        "baselineMs": 13726,
+        "trialMs": 13363,
+        "commandsMs": 280
+      },
+      {
+        "pair": 4,
+        "variant": "after",
+        "wallMs": 24290,
+        "parentCpuMs": 49171,
+        "baselineMs": 14035,
+        "trialMs": 10254,
+        "commandsMs": 241
+      },
+      {
+        "pair": 4,
+        "variant": "before",
+        "wallMs": 24638,
+        "parentCpuMs": 46266,
+        "baselineMs": 12680,
+        "trialMs": 11957,
+        "commandsMs": 199
+      }
+    ]
+  },
+  "repeat": {
+    "node": "v26.15.1",
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i5-10500 CPU @ 3.10GHz",
+    "uvThreadPoolSize": "default",
+    "packageLockSha256": "c05a3a2c2dc5fee052ce487e4a5d9166538750c50e22881720b67193173366e2",
+    "verifierSha256": "4f6e68fa21a810fab79203b1205039baafee6a3b16a73eab6268c37c3a5d0076",
+    "beforeWorkspaceSha256": "00b314999c0e2ea5c579eb898e3adcc0efeeeb2e9b35d9e56f13974ef8faa613",
+    "afterWorkspaceSha256": "7092740c5a93e384c4ef9934daef4bf7a3bb23480e0069e45e501eb16af06d38",
+    "contents": {
+      "files": 11664,
+      "directories": 1514,
+      "links": 0,
+      "bytes": 386792358,
+      "sha256": "b409a8dee35277e5e269fbe860ad4016f81514b78919d06550226c4d168ba0c2"
+    },
+    "verifiedFreshCopies": 16,
+    "samples": [
+      {
+        "pair": 1,
+        "variant": "before",
+        "wallMs": 49729,
+        "parentCpuMs": 53453,
+        "baselineMs": 17614,
+        "trialMs": 32115,
+        "commandsMs": 478
+      },
+      {
+        "pair": 1,
+        "variant": "after",
+        "wallMs": 58423,
+        "parentCpuMs": 48109,
+        "baselineMs": 43401,
+        "trialMs": 15023,
+        "commandsMs": 376
+      },
+      {
+        "pair": 2,
+        "variant": "after",
+        "wallMs": 28744,
+        "parentCpuMs": 49563,
+        "baselineMs": 15271,
+        "trialMs": 13473,
+        "commandsMs": 289
+      },
+      {
+        "pair": 2,
+        "variant": "before",
+        "wallMs": 38543,
+        "parentCpuMs": 51624,
+        "baselineMs": 23463,
+        "trialMs": 15080,
+        "commandsMs": 290
+      },
+      {
+        "pair": 3,
+        "variant": "before",
+        "wallMs": 38277,
+        "parentCpuMs": 49923,
+        "baselineMs": 16807,
+        "trialMs": 21471,
+        "commandsMs": 208
+      },
+      {
+        "pair": 3,
+        "variant": "after",
+        "wallMs": 22999,
+        "parentCpuMs": 48125,
+        "baselineMs": 12331,
+        "trialMs": 10668,
+        "commandsMs": 215
+      },
+      {
+        "pair": 4,
+        "variant": "after",
+        "wallMs": 21654,
+        "parentCpuMs": 49375,
+        "baselineMs": 11056,
+        "trialMs": 10599,
+        "commandsMs": 211
+      },
+      {
+        "pair": 4,
+        "variant": "before",
+        "wallMs": 31977,
+        "parentCpuMs": 50437,
+        "baselineMs": 16668,
+        "trialMs": 15309,
+        "commandsMs": 268
+      }
+    ]
+  }
+}

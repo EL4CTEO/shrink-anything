@@ -1,0 +1,94 @@
+{
+  "shrink": "1.5.0",
+  "date": "2026-12-26",
+  "node": "v26.15.1",
+  "python": "Python 3.15.3",
+  "platform": "win32",
+  "arch": "x64",
+  "scope": "Only simplify.python-* findings on unmodified public inputs. Raw source bytes with core.autocrlf=true. The upstream test run covers more-itertools only.",
+  "scan": "shrink-anything -C <checkout> --deep --only simplify --json scan",
+  "replay": "Set SHRINK_PYTHON_CHECKOUT to one checkout and run node node_modules/vitest/vitest.mjs run test/py-reduce.test.ts --maxWorkers=1 from the Shrink Anything source tree.",
+  "clone": "git -c core.hooksPath=/dev/null clone --template= --no-recurse-submodules --no-tags --depth=1 --revision=<revision> --config=core.autocrlf=true --config=core.symlinks=false -- https://github.com/<project>.git <checkout>",
+  "changeDigest": "SHA-256 of JSON.stringify of the path-sorted [path, beforeSHA256, afterSHA256] list of changed files.",
+  "sourceFiles": "Nonempty readable .py and .pyw files outside discovery protection.",
+  "totals": {
+    "sourceFiles": 347,
+    "files": 30,
+    "edits": 64,
+    "bytes": 1553,
+    "overlap": 0
+  },
+  "scans": [
+    {"project":"pallets/flask","revision":"49943b5a94413a530761350f04e896f76e8d620e","sourceFiles":35,"overlap":0,"files":3,"edits":7,"bytes":162,"changeDigest":"95d99e774238b2cec4efe90581abbe410aeb5551c89409e5e713b25822f766d7"},
+    {"project":"more-itertools/more-itertools","revision":"dee080e17b6f9130c3e381f49578caa258e08a36","sourceFiles":4,"overlap":0,"files":1,"edits":10,"bytes":212,"changeDigest":"888c6e5f117f4efdc18e4aa0280bd6e9addec0ec3e8bc7389f6235cacc5c2fe4"},
+    {"project":"psf/requests","revision":"76dfda3dbbe33933fa68700320ad889a3b97aa6a","sourceFiles":22,"overlap":0,"files":1,"edits":2,"bytes":32,"changeDigest":"35656a466a14b8a944ba5b1509aa68d48687f5e852ca4ec1238ab8e5c88d82db"},
+    {"project":"pallets/click","revision":"fb0a8e1a6283e5267478120a6cc0a01909fff3b0","sourceFiles":30,"overlap":0,"files":2,"edits":2,"bytes":42,"changeDigest":"74527df4a41ae82194e15eddc8ac8c10cf2f872ab0336968cc3e5ede7436f398"},
+    {"project":"encode/httpx","revision":"e347fb5e93b91f7cf63a575f595f33db8d90fe20","sourceFiles":23,"overlap":0,"files":2,"edits":6,"bytes":150,"changeDigest":"db79bf84950e9d9ee46b6b6fcd65b580e09ae113d1ebceaac61ddc164d975278"},
+    {"project":"pytest-dev/pytest","revision":"b252dc21da10c669486b2ace7b052a6b049b7e4b","sourceFiles":129,"overlap":0,"files":16,"edits":30,"bytes":772,"changeDigest":"540914e6244a4cd81dd3a6177b153b290ad4a083b486e6f282b092c4acae3bfa"},
+    {"project":"pallets/werkzeug","revision":"48d43973bb934b4dd918a071f88c59deea84fdf0","sourceFiles":104,"overlap":0,"files":5,"edits":7,"bytes":183,"changeDigest":"a310288402537d6ba7dd6d776adee5c0850906e66de6056c569a16565ad6c432"}
+  ],
+  "checks": {
+    "normalizedAstMatches": 30,
+    "optimizationLevels": [
+      0,
+      1,
+      2
+    ],
+    "codeObjectComparisons": {
+      "excludingLocations": 14,
+      "afterAligningLineNumbers": 16
+    },
+    "secondPassEdits": 0
+  },
+  "runtime": {
+    "project": "more-itertools/more-itertools",
+    "revision": "dee080e17b6f9130c3e381f49578caa258e08a36",
+    "path": "more_itertools/more.py",
+    "argv": [
+      "python",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-q"
+    ],
+    "timeoutMs": 90000,
+    "maxTrials": 1,
+    "beforeBytes": 182799,
+    "afterBytes": 182587,
+    "savedBytes": 212,
+    "beforeSHA256": "7319a11e7bffa783751063e37cbca18d265bb36823217fee7b77b4e241ce3b9f",
+    "afterSHA256": "a99ddaf14c513b0329c0582aff58f17f5078f6bf31a22628692daecc9713128f",
+    "restoredSHA256": "7319a11e7bffa783751063e37cbca18d265bb36823217fee7b77b4e241ce3b9f",
+    "baseline": {
+      "code": 0,
+      "durationMs": 28612,
+      "total": 945,
+      "passed": 927,
+      "skipped": 18
+    },
+    "trial": {
+      "code": 0,
+      "durationMs": 30424,
+      "total": 945,
+      "passed": 927,
+      "skipped": 18
+    },
+    "accepted": [
+      {"id":"6d739ee7ff97","rule":"simplify.python-guard","line":908,"bytes":31},
+      {"id":"af60c0457ed3","rule":"simplify.python-guard","line":2404,"bytes":31},
+      {"id":"0f1ce9008d46","rule":"simplify.python-elif","line":2485,"bytes":25},
+      {"id":"21f2a1377934","rule":"simplify.python-guard","line":4538,"bytes":23},
+      {"id":"2f79ee1e7bf2","rule":"simplify.python-guard","line":1788,"bytes":19},
+      {"id":"1aa54da0c32c","rule":"simplify.python-guard","line":2359,"bytes":19},
+      {"id":"b3b4ee71f907","rule":"simplify.python-guard","line":2425,"bytes":19},
+      {"id":"5fec47883233","rule":"simplify.python-guard","line":249,"bytes":15},
+      {"id":"c9d19dfbc1ff","rule":"simplify.python-guard","line":1575,"bytes":15},
+      {"id":"ae2de4346f45","rule":"simplify.python-guard","line":4082,"bytes":15}
+    ],
+    "rejected": [],
+    "skipped": []
+  }
+}

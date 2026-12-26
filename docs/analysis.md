@@ -23,7 +23,7 @@ Creating `preview` does not call `oldTitle`. Shrink keeps an initializer like `c
 | --- | --- |
 | `ts.unused-import` | Only explicit type bindings qualify. A value import can initialize a module. Even a type-only import can bring global declarations into the project. |
 | `ts.unused-private-method` | Constructors, fields and retained members can reference methods, including through `#handle in obj`. Classes with decorators, inheritance, computed members or static initialization are skipped. Reflection and indirect dispatch keep this rule review-only. |
-| `ts.unreferenced-module` | Workspace path aliases and package metadata help trace literal links. Incomplete discovery or computed imports can suppress this pass. Custom loaders and external consumers can hide links, so the file graph never authorizes deletion. |
+| `ts.unreferenced-module` | The default pass reports potential orphans for review. The separate [project graph](graph.md) can propose edits for isolated groups after tracing entry points. Missing roots and custom loaders can hide consumers. |
 
 Preflight compares syntax and binding diagnostics on changed files. Include the project’s own type check, build and relevant tests in verification. Removing the last JSX expression can change generated runtime imports. Shrink also flags TypeScript groups that use value imports for review because the compiler may omit a newly unused import.
 
@@ -34,6 +34,8 @@ Tree-sitter compares named function bodies independently of the TypeScript check
 `duplicate.body` matches syntax after ignoring formatting, comments and optional semicolons. `duplicate.structure` also allows consistent renaming of recognized parameters and locals in JavaScript, TypeScript and Python. Both consider parameter count. Strings, operators and unresolved names retain their spelling. Multi-statement blocks need at least eight substantive tokens. Other bodies need fourteen.
 
 Compare defaults, captured values and receiver binding before extracting a helper. Identical names can refer to different values. Clone findings are review-only. Their byte counts sum the additional bodies before the cost of a shared helper and its calls.
+
+`--deep` also compares similar functions with different bodies. It uses a bounded search to choose candidates, then checks the exact token edit distance within the similarity threshold. This search can miss pairs. [Read the matching rules and limits](research.md#what-a-near-duplicate-score-means).
 
 ## A syntax-only trial on Vue
 

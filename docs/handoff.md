@@ -12,7 +12,7 @@ shrink-anything plan --only code,dep --exclude "examples/**" --from-plan ../revi
 shrink-anything verify --only code,dep --exclude "examples/**" --from-plan ../review.json -- npm test
 ```
 
-Repeat the same `--only` values and `--exclude` patterns in the same order. Share these separately with the reviewer. Leave off `--id` when loading a plan. The reviewer can use another checkout with identical scanned paths, contents and protection flags. A changed test, new consumer, different line ending, missing ID or changed edit requires a new review.
+Keep the same scan flags, extra `--entry` paths, `--only` values and `--exclude` patterns. Share these separately with the reviewer. Leave off `--id` when loading a plan. The reviewer can use another checkout with identical scanned paths, contents, protection flags and discovery warnings. A changed test, new consumer, different line ending, missing ID or changed edit requires a new review.
 
 The JSON contains only the tool version, full project fingerprint, ordered IDs, a hash of the scope and a digest binding the selection to its concrete edits. It holds up to 10,000 unique IDs and 256 KiB. Readers reject duplicate keys, extra fields, empty selections and linked files. Write a new file to replace an old review.
 
@@ -31,7 +31,7 @@ git apply --check ../passing.patch
 
 **Treat a patch like source code.** It contains paths, context, replacement text and the full contents of deleted files. Inspect it before sharing. Export uses the scanned working-tree bytes, including UTF-8 BOMs, CRLF and missing final newlines. Git attributes, clean filters or automatic line-ending conversion may change what a different checkout expects. Check the patch against a matching copy.
 
-Exports require regular UTF-8 files of at most 2 MiB each, without links. Binary or unreadable files, ambiguous empty-file deletions and unsupported permissions stop the entire export. Combined source bytes and patch output each have a 32 MiB limit. If generating exact hunks times out, select fewer edits. Export never applies a patch or creates an undo journal.
+Text exports use regular UTF-8 files, normally up to 2 MiB with an 8 MiB limit for the root npm lock in dependency mode. Losslessly recompressed PNGs use reversible Git binary patches. Other binary edits, unreadable files, ambiguous empty-file deletions and unsupported permissions stop the entire export. Combined source bytes and patch output each have a 32 MiB limit. If generating exact hunks times out, select fewer edits. Export never applies a patch or creates an undo journal.
 
 On POSIX, the supported permission modes are `0644` and `0755`. Export reads the working tree, so it cannot infer a Git index executable bit on Windows. Windows deletion headers use `100644`. Export from a POSIX checkout if reversing a deletion must restore an executable bit.
 

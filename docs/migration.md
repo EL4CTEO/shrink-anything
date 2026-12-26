@@ -1,4 +1,10 @@
-# Moving from the 0.x CLI
+# Upgrading Shrink Anything
+
+## From 1.0 to 1.5
+
+Keep the existing `.shrink/v1` history. The regular scan still works. Run `scan --full` once to compare new proposals and review coverage warnings before changing a CI job. Create new plans, baselines and reports for the new version and scope. The optional `bundle` command runs your supplied build. `pack` invokes npm offline with scripts disabled. [Choose a workflow](cli.md).
+
+## From the 0.x CLI
 
 Version 1 is a fresh implementation. Keep the old executable available separately if you need to restore a 0.x change first. The new journal lives in `.shrink/v1` and cannot restore a previous version's backups. Never delete an old journal just to upgrade.
 

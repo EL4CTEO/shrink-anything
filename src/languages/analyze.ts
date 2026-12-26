@@ -5,7 +5,7 @@ import { family, policy as deepPolicy, type Policy } from './deep/index.js'
 import { visitSyntax } from './parser.js'
 import { ReferenceIndex } from './references.js'
 import { languageFor, languages, type SourceLanguage } from './registry.js'
-import { filePolicy, removableRange, uncertainty, type Range } from './safety.js'
+import { filePolicy, removableRange, rustScope, uncertainty, type Range } from './safety.js'
 
 interface Candidate extends Range {
   name: string
@@ -48,7 +48,7 @@ async function parseUnit(
   const symbols: Candidate[] = []
   let imports: Proposal[] = []
   await visitSyntax(file.path, text, (_, root) => {
-    if (file.protected) return
+    if (file.protected || (language === 'rust' && rustScope(root) === 'test')) return
     imports = extra?.imports?.(language, file, root) ?? []
     const policy = filePolicy(language, root, file.path, text)
     for (const declaration of extra?.declarations?.(root) ?? declarations(language, root)) {

@@ -1,0 +1,98 @@
+{
+  "shrink": "1.5.0",
+  "date": "2026-12-26",
+  "node": "v26.15.1",
+  "zlib": "1.4-02826db",
+  "platform": "win32",
+  "arch": "x64",
+  "scope": "Read-only optimization plans. Raw bytes in unmodified public checkouts. No unused-file deletions, project test claims or transfer-size estimates.",
+  "counters": {
+    "png": "All non-hidden PNGs outside protected paths. idatSavedBytes counts compressed payload only. savedBytes also counts removed IDAT chunk framing.",
+    "json": "Changed UTF-8 data files only, including GeoJSON. changedInputBytes is the sum of their original file sizes.",
+    "changeDigest": "SHA-256 of JSON.stringify of the path-sorted [path, beforeSHA256, afterSHA256] list. Null when unchanged."
+  },
+  "verification": "Every changed PNG was rendered by @resvg/resvg-js 2.6.2 and checked for identical pixels, byte-identical non-IDAT metadata and valid CRCs. JSON tokens were compared with jsonc-parser 3.3.1. Pillow 13.0.0 and Python json were used for a second offline check.",
+  "reproduce": {
+    "directory": "From the Shrink Anything source tree after npm ci. Use new checkout directories and Git with clone --revision support.",
+    "field": [
+      "node scripts/field-setup.mjs --fetch ../field",
+      "node scripts/field-setup.mjs --check ../field"
+    ],
+    "extra": "For each extra project, replace <revision> and <project> below. Name the directory after the repository without its owner.",
+    "clone": "git -c core.hooksPath=/dev/null clone --template= --no-recurse-submodules --no-tags --depth=1 --revision=<revision> --config=core.autocrlf=true --config=core.symlinks=false -- https://github.com/<project>.git ../asset-field/<name>",
+    "test": "Set SHRINK_ASSETS_FIELD to ../field, then ../asset-field. Run the following command once per directory. Each asset-check line contains one checkout.",
+    "command": "node node_modules/vitest/vitest.mjs run test/assets-png.test.ts --maxWorkers=1 --reporter=verbose --no-color"
+  },
+  "totals": {
+    "field": {
+      "projects": 14,
+      "png": {
+        "files": 84,
+        "beforeBytes": 6081753,
+        "changed": 52,
+        "savedBytes": 2007453,
+        "idatSavedBytes": 2002485
+      },
+      "json": {
+        "changed": 3,
+        "changedInputBytes": 213025,
+        "savedBytes": 35278
+      },
+      "savedBytes": 2042731
+    },
+    "extra": {
+      "projects": 4,
+      "png": {
+        "files": 86,
+        "beforeBytes": 5934695,
+        "changed": 46,
+        "savedBytes": 638430,
+        "idatSavedBytes": 636474
+      },
+      "json": {
+        "changed": 108,
+        "changedInputBytes": 4761039,
+        "savedBytes": 1761097
+      },
+      "savedBytes": 2399527
+    },
+    "combined": {
+      "projects": 18,
+      "png": {
+        "files": 170,
+        "beforeBytes": 12016448,
+        "changed": 98,
+        "savedBytes": 2645883,
+        "idatSavedBytes": 2638959
+      },
+      "json": {
+        "changed": 111,
+        "changedInputBytes": 4974064,
+        "savedBytes": 1796375
+      },
+      "savedBytes": 4442258
+    }
+  },
+  "field": [
+    {"project":"colinhacks/zod","revision":"43ef1883df72bf73116cd49c5f9e5be057a6ced1","png":{"files":30,"beforeBytes":4549386,"changed":30,"savedBytes":1913629,"idatSavedBytes":1908853},"json":{"changed":0,"changedInputBytes":0,"savedBytes":0},"savedBytes":1913629,"changeDigest":"d3dd998efb3ce6822a5e0de636d4772124ba6de7b4a59fa924fe21701775f61f"},
+    {"project":"vuejs/core","revision":"2f58b13776679d67f1de87f45e148d72ea73ef9e","png":{"files":0,"beforeBytes":0,"changed":0,"savedBytes":0,"idatSavedBytes":0},"json":{"changed":0,"changedInputBytes":0,"savedBytes":0},"savedBytes":0,"changeDigest":null},
+    {"project":"vitejs/vite","revision":"744c1c3c6a98234674b51a081467c4c17e16337f","png":{"files":16,"beforeBytes":208912,"changed":0,"savedBytes":0,"idatSavedBytes":0},"json":{"changed":0,"changedInputBytes":0,"savedBytes":0},"savedBytes":0,"changeDigest":null},
+    {"project":"expressjs/express","revision":"43fca52d28a422c8be48fd489cbd4f2d6152bab6","png":{"files":0,"beforeBytes":0,"changed":0,"savedBytes":0,"idatSavedBytes":0},"json":{"changed":0,"changedInputBytes":0,"savedBytes":0},"savedBytes":0,"changeDigest":null},
+    {"project":"pallets/flask","revision":"49943b5a94413a530761350f04e896f76e8d620e","png":{"files":5,"beforeBytes":339932,"changed":5,"savedBytes":57488,"idatSavedBytes":57320},"json":{"changed":0,"changedInputBytes":0,"savedBytes":0},"savedBytes":57488,"changeDigest":"0eaf28800c947a7b5d9018bca488ae0b086651328f0b97df7ebc2f1691b9eb73"},
+    {"project":"gin-gonic/gin","revision":"27797b1555615c36e807deaa7fe0b8623475c425","png":{"files":0,"beforeBytes":0,"changed":0,"savedBytes":0,"idatSavedBytes":0},"json":{"changed":0,"changedInputBytes":0,"savedBytes":0},"savedBytes":0,"changeDigest":null},
+    {"project":"tokio-rs/axum","revision":"de3d9b5265bcf389a9e3a2763fec1b3768c56bc1","png":{"files":0,"beforeBytes":0,"changed":0,"savedBytes":0,"idatSavedBytes":0},"json":{"changed":1,"changedInputBytes":175,"savedBytes":105},"savedBytes":105,"changeDigest":"9b635344710d3a6448d7d698241cf08ebbf3175c527c523d688597ea9e589ef8"},
+    {"project":"axios/axios","revision":"336118113ba94460b58e93842315e8701163ab9f","png":{"files":10,"beforeBytes":85491,"changed":10,"savedBytes":29957,"idatSavedBytes":29945},"json":{"changed":2,"changedInputBytes":212850,"savedBytes":35173},"savedBytes":65130,"changeDigest":"169c1ba75257c2ccdcb285210199f1e6dde653d7812ec6a1e317220d64e28171"},
+    {"project":"psf/requests","revision":"76dfda3dbbe33933fa68700320ad889a3b97aa6a","png":{"files":5,"beforeBytes":714252,"changed":2,"savedBytes":4228,"idatSavedBytes":4228},"json":{"changed":0,"changedInputBytes":0,"savedBytes":0},"savedBytes":4228,"changeDigest":"b3f6d3dc7707a929404719fa772691e1182c25f2bd1b60ba85d53fa3dd55bc8b"},
+    {"project":"reduxjs/redux-toolkit","revision":"69820b1eeba213891b8b32c113358c8b748801c6","png":{"files":17,"beforeBytes":170894,"changed":5,"savedBytes":2151,"idatSavedBytes":2139},"json":{"changed":0,"changedInputBytes":0,"savedBytes":0},"savedBytes":2151,"changeDigest":"82b181a39bc0f94fdab0d1552c6538b89196ca938782306c4120f11d31b013b7"},
+    {"project":"developit/mitt","revision":"6b41670516ed8e8b738612f60491995470aa63b3","png":{"files":0,"beforeBytes":0,"changed":0,"savedBytes":0,"idatSavedBytes":0},"json":{"changed":0,"changedInputBytes":0,"savedBytes":0},"savedBytes":0,"changeDigest":null},
+    {"project":"ai/nanoid","revision":"194748e3074ecf4252bde95afabf28141b83aade","png":{"files":1,"beforeBytes":12886,"changed":0,"savedBytes":0,"idatSavedBytes":0},"json":{"changed":0,"changedInputBytes":0,"savedBytes":0},"savedBytes":0,"changeDigest":null},
+    {"project":"google/uuid","revision":"2d3c2a9cc518326daf99a383f07c4d3c44317e4d","png":{"files":0,"beforeBytes":0,"changed":0,"savedBytes":0,"idatSavedBytes":0},"json":{"changed":0,"changedInputBytes":0,"savedBytes":0},"savedBytes":0,"changeDigest":null},
+    {"project":"more-itertools/more-itertools","revision":"dee080e17b6f9130c3e381f49578caa258e08a36","png":{"files":0,"beforeBytes":0,"changed":0,"savedBytes":0,"idatSavedBytes":0},"json":{"changed":0,"changedInputBytes":0,"savedBytes":0},"savedBytes":0,"changeDigest":null}
+  ],
+  "extra": [
+    {"project":"glynnbird/usstatesgeojson","revision":"e1487ea743d0c517744bb7419376126cfec04b16","png":{"files":0,"beforeBytes":0,"changed":0,"savedBytes":0,"idatSavedBytes":0},"json":{"changed":50,"changedInputBytes":2685042,"savedBytes":1486844},"savedBytes":1486844,"changeDigest":"a45f7aac4e35b15aa5b901d09181d69b1bfaa2ae37ca9a1c016cd4823feadb43"},
+    {"project":"excalidraw/excalidraw","revision":"c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c","png":{"files":28,"beforeBytes":1862217,"changed":21,"savedBytes":295513,"idatSavedBytes":294145},"json":{"changed":58,"changedInputBytes":2075997,"savedBytes":274253},"savedBytes":569766,"changeDigest":"ffbdbc2dee2a6c4cb3b06cc274d15f02007f1ba6b1e095a9ea3bf11bbf9ce4af"},
+    {"project":"Leaflet/Leaflet","revision":"462326d476a68b498a706c3567e362d3d96766d0","png":{"files":26,"beforeBytes":2034031,"changed":0,"savedBytes":0,"idatSavedBytes":0},"json":{"changed":0,"changedInputBytes":0,"savedBytes":0},"savedBytes":0,"changeDigest":null},
+    {"project":"vuejs/docs","revision":"f66b5825d64a722ea6abc6eaae9974aa09c0c109","png":{"files":32,"beforeBytes":2038447,"changed":25,"savedBytes":342917,"idatSavedBytes":342329},"json":{"changed":0,"changedInputBytes":0,"savedBytes":0},"savedBytes":342917,"changeDigest":"1ff3cf7c781bc779ac1bf8175ccd105839ed52e390d76c51366bba6bab895d55"}
+  ]
+}

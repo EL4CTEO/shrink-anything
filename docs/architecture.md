@@ -36,7 +36,14 @@ Node supplies the filesystem, process control, SQLite and hashing. Its standard 
 | `handoff.ts` | Bind saved selections to input and edit digests, revalidate them against fresh evidence and export Git patches. |
 | `languages/` | Parse non-ECMAScript sources and cross-reference names across the snapshot. |
 | `inventory/` | Check dependency declarations, references to media and identical files. |
-| `reduce/` | Compare function bodies and propose manual simplifications. |
+| `scope.ts` | Normalize the profile, additional entry points and cache identity across clients. |
+| `graph/` | Trace JS/TS entry points, conservative reachability and internal exports using the shared compiler session. |
+| `deps/` | Validate installed package graphs, synchronize manifest and lock edits and measure the regular files they remove. |
+| `assets/` | Check integrity references, validate PNG data and compact JSON without parsing numbers into floats. |
+| `reduce/` | Compare exact and similar function bodies and plan narrowly scoped syntax reductions. |
+| `bundle/` | Check installed export evidence, group import edits and require two matching build comparisons. |
+| `pack/` | Measure npm archives in disposable directories and validate the final file list. |
+| `explorer/` | Render self-contained module and package browsers with local search and content security policies. |
 | `edits.ts` | Validate UTF-16 ranges, compute net byte estimates and select a stable non-overlapping set. |
 | `engine.ts` | Coordinate scans, preflight, checks and one-use in-process delivery. |
 | `verify/` | Build fresh copies, run the supplied check, guard inputs and split failed batches. |

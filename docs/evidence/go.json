@@ -1,0 +1,140 @@
+{
+  "repository": "https://github.com/google/go-cmp",
+  "revision": "d48f6b5daa4acf1fa41cd641c703d4986c5870f8",
+  "tool": "@el4cteo/shrink-anything",
+  "version": "1.5.0",
+  "platform": "win32",
+  "arch": "x64",
+  "node": "v26.15.1",
+  "go": "go version go1.27.4 windows/amd64",
+  "scope": {
+    "flags": [
+      "--deep",
+      "--only",
+      "simplify"
+    ],
+    "command": [
+      "go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "120s",
+      "-v",
+      "./..."
+    ],
+    "timeoutSeconds": 360,
+    "environment": {
+      "GOWORK": "off",
+      "GOTOOLCHAIN": "local",
+      "GOPROXY": "off",
+      "CGO_ENABLED": "0",
+      "GOFLAGS": "-mod=readonly",
+      "GOMAXPROCS": "3"
+    },
+    "countUnit": "Go verbose PASS lines including subtests",
+    "units": "UTF-8 source bytes",
+    "buildTags": "Default for the complete suite. A second targeted test also used cmp_debug."
+  },
+  "scan": {
+    "fingerprint": "d3e3a8cf9f7c0e7330e01e0de6419129ea2450198c52430feac8971e9c6ebb0f",
+    "files": 49,
+    "bytes": 476703,
+    "protected": 13,
+    "goFiles": 42,
+    "goFilesAnalyzed": 32,
+    "goFilesProtected": 10,
+    "incompleteGoParses": 0,
+    "warnings": [],
+    "eligible": 2,
+    "review": 0
+  },
+  "changes": [
+    {
+      "id": "e4e13ebda820",
+      "path": "cmp/report.go",
+      "line": 19,
+      "rule": "simplify.go-fields",
+      "name": "defaultReporter",
+      "bytes": 11,
+      "beforeSha256": "4f7fc6eec9f7f02b35926392a939a97788bd297e6b3898bfbe0857889523ee19",
+      "afterSha256": "4680c873ac55974e999ac47891f17e99166bd1f47c0d6ede8902706dca7e047e"
+    },
+    {
+      "id": "6b59463fc219",
+      "path": "cmp/internal/diff/diff.go",
+      "line": 92,
+      "rule": "simplify.go-parameters",
+      "name": "ix, iy",
+      "bytes": 4,
+      "beforeSha256": "de6127a170d36f8a83ce1743e06c99491bc33f6186864cfff213cbcacb207ae4",
+      "afterSha256": "00855b56c31dbb9de1a985b192ba7184a4a7e0a9b7784bd544d3ad879ba6faa8"
+    }
+  ],
+  "verify": {
+    "applied": false,
+    "bytes": 15,
+    "baseline": {
+      "exit": 0,
+      "passes": 733
+    },
+    "trials": [
+      {
+        "ids": [
+          "e4e13ebda820",
+          "6b59463fc219"
+        ],
+        "exit": 0,
+        "passes": 733,
+        "ok": true
+      }
+    ],
+    "accepted": 2,
+    "rejected": 0,
+    "skipped": 0
+  },
+  "privateCopy": {
+    "bytesBefore": 476703,
+    "bytesAfter": 476688,
+    "cut": {
+      "applied": true,
+      "baselinePasses": 733,
+      "trialPasses": [
+        733
+      ],
+      "accepted": 2,
+      "rejected": 0,
+      "skipped": 0
+    },
+    "taggedCheck": {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "-timeout",
+        "120s",
+        "-tags=cmp_debug",
+        "-run",
+        "^TestResult$",
+        "-v",
+        "./cmp/internal/diff"
+      ],
+      "beforePasses": 1,
+      "afterPasses": 1
+    },
+    "rescan": {
+      "eligible": 0,
+      "review": 0
+    },
+    "undo": {
+      "paths": [
+        "cmp/internal/diff/diff.go",
+        "cmp/report.go"
+      ],
+      "restored": true
+    },
+    "digest": "SHA-256 of concatenated relative parent paths, file names and bytes in Node locale path order on Windows, omitting .git and .shrink.",
+    "beforeSha256": "73ad3254434d92c8dab96bf7b98b8804507d4a007a6a857557c7aad6bd794639",
+    "afterSha256": "598d9a75b3e32dffec9376b2720df83532b9131ecc7047a133ce3748a53f3331",
+    "restoredSha256": "73ad3254434d92c8dab96bf7b98b8804507d4a007a6a857557c7aad6bd794639"
+  }
+}

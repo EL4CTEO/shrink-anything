@@ -2,7 +2,7 @@ import { emitKeypressEvents, type Key } from 'node:readline'
 import stringWidth from 'string-width'
 import { clean, fit, palette, ttyColor } from '../display.js'
 import { backspace, tail } from './text.js'
-import { panel, type Screen } from './view.js'
+import { pageContent, panel, type Screen } from './view.js'
 
 type KeyStroke = { str: string; name: string; ctrl?: boolean }
 export class Terminal {
@@ -131,28 +131,10 @@ export class Terminal {
   async page(title: string, text: string, confirm?: string) {
     let scroll = 0
     // Treat all project strings as untrusted. Only apply our own terminal styles.
-    const rows = text.split('\n').map((t) => clean(t.replace(/\r$/, '').replaceAll('\t', '  ')))
+    const content = pageContent(text)
     for (;;) {
       this.draw((s) => {
-        const lines = rows.flatMap((row) => {
-          const chunks: string[] = []
-          let rest = row
-          while (stringWidth(rest) > s.w) {
-            const chunk = fit(rest, s.w).slice(0, -1)
-            if (!chunk) break
-            chunks.push(chunk)
-            rest = rest.slice(chunk.length)
-          }
-          return [...chunks, rest].map((i) =>
-            (row.startsWith('+')
-              ? s.p.accent
-              : row.startsWith('-')
-                ? s.p.bad
-                : row.startsWith('@@')
-                  ? s.p.muted
-                  : s.p.ink)(i),
-          )
-        })
+        const lines = content(s)
         scroll = Math.max(0, Math.min(scroll, lines.length - (s.h - 5)))
         return panel(
           s,

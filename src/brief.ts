@@ -1,4 +1,5 @@
 import { size } from './display.js'
+import { profileFlags } from './scope.js'
 import { compare, select } from './edits.js'
 import type { Analysis } from './engine.js'
 import type { Finding, Location } from './model.js'
@@ -9,6 +10,18 @@ const validId = /^[a-f0-9]{12}$/
 // Report only fixed descriptions of what the scanner observed. Titles, explanations
 // and warnings can contain arbitrary repository text, including instructions.
 const reasons = new Map([
+  [
+    'duplicate.near',
+    'Closely related function bodies. Check the differing behavior before extracting shared code.',
+  ],
+  [
+    'graph.unreachable-module',
+    'No known entry reaches this group. Check deployment and runtime entry points.',
+  ],
+  ['graph.unused-export', 'No static consumer in this graph. Check public APIs and dynamic access.'],
+  ['deps.npm-prune', 'Coordinated manifest and lockfile change. Check a fresh installation.'],
+  ['assets.png', 'Lossless PNG rewrite. Verify decoded pixels and any byte-level consumers.'],
+  ['assets.json', 'Whitespace-only data compaction. Check formatting and byte-level consumers.'],
   ['ts.unused-import', 'Unused import binding. Check module side effects.'],
   [
     'ts.unused-export',
@@ -19,6 +32,16 @@ const reasons = new Map([
   ['inventory.identical-file', 'Matching byte count and SHA-256. Check both paths before consolidating.'],
   ['inventory.unreferenced-asset', 'No literal filename reference. Check generated URLs.'],
   ['simplify.forwarder', 'Arguments pass through unchanged. Check API and callback contracts.'],
+  [
+    'simplify.concise-arrow',
+    'A single expression can replace this return block. Check source-based consumers.',
+  ],
+  ['simplify.shorthand', 'An object key and its value have the same identifier. Check your syntax target.'],
+  ['simplify.python-guard', 'Every preceding branch leaves this block. Check the dedented code.'],
+  ['simplify.python-condition', 'Combine nested checks with the same short-circuit order.'],
+  ['simplify.python-elif', 'A single condition in the else block can be an elif.'],
+  ['simplify.go-parameters', 'Adjacent named parameters or results share the same type.'],
+  ['simplify.go-fields', 'Adjacent fields share a type. Check how your tools read the declaration.'],
   ['simplify.return-temp', 'A local is returned immediately. Check whether its name adds clarity.'],
   ['simplify.identical-branches', 'Branches match. Check for a missing case or condition side effects.'],
   ['simplify.boolean-return', 'Branches return opposite booleans. Preserve boolean conversion.'],
@@ -89,7 +112,9 @@ export function brief(a: Analysis, limit = 12): string {
   const manual = ranked.filter((f) => f.risk === 'review')
   const count = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 12
   const first = count && (edits[0] ?? manual[0])
-  const command = a.mode ?? (a.options.deep ? 'scan --deep' : 'scan')
+  const command = a.mode ?? 'scan'
+  const flags = profileFlags(a.options)
+  const mode = flags ? ' ' + flags : ''
   const warnings = a.project.warnings.length
   const s = a.summary
   const snapshot = /^[a-f0-9]{64}$/.test(a.fingerprint) ? `Snapshot \`${a.fingerprint.slice(0, 16)}\` · ` : ''
@@ -101,20 +126,19 @@ export function brief(a: Analysis, limit = 12): string {
     `${snapshot}${s.files} file${s.files === 1 ? '' : 's'} · ${s.protected} protected · ${s.eligible} independent edit${s.eligible === 1 ? '' : 's'} (up to ${size(s.estimatedBytes)}) · ${s.review} for manual review.`,
     '',
     'No tests ran. Dynamic loading and external consumers can hide usage. Passing checks cover only exercised behavior.',
-    ...(a.options.deep ? ['Deep analysis is active. Include --deep in every follow-up.'] : []),
+    ...(flags ? ['Include ' + flags + ' in every follow-up.'] : []),
     ...(a.cached ? ['Cached results. Rescan before relying on these IDs.'] : []),
     ...(warnings
       ? [
-          `Coverage may be incomplete. Inspect ${warnings} scan warning${warnings === 1 ? '' : 's'} with \`shrink-anything ${command}${a.options.deep ? ' --deep' : ''} --json\`.`,
+          `Coverage may be incomplete. Inspect ${warnings} scan warning${warnings === 1 ? '' : 's'} with \`shrink-anything ${command}${mode} --json\`.`,
         ]
       : []),
-    ...(a.options.only?.length || a.options.exclude?.length
+    ...(a.options.only?.length || a.options.exclude?.length || a.options.entries?.length
       ? ['This scan is scoped. Reuse its filters for follow-up commands.']
       : []),
   ]
   if (!a.findings.length) return [...intro, '', 'No findings in this scope.', ''].join('\n')
 
-  const mode = a.options.deep ? ' --deep' : ''
   const actions = first
     ? [
         `Inspect details with \`shrink-anything explain ${first.id}${mode}${first.rule === 'ts.unused-export' ? ' --surface' : ''}\`. Substitute any listed ID.`,

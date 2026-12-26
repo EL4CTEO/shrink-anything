@@ -1,0 +1,740 @@
+{
+  "node": "v26.15.1",
+  "platform": "win32",
+  "arch": "x64",
+  "processor": "Intel(R) Core(TM) i5-10500 CPU @ 3.10GHz",
+  "host": "1.0.0",
+  "before": {
+    "typescript": "7.1.2",
+    "semanticHash": "175058abc1173c5d2829dd923cab1a6039d1197e1432520238170b4923b600da"
+  },
+  "after": {
+    "version": "1.5.0",
+    "typescript": "7.1.2",
+    "semanticHash": "bd316d1f93166c878ba0c1f1d6a4cf6a3e25bff5cb530becd47314bcea4094a5"
+  },
+  "only": [
+    "code"
+  ],
+  "cache": false,
+  "started": "2026-12-26T17:09:41.912Z",
+  "workloads": [
+    {
+      "project": "colinhacks/zod",
+      "revision": "43ef1883df72bf73116cd49c5f9e5be057a6ced1",
+      "files": 749,
+      "protected": 350,
+      "protectedDigest": "786e7ac99f0519abe132cde55d389f5db41d1e858b8d5dad2f12d59572dbba03",
+      "fingerprint": "8a5ef2acdb53dbfc50c1460db2665833768d62f3be8e2f497fd7431c5d10b981",
+      "warnings": [],
+      "eligible": 0,
+      "estimatedBytes": 0,
+      "safeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "removedReview": [],
+      "addedReview": [],
+      "before": {
+        "digest": "303114765072138ba4ad6b46912b22a5a82a52ba8a7168fdcc7a3768a96a5ee4",
+        "review": 1,
+        "counters": {
+          "getSymbolAtLocation": {
+            "calls": 202,
+            "locations": 10304
+          },
+          "getShorthandAssignmentValueSymbol": {
+            "calls": 4,
+            "locations": 4
+          },
+          "requestCount": 36,
+          "bytesSent": 4413504,
+          "bytesReceived": 43758032,
+          "sourceFilesFetched": 530,
+          "nodesFetched": 731581,
+          "nodesMaterialized": 268521
+        },
+        "cold": [
+          {
+            "elapsedMs": 5117,
+            "semanticMs": 4324,
+            "nodeCpuMs": 2110,
+            "semanticCpuMs": 1297,
+            "peakKiB": 240176,
+            "wallMs": 6216
+          },
+          {
+            "elapsedMs": 5177,
+            "semanticMs": 4301,
+            "nodeCpuMs": 2110,
+            "semanticCpuMs": 1297,
+            "peakKiB": 229020,
+            "wallMs": 6338
+          },
+          {
+            "elapsedMs": 2884,
+            "semanticMs": 2118,
+            "nodeCpuMs": 2140,
+            "semanticCpuMs": 1376,
+            "peakKiB": 230084,
+            "wallMs": 3952
+          },
+          {
+            "elapsedMs": 19898,
+            "semanticMs": 18987,
+            "nodeCpuMs": 2329,
+            "semanticCpuMs": 1251,
+            "peakKiB": 200284,
+            "wallMs": 21450
+          },
+          {
+            "elapsedMs": 4385,
+            "semanticMs": 3326,
+            "nodeCpuMs": 1969,
+            "semanticCpuMs": 1251,
+            "peakKiB": 244312,
+            "wallMs": 6189
+          },
+          {
+            "elapsedMs": 3723,
+            "semanticMs": 2308,
+            "nodeCpuMs": 2220,
+            "semanticCpuMs": 1345,
+            "peakKiB": 227800,
+            "wallMs": 4601
+          }
+        ],
+        "warm": [
+          {
+            "elapsedMs": 2118,
+            "semanticMs": 1493,
+            "nodeCpuMs": 1516,
+            "semanticCpuMs": 703,
+            "peakKiB": 285652
+          },
+          {
+            "elapsedMs": 1931,
+            "semanticMs": 1513,
+            "nodeCpuMs": 1312,
+            "semanticCpuMs": 703,
+            "peakKiB": 357300
+          },
+          {
+            "elapsedMs": 2365,
+            "semanticMs": 2003,
+            "nodeCpuMs": 1579,
+            "semanticCpuMs": 579,
+            "peakKiB": 357300
+          },
+          {
+            "elapsedMs": 1900,
+            "semanticMs": 1505,
+            "nodeCpuMs": 812,
+            "semanticCpuMs": 359,
+            "peakKiB": 357300
+          },
+          {
+            "elapsedMs": 2195,
+            "semanticMs": 1633,
+            "nodeCpuMs": 1109,
+            "semanticCpuMs": 547,
+            "peakKiB": 357300
+          }
+        ]
+      },
+      "after": {
+        "digest": "303114765072138ba4ad6b46912b22a5a82a52ba8a7168fdcc7a3768a96a5ee4",
+        "review": 1,
+        "counters": {
+          "getSymbolAtLocation": {
+            "calls": 35,
+            "locations": 695
+          },
+          "getShorthandAssignmentValueSymbol": {
+            "calls": 1,
+            "locations": 1
+          },
+          "requestCount": 19,
+          "bytesSent": 4250806,
+          "bytesReceived": 14821227,
+          "sourceFilesFetched": 225,
+          "nodesFetched": 274947,
+          "nodesMaterialized": 268521
+        },
+        "cold": [
+          {
+            "elapsedMs": 3171,
+            "semanticMs": 2224,
+            "nodeCpuMs": 2468,
+            "semanticCpuMs": 1266,
+            "peakKiB": 183252,
+            "wallMs": 4446
+          },
+          {
+            "elapsedMs": 4921,
+            "semanticMs": 4304,
+            "nodeCpuMs": 1907,
+            "semanticCpuMs": 968,
+            "peakKiB": 171584,
+            "wallMs": 6087
+          },
+          {
+            "elapsedMs": 3101,
+            "semanticMs": 2288,
+            "nodeCpuMs": 1657,
+            "semanticCpuMs": 906,
+            "peakKiB": 203364,
+            "wallMs": 4293
+          },
+          {
+            "elapsedMs": 2721,
+            "semanticMs": 1917,
+            "nodeCpuMs": 1969,
+            "semanticCpuMs": 1219,
+            "peakKiB": 201128,
+            "wallMs": 3729
+          },
+          {
+            "elapsedMs": 2914,
+            "semanticMs": 1984,
+            "nodeCpuMs": 1969,
+            "semanticCpuMs": 1032,
+            "peakKiB": 185368,
+            "wallMs": 3820
+          },
+          {
+            "elapsedMs": 2509,
+            "semanticMs": 1591,
+            "nodeCpuMs": 1625,
+            "semanticCpuMs": 954,
+            "peakKiB": 197148,
+            "wallMs": 3467
+          }
+        ],
+        "warm": [
+          {
+            "elapsedMs": 1278,
+            "semanticMs": 880,
+            "nodeCpuMs": 1125,
+            "semanticCpuMs": 547,
+            "peakKiB": 277472
+          },
+          {
+            "elapsedMs": 1571,
+            "semanticMs": 1183,
+            "nodeCpuMs": 1140,
+            "semanticCpuMs": 437,
+            "peakKiB": 290260
+          },
+          {
+            "elapsedMs": 1145,
+            "semanticMs": 825,
+            "nodeCpuMs": 1141,
+            "semanticCpuMs": 531,
+            "peakKiB": 297284
+          },
+          {
+            "elapsedMs": 1296,
+            "semanticMs": 881,
+            "nodeCpuMs": 1109,
+            "semanticCpuMs": 484,
+            "peakKiB": 297284
+          },
+          {
+            "elapsedMs": 1261,
+            "semanticMs": 867,
+            "nodeCpuMs": 969,
+            "semanticCpuMs": 296,
+            "peakKiB": 361188
+          }
+        ]
+      }
+    },
+    {
+      "project": "vuejs/core",
+      "revision": "2f58b13776679d67f1de87f45e148d72ea73ef9e",
+      "files": 710,
+      "protected": 336,
+      "protectedDigest": "44b1a85c001e8f571c28a9c780bb43053bdd2e2d099f011117602600fc1cfdd6",
+      "fingerprint": "3e964d440b586b6233a84cfd84ce5b124b230a5bdc23247fce41a77aecef6252",
+      "warnings": [],
+      "eligible": 1,
+      "estimatedBytes": 265,
+      "safeDigest": "b0fcdc5620b611078616cebfd3a56f56d2ff61ffea7eb64e2466a9d8a966d74d",
+      "removedReview": [],
+      "addedReview": [],
+      "before": {
+        "digest": "86a3b2efea0a422d82dc102266398a9036218189a110c1b27f3b67dc72e1455c",
+        "review": 0,
+        "counters": {
+          "getSymbolAtLocation": {
+            "calls": 248,
+            "locations": 15279
+          },
+          "getShorthandAssignmentValueSymbol": {
+            "calls": 42,
+            "locations": 42
+          },
+          "requestCount": 46,
+          "bytesSent": 5572651,
+          "bytesReceived": 54404057,
+          "sourceFilesFetched": 534,
+          "nodesFetched": 864919,
+          "nodesMaterialized": 859981
+        },
+        "cold": [
+          {
+            "elapsedMs": 2977,
+            "semanticMs": 2623,
+            "nodeCpuMs": 2937,
+            "semanticCpuMs": 2343,
+            "peakKiB": 296124,
+            "wallMs": 3513
+          },
+          {
+            "elapsedMs": 3496,
+            "semanticMs": 3128,
+            "nodeCpuMs": 3188,
+            "semanticCpuMs": 2437,
+            "peakKiB": 292964,
+            "wallMs": 4128
+          },
+          {
+            "elapsedMs": 3361,
+            "semanticMs": 3023,
+            "nodeCpuMs": 2563,
+            "semanticCpuMs": 1892,
+            "peakKiB": 305180,
+            "wallMs": 3987
+          },
+          {
+            "elapsedMs": 3719,
+            "semanticMs": 3380,
+            "nodeCpuMs": 3093,
+            "semanticCpuMs": 2391,
+            "peakKiB": 281084,
+            "wallMs": 4289
+          },
+          {
+            "elapsedMs": 3352,
+            "semanticMs": 3051,
+            "nodeCpuMs": 2812,
+            "semanticCpuMs": 2188,
+            "peakKiB": 292512,
+            "wallMs": 3988
+          },
+          {
+            "elapsedMs": 4481,
+            "semanticMs": 4089,
+            "nodeCpuMs": 3093,
+            "semanticCpuMs": 2234,
+            "peakKiB": 284568,
+            "wallMs": 5112
+          }
+        ],
+        "warm": [
+          {
+            "elapsedMs": 4477,
+            "semanticMs": 4116,
+            "nodeCpuMs": 2390,
+            "semanticCpuMs": 1796,
+            "peakKiB": 387636
+          },
+          {
+            "elapsedMs": 5676,
+            "semanticMs": 4709,
+            "nodeCpuMs": 2516,
+            "semanticCpuMs": 1844,
+            "peakKiB": 387636
+          },
+          {
+            "elapsedMs": 7887,
+            "semanticMs": 6239,
+            "nodeCpuMs": 2453,
+            "semanticCpuMs": 1688,
+            "peakKiB": 387636
+          },
+          {
+            "elapsedMs": 4481,
+            "semanticMs": 3942,
+            "nodeCpuMs": 2095,
+            "semanticCpuMs": 1594,
+            "peakKiB": 387636
+          },
+          {
+            "elapsedMs": 5357,
+            "semanticMs": 4420,
+            "nodeCpuMs": 2406,
+            "semanticCpuMs": 1751,
+            "peakKiB": 414084
+          }
+        ]
+      },
+      "after": {
+        "digest": "86a3b2efea0a422d82dc102266398a9036218189a110c1b27f3b67dc72e1455c",
+        "review": 0,
+        "counters": {
+          "getSymbolAtLocation": {
+            "calls": 55,
+            "locations": 984
+          },
+          "getShorthandAssignmentValueSymbol": {
+            "calls": 1,
+            "locations": 1
+          },
+          "requestCount": 24,
+          "bytesSent": 5364776,
+          "bytesReceived": 15206636,
+          "sourceFilesFetched": 284,
+          "nodesFetched": 280141,
+          "nodesMaterialized": 271883
+        },
+        "cold": [
+          {
+            "elapsedMs": 1584,
+            "semanticMs": 1229,
+            "nodeCpuMs": 1796,
+            "semanticCpuMs": 1187,
+            "peakKiB": 200352,
+            "wallMs": 2085
+          },
+          {
+            "elapsedMs": 1686,
+            "semanticMs": 1370,
+            "nodeCpuMs": 1625,
+            "semanticCpuMs": 1062,
+            "peakKiB": 199020,
+            "wallMs": 2434
+          },
+          {
+            "elapsedMs": 1944,
+            "semanticMs": 1486,
+            "nodeCpuMs": 1751,
+            "semanticCpuMs": 1204,
+            "peakKiB": 199232,
+            "wallMs": 2524
+          },
+          {
+            "elapsedMs": 1986,
+            "semanticMs": 1558,
+            "nodeCpuMs": 1782,
+            "semanticCpuMs": 1234,
+            "peakKiB": 200324,
+            "wallMs": 2775
+          },
+          {
+            "elapsedMs": 1796,
+            "semanticMs": 1478,
+            "nodeCpuMs": 1719,
+            "semanticCpuMs": 1016,
+            "peakKiB": 201596,
+            "wallMs": 2347
+          },
+          {
+            "elapsedMs": 1736,
+            "semanticMs": 1381,
+            "nodeCpuMs": 1859,
+            "semanticCpuMs": 1094,
+            "peakKiB": 198924,
+            "wallMs": 2351
+          }
+        ],
+        "warm": [
+          {
+            "elapsedMs": 1107,
+            "semanticMs": 789,
+            "nodeCpuMs": 1125,
+            "semanticCpuMs": 469,
+            "peakKiB": 275940
+          },
+          {
+            "elapsedMs": 1111,
+            "semanticMs": 833,
+            "nodeCpuMs": 1203,
+            "semanticCpuMs": 547,
+            "peakKiB": 297332
+          },
+          {
+            "elapsedMs": 1321,
+            "semanticMs": 1009,
+            "nodeCpuMs": 969,
+            "semanticCpuMs": 484,
+            "peakKiB": 297332
+          },
+          {
+            "elapsedMs": 1244,
+            "semanticMs": 947,
+            "nodeCpuMs": 1203,
+            "semanticCpuMs": 515,
+            "peakKiB": 297332
+          },
+          {
+            "elapsedMs": 2011,
+            "semanticMs": 1685,
+            "nodeCpuMs": 1046,
+            "semanticCpuMs": 405,
+            "peakKiB": 347680
+          }
+        ]
+      }
+    },
+    {
+      "project": "reduxjs/redux-toolkit",
+      "revision": "69820b1eeba213891b8b32c113358c8b748801c6",
+      "files": 1021,
+      "protected": 287,
+      "protectedDigest": "7d0ece56aaaf4a8063567d2e7f3b9ce744926c57ad930e6be59eebeb6bb59dd2",
+      "fingerprint": "a1dfde76a0175fc8a07e01f929782f43edab2f977ee2c4e77b63609d96092310",
+      "warnings": [
+        "Skipped declaration analysis for 1 unparsed file(s): examples/publish-ci/react-native/ios/reduxTemplate/AppDelegate.h"
+      ],
+      "eligible": 12,
+      "estimatedBytes": 316,
+      "safeDigest": "68736923d02b526d2130dc647c0a9ecf93060bc127b5855220bf1782cc018c1c",
+      "removedReview": [
+        {
+          "id": "9d78989f5bc1",
+          "path": "packages/toolkit/src/query/index.ts",
+          "line": 3,
+          "rule": "ts.unused-import",
+          "name": "formatProdErrorMessage"
+        },
+        {
+          "id": "c17f9f47f139",
+          "path": "packages/toolkit/src/query/react/index.ts",
+          "line": 3,
+          "rule": "ts.unused-import",
+          "name": "formatProdErrorMessage"
+        },
+        {
+          "id": "567714010471",
+          "path": "packages/toolkit/src/react/index.ts",
+          "line": 3,
+          "rule": "ts.unused-import",
+          "name": "formatProdErrorMessage"
+        }
+      ],
+      "addedReview": [
+        {
+          "id": "cda6c86c283e",
+          "path": "packages/toolkit/scripts/issue-triage/src/github/gh-client.ts",
+          "line": 8,
+          "rule": "ts.unused-import",
+          "name": "join"
+        }
+      ],
+      "before": {
+        "digest": "b3f87a7725948292ea73cdb271cbb1f70beee008c8d3e74fdccded87750e758f",
+        "review": 15,
+        "counters": {
+          "getSymbolAtLocation": {
+            "calls": 377,
+            "locations": 9397
+          },
+          "getShorthandAssignmentValueSymbol": {
+            "calls": 45,
+            "locations": 45
+          },
+          "requestCount": 59,
+          "bytesSent": 3816340,
+          "bytesReceived": 35576511,
+          "sourceFilesFetched": 673,
+          "nodesFetched": 558460,
+          "nodesMaterialized": 181773
+        },
+        "cold": [
+          {
+            "elapsedMs": 3592,
+            "semanticMs": 1852,
+            "nodeCpuMs": 3172,
+            "semanticCpuMs": 891,
+            "peakKiB": 360708,
+            "wallMs": 4367
+          },
+          {
+            "elapsedMs": 3313,
+            "semanticMs": 2175,
+            "nodeCpuMs": 3266,
+            "semanticCpuMs": 1188,
+            "peakKiB": 353840,
+            "wallMs": 3826
+          },
+          {
+            "elapsedMs": 3317,
+            "semanticMs": 2106,
+            "nodeCpuMs": 3281,
+            "semanticCpuMs": 1079,
+            "peakKiB": 329876,
+            "wallMs": 3924
+          },
+          {
+            "elapsedMs": 2282,
+            "semanticMs": 1324,
+            "nodeCpuMs": 2922,
+            "semanticCpuMs": 891,
+            "peakKiB": 321884,
+            "wallMs": 2966
+          },
+          {
+            "elapsedMs": 3658,
+            "semanticMs": 2208,
+            "nodeCpuMs": 3640,
+            "semanticCpuMs": 1298,
+            "peakKiB": 358376,
+            "wallMs": 4219
+          },
+          {
+            "elapsedMs": 2854,
+            "semanticMs": 1738,
+            "nodeCpuMs": 3422,
+            "semanticCpuMs": 1219,
+            "peakKiB": 354216,
+            "wallMs": 3430
+          }
+        ],
+        "warm": [
+          {
+            "elapsedMs": 2565,
+            "semanticMs": 1443,
+            "nodeCpuMs": 1734,
+            "semanticCpuMs": 656,
+            "peakKiB": 330608
+          },
+          {
+            "elapsedMs": 1912,
+            "semanticMs": 1109,
+            "nodeCpuMs": 1453,
+            "semanticCpuMs": 531,
+            "peakKiB": 348032
+          },
+          {
+            "elapsedMs": 1663,
+            "semanticMs": 1037,
+            "nodeCpuMs": 1672,
+            "semanticCpuMs": 656,
+            "peakKiB": 375064
+          },
+          {
+            "elapsedMs": 2278,
+            "semanticMs": 1390,
+            "nodeCpuMs": 1563,
+            "semanticCpuMs": 469,
+            "peakKiB": 375064
+          },
+          {
+            "elapsedMs": 2894,
+            "semanticMs": 1692,
+            "nodeCpuMs": 1749,
+            "semanticCpuMs": 719,
+            "peakKiB": 375064
+          }
+        ]
+      },
+      "after": {
+        "digest": "e29fd78bfde229b2c5984864136e16d62bfd0980cd6666b105d459453c2b962f",
+        "review": 13,
+        "counters": {
+          "getSymbolAtLocation": {
+            "calls": 72,
+            "locations": 651
+          },
+          "getShorthandAssignmentValueSymbol": {
+            "calls": 2,
+            "locations": 2
+          },
+          "requestCount": 33,
+          "bytesSent": 3661957,
+          "bytesReceived": 11850793,
+          "sourceFilesFetched": 447,
+          "nodesFetched": 206560,
+          "nodesMaterialized": 181773
+        },
+        "cold": [
+          {
+            "elapsedMs": 2724,
+            "semanticMs": 1187,
+            "nodeCpuMs": 2782,
+            "semanticCpuMs": 782,
+            "peakKiB": 336240,
+            "wallMs": 3465
+          },
+          {
+            "elapsedMs": 2369,
+            "semanticMs": 1208,
+            "nodeCpuMs": 3156,
+            "semanticCpuMs": 907,
+            "peakKiB": 320692,
+            "wallMs": 3003
+          },
+          {
+            "elapsedMs": 2724,
+            "semanticMs": 1565,
+            "nodeCpuMs": 3000,
+            "semanticCpuMs": 1015,
+            "peakKiB": 361344,
+            "wallMs": 3323
+          },
+          {
+            "elapsedMs": 2604,
+            "semanticMs": 1363,
+            "nodeCpuMs": 3235,
+            "semanticCpuMs": 907,
+            "peakKiB": 304052,
+            "wallMs": 3267
+          },
+          {
+            "elapsedMs": 2419,
+            "semanticMs": 1345,
+            "nodeCpuMs": 2921,
+            "semanticCpuMs": 1015,
+            "peakKiB": 344764,
+            "wallMs": 3014
+          },
+          {
+            "elapsedMs": 3617,
+            "semanticMs": 2055,
+            "nodeCpuMs": 3110,
+            "semanticCpuMs": 969,
+            "peakKiB": 323992,
+            "wallMs": 4214
+          }
+        ],
+        "warm": [
+          {
+            "elapsedMs": 2957,
+            "semanticMs": 1079,
+            "nodeCpuMs": 1578,
+            "semanticCpuMs": 454,
+            "peakKiB": 311056
+          },
+          {
+            "elapsedMs": 2721,
+            "semanticMs": 1268,
+            "nodeCpuMs": 1937,
+            "semanticCpuMs": 626,
+            "peakKiB": 311056
+          },
+          {
+            "elapsedMs": 1406,
+            "semanticMs": 695,
+            "nodeCpuMs": 1594,
+            "semanticCpuMs": 500,
+            "peakKiB": 311056
+          },
+          {
+            "elapsedMs": 1140,
+            "semanticMs": 500,
+            "nodeCpuMs": 1375,
+            "semanticCpuMs": 328,
+            "peakKiB": 327292
+          },
+          {
+            "elapsedMs": 1246,
+            "semanticMs": 610,
+            "nodeCpuMs": 1437,
+            "semanticCpuMs": 265,
+            "peakKiB": 344464
+          }
+        ]
+      }
+    }
+  ],
+  "finished": "2026-12-26T17:14:40.737Z"
+}

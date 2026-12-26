@@ -1,7 +1,7 @@
 {
   "name": "@el4cteo/shrink-anything",
-  "version": "1.0.0",
-  "description": "Find dead code, unused dependencies and assets across 25 languages. Preview edits, verify them with your tests and undo changes from the CLI or MCP.",
+  "version": "1.5.0",
+  "description": "Find dead code in 25 languages, prune npm dependencies and optimize assets. Verify source and bundle savings with your own tests, review patches and undo.",
   "keywords": [
     "dead-code",
     "unused-code",
@@ -12,6 +12,10 @@
     "refactoring",
     "duplicate-code",
     "bundle-size",
+    "tree-shaking",
+    "asset-optimization",
+    "npm-pack",
+    "dependency-analysis",
     "typescript",
     "javascript",
     "tree-sitter",
@@ -42,7 +46,8 @@
     "dist",
     "README.md",
     "LICENSE",
-    "docs",
+    "docs/*.md",
+    "docs/examples/budget.json",
     "skills"
   ],
   "scripts": {

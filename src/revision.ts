@@ -4,6 +4,8 @@ import { access, lstat, realpath } from 'node:fs/promises'
 import { delimiter, dirname, isAbsolute, join, parse, relative, sep } from 'node:path'
 import { promisify } from 'node:util'
 import { tokens } from './baseline.js'
+import { profile } from './scope.js'
+import { media } from './inventory/assets.js'
 import { discover, discoverTree, MAX_TEXT, sourceFile, type TreeEntry } from './discover.js'
 import { fit, heading, labels, size, type Palette } from './display.js'
 import { digest, fingerprint } from './edits.js'
@@ -222,6 +224,10 @@ async function pastProject(
     return data
   }
   try {
+    // Historical integrity checks may need SHA-384/512 for any removable media.
+    // Retain one copy per Git blob within the same 256 MiB read cap as source.
+    const binary = new Map<string, Buffer>()
+    const keepMedia = !options.only || options.only.some((k) => k === 'asset' || k === 'duplicate')
     const project = await discoverTree(
       root,
       {
@@ -240,8 +246,19 @@ async function pastProject(
             const batch = queue.slice(i, i + 256)
             child.stdin.write(batch.map((entry) => ids.get(entry.path)).join('\n') + '\n')
             for (const entry of batch) {
-              const data = await read(ids.get(entry.path)!, 64 * MiB)
-              files.push(sourceFile(entry, data))
+              const id = ids.get(entry.path)!
+              const data = await read(id, 64 * MiB)
+              const file = sourceFile(entry, data)
+              if (
+                keepMedia &&
+                !file.protected &&
+                file.text === null &&
+                media.has(file.ext) &&
+                data.length <= 8 * MiB &&
+                !binary.has(id)
+              )
+                binary.set(id, data)
+              files.push(file)
             }
           }
           return files
@@ -254,6 +271,11 @@ async function pastProject(
     // Drain the iterator through EOF before waiting for Node to close the
     // child's pipes. No trailing batch records are expected.
     if (chunk.length || !(await reader.next()).done || !(await stopped)) throw failure
+    project.readBinary = async (path) => {
+      const data = binary.get(ids.get(path)!)
+      if (!data) throw new Error('Media unavailable in selected revision: ' + path)
+      return data
+    }
     return project
   } catch (error) {
     options.signal?.throwIfAborted()
@@ -377,6 +399,7 @@ export async function since(
   ref = 'HEAD',
   options: ScanOptions = {},
 ): Promise<RevisionReport> {
+  options = { ...options, ...profile(options) }
   options.signal?.throwIfAborted()
   checkRef(ref)
   if (options.cache) throw new Error('Revision comparisons require fresh scans. Omit --cache.')

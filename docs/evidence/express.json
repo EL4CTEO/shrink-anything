@@ -1,0 +1,92 @@
+{
+  "project": "expressjs/express",
+  "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "platform": "win32",
+  "node": "v26.15.1",
+  "mocha": "11.8.0",
+  "scope": "Five object shorthand edits in four examples and lib/application.js, including the full upstream Mocha acceptance suite. No project changes applied.",
+  "install": "npm install --ignore-scripts --min-release-age=7 --allow-git=none --no-audit --no-fund --no-save --package-lock=false",
+  "command": "shrink-anything verify --deep --only simplify --max-runs 1 --timeout 360 --patch ../express.patch --json -- node node_modules/mocha/bin/mocha.js --require test/support/env --reporter spec --timeout 15000 --check-leaks test/ test/acceptance/",
+  "firstAttempt": {
+    "limitMs": 2000,
+    "baseline": 1290,
+    "trial": 1289,
+    "code": 1,
+    "reason": "Timeout in test/acceptance/mvc.js GET /users, no patch produced"
+  },
+  "patchSha256": "aedaa61d146c3e09fc2921504434b9261e2f18b9f3032f632cdd88a7fb7b462b",
+  "version": "1.5.0",
+  "applied": false,
+  "bytes": 37,
+  "baseline": {
+    "code": 0,
+    "durationMs": 18094,
+    "tests": 1290,
+    "ok": true
+  },
+  "trials": [
+    {
+      "ids": [
+        "c0e597d53867",
+        "4d6a0fc7baa0",
+        "21d1234126f2",
+        "f77e110f90a8",
+        "83fcd0ddfc14"
+      ],
+      "check": {
+        "code": 0,
+        "durationMs": 18808,
+        "tests": 1290,
+        "ok": true
+      }
+    }
+  ],
+  "accepted": [
+    "c0e597d53867",
+    "4d6a0fc7baa0",
+    "21d1234126f2",
+    "f77e110f90a8",
+    "83fcd0ddfc14"
+  ],
+  "rejected": [],
+  "skipped": [],
+  "inputs": [
+    {
+      "path": "examples/ejs/index.js",
+      "before": 1331,
+      "after": 1324,
+      "sha256": "48d2ca08efdcfb2a5917de7ce2299a2f223ea67855d09cf7e67c5b87cc8ec371",
+      "afterSha256": "665400c4ecd6ba5cadc12e8ec8c69b5e83ff32b61af5086e99ea967b9b830ef6"
+    },
+    {
+      "path": "examples/route-separation/post.js",
+      "before": 292,
+      "after": 285,
+      "sha256": "74b691649f50f97ad163c55f5517e1a9d6d856cf51f0c1641ecf81634ddaac82",
+      "afterSha256": "c669f31038fcda47dab162ae04ac528ed298cf6c58a40ec81a6f798c62a35b04"
+    },
+    {
+      "path": "examples/route-separation/user.js",
+      "before": 1006,
+      "after": 999,
+      "sha256": "c02d2ef35011297a2cc459052acaece64b00ae826afeff551bf49d65872b83a4",
+      "afterSha256": "f1007fec6be7c3678297bbe25a2c70d9151214305d4003b74d992363ee75cd85"
+    },
+    {
+      "path": "examples/view-locals/index.js",
+      "before": 3127,
+      "after": 3120,
+      "sha256": "a49cdf21100cb68afec4020e12715b329fc34c4ee4c1f259ff3102e684e8cfb9",
+      "afterSha256": "d028c8e6b73fef72711a6e566c04bffdd07c58981e35d98b47ccd29bfe21c61e"
+    },
+    {
+      "path": "lib/application.js",
+      "before": 13953,
+      "after": 13944,
+      "sha256": "6d7e08355025786982d17042fc0355b6a5e9339545dc27e2782b3aaa28a7bc04",
+      "afterSha256": "5d12d69d3e2e1cced3230a10da45d442d5579dfe19f173ebf4b96a9a99d1ee15"
+    }
+  ],
+  "beforeBytes": 19709,
+  "afterBytes": 19672
+}

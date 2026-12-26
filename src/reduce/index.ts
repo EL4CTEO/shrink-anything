@@ -1,7 +1,11 @@
 import type { Node } from 'web-tree-sitter'
 import type { Project, Proposal } from '../model.js'
 import { visitSyntax, type SyntaxVisitor } from '../languages/parser.js'
+import { rustScope, rustTest } from '../languages/safety.js'
 import { CloneIndex } from './clones.js'
+import { concise } from './concise.js'
+import { concisePython } from './python.js'
+import { conciseGo } from './go.js'
 import { simplifyBranch, simplifyFunction } from './simplify.js'
 import { field, functionName, functions } from './syntax.js'
 
@@ -27,12 +31,17 @@ function varianceOnly(root: Node) {
   return true
 }
 
-/** Suggestions are review-only. A syntax match does not establish equivalence. */
-export async function analyzeReductions(project: Project): Promise<Proposal[]> {
-  const clones = new CloneIndex()
+/** Clones are always review-only. Explicit deep mode also permits narrowly
+ * checked syntax reductions. All proposed changes still require verification. */
+export async function analyzeReductions(
+  project: Project,
+  options: { similar?: boolean; concise?: boolean; signal?: AbortSignal } = {},
+): Promise<Proposal[]> {
+  const clones = new CloneIndex(options.similar ? project.warnings : undefined)
   const suggestions: Proposal[] = []
   const files = project.files.toSorted((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
   for (const { path, text, protected: protectedFile } of files) {
+    options.signal?.throwIfAborted()
     if (protectedFile || !text || /\.d\.[cm]?ts$/i.test(path) || /\.(?:css|r|rscript|ps1|psm1)$/i.test(path))
       continue
     let visiting = false
@@ -42,10 +51,27 @@ export async function analyzeReductions(project: Project): Promise<Proposal[]> {
       }
       visiting = true
       const language = ['javascript', 'typescript', 'tsx'].includes(grammar) ? 'ecma' : grammar
+      if (language === 'rust' && rustScope(root) === 'test') return
       const simplify = language === 'ecma' || language === 'python'
-      const kinds = simplify ? [...functions, 'if_statement'] : functions
+      if (options.concise && language === 'python' && !root.hasError)
+        suggestions.push(...concisePython(path, text, root))
+      if (options.concise && language === 'go' && !root.hasError)
+        suggestions.push(...conciseGo(path, text, root))
+      const contract =
+        options.concise &&
+        language === 'ecma' &&
+        !root.hasError &&
+        !/(?:\bFunction\s*\.\s*prototype\s*\.\s*toString\b|(?:\.\s*toString|\[\s*['"]toString['"]\s*\])\s*(?:\?\.)?\s*\(\s*\))/.test(
+          text,
+        )
+      const kinds = simplify ? [...functions, 'if_statement', ...(contract ? ['pair'] : [])] : functions
       for (const node of root.descendantsOfType(kinds)) {
-        if (!node || node.hasError) continue
+        if (!node || node.hasError || (language === 'rust' && rustTest(node))) continue
+        if (contract && (node.type === 'pair' || node.type === 'arrow_function')) {
+          const edit = concise(path, text, node)
+          if (edit) suggestions.push(edit)
+          if (node.type === 'pair') continue
+        }
         if (node.type === 'if_statement') {
           const proposal = simplifyBranch(node, path, language === 'python')
           if (proposal) suggestions.push(proposal)

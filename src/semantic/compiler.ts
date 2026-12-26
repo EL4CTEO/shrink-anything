@@ -21,12 +21,37 @@ interface Issue {
   message: string
 }
 
+type Visitor<T> = (program: Program, issues: Issue[]) => Promise<T>
+export type CompilerSession = <T>(inputs: Map<string, string>, visit: Visitor<T>) => Promise<T>
+
+/** Reuse one compiler and its lazily decoded source files for a combined
+ * semantic and entry-point scan. Never share across scans, revisions or
+ * verification. Reject any attempt to reuse the snapshot with other text. */
+export async function withCompiler<T>(
+  project: Project,
+  run: (session: CompilerSession) => Promise<T>,
+): Promise<T> {
+  const inputs = new Map<string, string>()
+  for (const file of project.files)
+    if (file.text !== null && isCode(file.path)) inputs.set(file.path, file.text)
+  if (!inputs.size) return run(inspect)
+  return inspect(inputs, async (program, issues) => {
+    const session: CompilerSession = async (sources, visit) => {
+      if (sources.size !== inputs.size) throw new Error('TypeScript source set changed during scan.')
+      for (const [name, text] of sources)
+        if (inputs.get(name) !== text) throw new Error('TypeScript source changed during scan: ' + name)
+      return visit(program, issues)
+    }
+    return run(session)
+  })
+}
+
 /** No tsconfig plugins, project code, host files or arbitrary module loaders.
  * TS strips a leading BOM from AST text but counts it in some offsets. Strip
  * it here and restore its width only when producing edits. */
 export async function inspect<T>(
   inputs: Map<string, string>,
-  visit: (program: Program, issues: Issue[]) => Promise<T>,
+  visit: Visitor<T>,
   isolated = false,
 ): Promise<T> {
   const api = new API({ runExternalCode: false, useCaseSensitiveFileNames: true })

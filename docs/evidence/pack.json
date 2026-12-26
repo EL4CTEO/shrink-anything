@@ -1,0 +1,98 @@
+{
+  "node": "v26.15.1",
+  "npm": "11.21.3",
+  "platform": "win32",
+  "arch": "x64",
+  "review": [
+    "tests",
+    "benchmarks",
+    "examples",
+    "docs"
+  ],
+  "installed": 21,
+  "smoke": "ESM and CommonJS passed",
+  "packages": [
+    {
+      "name": "zod",
+      "version": "4.6.7",
+      "target": "package.json",
+      "before": {
+        "files": 840,
+        "bytes": 6148944,
+        "gzipBytes": 1141941
+      },
+      "after": {
+        "files": 633,
+        "bytes": 4415534,
+        "gzipBytes": 803798
+      },
+      "saved": {
+        "files": 207,
+        "bytes": 1733410,
+        "gzipBytes": 338143
+      },
+      "beforeIntegrity": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==",
+      "afterIntegrity": "sha512-D1keSJXs6p4vPCUWzhop242t7LEhaEag6RcuqdSubZt8piPyQGb95WJwL88+voPHdLdki4A3xg/awDDSdebS8A==",
+      "identical": 632,
+      "absent": 207,
+      "patch": "--- a/package.json\n+++ b/package.json\n@@ -23,7 +23,12 @@\n     \"**/*.d.ts\",\n     \"**/*.d.mts\",\n     \"**/*.d.cts\",\n-    \"**/package.json\"\n+    \"**/package.json\",\n+    \"!src/v3/benchmarks/**\",\n+    \"!src/v3/tests/**\",\n+    \"!src/v4/classic/tests/**\",\n+    \"!src/v4/core/tests/**\",\n+    \"!src/v4/mini/tests/**\"\n   ],\n   \"keywords\": [\n     \"typescript\",\n",
+      "warnings": [
+        "Packaging hooks are disabled. They may change what a release ships."
+      ]
+    },
+    {
+      "name": "qs",
+      "version": "6.17.2",
+      "target": ".npmignore",
+      "before": {
+        "files": 18,
+        "bytes": 581365,
+        "gzipBytes": 118230
+      },
+      "after": {
+        "files": 13,
+        "bytes": 240582,
+        "gzipBytes": 63807
+      },
+      "saved": {
+        "files": 5,
+        "bytes": 340783,
+        "gzipBytes": 54423
+      },
+      "beforeIntegrity": "sha512-bvpC1/FAyCs9N4zOou5SfKHfyzEnDadNuspMmBKFU7enxU6Mx2DMtDhXavBs2G3SC1SpyDhJkOk5InIIMMEksw==",
+      "afterIntegrity": "sha512-aMq7pH63S6d2/sjSAEhmWfBS9uPMxnQug26gz36g/yxKPfbpULJYoDSKa5+IGmqq3cW1otKnv3w4QOJFUNEP/A==",
+      "identical": 13,
+      "absent": 5,
+      "patch": "--- /dev/null\n+++ b/.npmignore\n@@ -0,0 +1,2 @@\n+/.nycrc\n+/test/**\n",
+      "warnings": [
+        "Packaging hooks are disabled. They may change what a release ships."
+      ]
+    },
+    {
+      "name": "fast-uri",
+      "version": "3.1.9",
+      "target": ".npmignore",
+      "before": {
+        "files": 47,
+        "bytes": 241202,
+        "gzipBytes": 50086
+      },
+      "after": {
+        "files": 11,
+        "bytes": 86898,
+        "gzipBytes": 21033
+      },
+      "saved": {
+        "files": 36,
+        "bytes": 154304,
+        "gzipBytes": 29053
+      },
+      "beforeIntegrity": "sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==",
+      "afterIntegrity": "sha512-2gsIeufQPHsw1xK1pP0AVeRqn++yJ30eEiWrJoR7fNyP0xMbyZotNq13WnGTzBMKoMKBh3RctRNvriumKhqnHw==",
+      "identical": 11,
+      "absent": 36,
+      "patch": "--- /dev/null\n+++ b/.npmignore\n@@ -0,0 +1,7 @@\n+/.gitattributes\n+/.github/dependabot.yml\n+/.github/workflows/**\n+/benchmark/*.mjs\n+/eslint.config.js\n+/test/*.test.js\n+/types/index.test-d.ts\n",
+      "warnings": []
+    }
+  ]
+}

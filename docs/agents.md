@@ -40,10 +40,15 @@ One server keeps only its last inspection findings in memory. It still rediscove
 
 ## Two tools
 
+Set `--full` on the server to enable graph, dependency, asset and deep checks for normal inspections and verification. Use `--entry` for additional JS/TS roots. The operator can also set `--measure dist --min-gzip-saved 0` before `--` when the trusted check builds that output. Package inspection needs a separate `--allow-pack` flag. It runs offline npm in copies with lifecycle scripts disabled.
+
 | Tool | Action | Input |
 | --- | --- | --- |
-| `shrink_inspect` | `status` | Returns verification and write capabilities plus local history. |
+| `shrink_inspect` | `status` | Returns the profile, capabilities, measurement settings and local history. |
 | | `scan` | Optional `filter` of `all`, `safe` or `review`. Offset starts at zero. Limit defaults to 15 and tops out at 50. |
+| | `graph` | Get a module overview or supply a relative `path` for a shortest route, importers and isolated group. |
+| | `deps` | Inspect package paths and locally measured installed bytes. Check `enabled` before planning changes. |
+| | `pack` | Inspect a local tarball only when `canPack` is true. Paginated results include measured download and unpacked sizes. |
 | | `surface` | Inspect [JS/TS exports](surface.md) with the same paging options. Supply one ID for details. These findings are for review only. |
 | | `explain` | An array of `ids` containing exactly one ID. |
 | | `plan` | Optional `ids`. Returns independent IDs, project fingerprint, estimated bytes and a preview. |
@@ -57,7 +62,7 @@ A write-enabled server retains the last verified selection only in memory. Its r
 
 ## Use the repository plugin
 
-Install the V1 CLI using the [quick start](../README.md#quick-start). Check that `shrink-anything --version` returns `1.0.0` in the environment that starts your coding agent. The repository includes the Codex and Claude Code marketplace manifests, the skill and an MCP configuration that runs `shrink-anything mcp` in the current project. Its default connection is read-only. Configure a trusted check separately to enable verification.
+Install the CLI using the [quick start](../README.md#quick-start). Check that `shrink-anything --version` returns `1.5.0` in the environment that starts your coding agent. The repository includes the Codex and Claude Code marketplace manifests, the skill and an MCP configuration that runs `shrink-anything mcp` in the current project. Its default connection is read-only. Configure a trusted check separately to enable verification.
 
 ## Install the skill locally
 

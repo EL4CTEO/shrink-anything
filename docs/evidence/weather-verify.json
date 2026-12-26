@@ -1,0 +1,100 @@
+{
+  "source": "https://github.com/Shubhamgirase2004/React-Weather-App/tree/452824e2836a4ecdf47cb4a1a09617fe88d68e79",
+  "version": "1.5.0",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "arch": "x64",
+  "checkoutLineEndings": "CRLF",
+  "tool": "Vite 6.2.3",
+  "check": "scripts/weather-check.mjs",
+  "command": "node dist/cli.js -C ../weather verify --deps --only dep --measure dist --min-gzip-saved 0 --timeout 360 --max-runs 1 --patch ../weather-real.patch --json -- node <absolute-path-to-scripts/weather-check.mjs>",
+  "scope": "The check compared npm declarations, lock entries and physical install paths, then matched every fresh Vite output against the independently recorded SHA-256 digests. No application test suite or browser ran.",
+  "applied": false,
+  "sourceBytesRemoved": 1834,
+  "accepted": [
+    {
+      "id": "664f27759112",
+      "name": "@mui/icons-material",
+      "bytes": 938
+    },
+    {
+      "id": "bc73a83a100d",
+      "name": "@fontsource/roboto",
+      "bytes": 473
+    },
+    {
+      "id": "9d21b18753d8",
+      "name": "react-icons",
+      "bytes": 423
+    }
+  ],
+  "rejected": [],
+  "skipped": [],
+  "baseline": {
+    "ok": true,
+    "code": 0,
+    "absent": [],
+    "matchingFiles": 4
+  },
+  "trial": {
+    "ok": true,
+    "code": 0,
+    "absent": ["@fontsource/roboto", "@mui/icons-material", "react-icons"],
+    "matchingFiles": 4
+  },
+  "measurement": {
+    "path": "dist",
+    "before": {
+      "kind": "directory",
+      "files": 4,
+      "bytes": 378849,
+      "gzipBytes": 120779,
+      "fingerprint": "94b18317cbbe51a35ec4ee0aa495d30ed9df1f63417688dbe72a15a2e36d258e"
+    },
+    "minSaved": 0,
+    "minGzipSaved": 0,
+    "after": {
+      "kind": "directory",
+      "files": 4,
+      "bytes": 378849,
+      "gzipBytes": 120779,
+      "fingerprint": "94b18317cbbe51a35ec4ee0aa495d30ed9df1f63417688dbe72a15a2e36d258e"
+    },
+    "saved": {
+      "files": 0,
+      "bytes": 0,
+      "gzipBytes": 0
+    }
+  },
+  "outputs": [
+    {
+      "path": "assets/index-DIJxMns-.js",
+      "sha256": "35eb601939a016ec46197ddbbaa94d214ecc1848493da5ebaf9324aa488c5234"
+    },
+    {
+      "path": "assets/index-DQr7hDho.css",
+      "sha256": "83c3153628801e661ea865c7db01657d8e9f7653a46c9983fe22bdf7e9319208"
+    },
+    {
+      "path": "index.html",
+      "sha256": "38bd42546933a4dd75401cf78049497b5a02c423d3ff28c20fc3fcef0245e48d"
+    },
+    {
+      "path": "vite.svg",
+      "sha256": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb"
+    }
+  ],
+  "patch": {
+    "paths": ["package-lock.json", "package.json"],
+    "bytes": 3394,
+    "sha256": "5d2056e07421d91e0fb79b2eacb1193c768cc61abe90eefc9888019b8e523590"
+  },
+  "checkout": {
+    "unchanged": true,
+    "filesChecked": 32598,
+    "includes": ["tracked source", "node_modules", "pre-existing dist", ".git"],
+    "comparison": "Compared relative names, sizes, modification times, modes and SHA-256 file hashes across the original tree before and after the CLI experiment.",
+    "beforeTreeSha256": "96e945a4e0d05cb0f18f7ca50816675ee1a02a8a20339092a2e15bd1e71275cc",
+    "afterTreeSha256": "96e945a4e0d05cb0f18f7ca50816675ee1a02a8a20339092a2e15bd1e71275cc"
+  }
+}

@@ -1,4 +1,5 @@
 import { discover } from './discover.js'
+import { profile, profileKey } from './scope.js'
 import { fingerprint } from './edits.js'
 import { analyze, summarize, type Analysis, type ScanOptions } from './engine.js'
 import type { Finding } from './model.js'
@@ -11,15 +12,12 @@ interface Snapshot {
 
 /** One in-memory result per inspection reader. Never retain files, source text
  * or request signals. Verification must use a fresh engine scan. */
-export function createReader(
-  root: string,
-  scope: Pick<ScanOptions, 'only' | 'exclude' | 'deep'>,
-): (signal?: AbortSignal) => Promise<Analysis> {
+export function createReader(root: string, scope: ScanOptions): (signal?: AbortSignal) => Promise<Analysis> {
   let last: Snapshot | undefined
   return async (signal) => {
     const start = performance.now()
     signal?.throwIfAborted()
-    const options = { only: scope.only?.slice(), exclude: scope.exclude?.slice(), deep: scope.deep, signal }
+    const options = { only: scope.only?.slice(), exclude: scope.exclude?.slice(), ...profile(scope), signal }
     const project = await discover(root, options)
     signal?.throwIfAborted()
     const hash = fingerprint(project)
@@ -31,7 +29,7 @@ export function createReader(
       project.warnings,
       options.only,
       options.exclude,
-      !!options.deep,
+      profileKey(options),
     ])
     const hit = last?.key === key ? last : undefined
     const findings = hit ? structuredClone(hit.findings) : await analyze(project, options)

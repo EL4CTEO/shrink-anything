@@ -6,7 +6,7 @@ shrink-anything scan --only dep,asset,duplicate
 
 The scan reads project files without installing packages or running project code. Protected files can supply evidence of use. An eligible finding has a proposed edit that can enter verification. Review findings stay untouched.
 
-| Kind | Evidence | What can enter verification in v1 |
+| Kind | Evidence | What can enter verification by default |
 | --- | --- | --- |
 | `dep` | A declaration has no observed consumer. | Selected npm runtime declarations in private, single-package projects. |
 | `asset` | An image, font, audio or video filename has no observed reference. | Deleting a local media file when the scan has readable consumers and no detected ambiguity. |
@@ -18,7 +18,9 @@ Include `duplicate` to see redundant media copies. This kind also includes a sep
 
 Workspace source can establish use of a dependency declared in a parent package. Scripts, configuration, executable aliases and peer metadata also count. A lockfile entry alone does not establish use. A package can supply a command under a different name or a plugin loaded by convention.
 
-Automatic npm edits require readable source, a complete scan and no detected lockfile, workspace, package scripts or computed module loading. Development dependencies stay under review. Multiple removals may form one edit to keep JSON valid. Byte estimates cover declaration text only.
+By default, automatic npm edits require readable source, a complete scan and no detected lockfile, workspace, package scripts or computed module loading. Development dependencies stay under review. Multiple removals may form one edit to keep JSON valid. Default byte estimates cover declaration text only.
+
+Use [`--deps`](deps.md) for private npm applications with scripts or workspaces and a v2 or v3 lockfile. It updates declarations and lock entries together, traces transitive dependencies and reports local installed bytes separately. `--full` includes this pass.
 
 Python, Cargo, Go and Composer checks are review-only. Distribution names can differ from imports, and macros or service configuration can load code indirectly. Composer checks require a locked library with a plain PSR-4 mapping. Generated Python dependency lists are skipped when recognized.
 

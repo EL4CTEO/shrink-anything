@@ -136,6 +136,7 @@ export async function runCheck(
     signal?.throwIfAborted()
     const details = log.finish()
     if (code !== 0) reason ??= 'Check exited with code ' + code
+    if (log.failuresReported) reason ??= 'Check reported failing tests'
     if (details.tests === 0) reason ??= 'No passing tests reported'
     const result = { code, durationMs: elapsed(), ...details }
     return reason ? { ...result, ok: false, reason } : { ...result, ok: true }

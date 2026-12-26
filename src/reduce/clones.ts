@@ -1,6 +1,7 @@
 import type { Node } from 'web-tree-sitter'
 import type { Location, Proposal } from '../model.js'
 import { fingerprint } from './fingerprint.js'
+import { SimilarityIndex } from './similar.js'
 
 interface Copy {
   location: Location
@@ -14,15 +15,21 @@ interface Copy {
 
 /** Store only digests and locations. Tree nodes are released after each file. */
 export class CloneIndex {
+  private readonly similar?: SimilarityIndex
+  constructor(warnings?: string[]) {
+    if (warnings) this.similar = new SimilarityIndex(warnings)
+  }
   private copies: Copy[] = []
   private counts = new Map<string, number>()
 
   collect(language: string, fn: Node, body: Node, location: Location) {
-    const print = fingerprint(fn, body, language)
+    const print = fingerprint(fn, body, language, this.similar?.intern)
     if (!print) return
+    const { sequence, ...signature } = print
+    if (!this.counts.has(print.key)) this.similar?.add(language, location, sequence, fn.endPosition.row + 1)
     this.counts.set(print.key, (this.counts.get(print.key) ?? 0) + 1)
     this.copies.push({
-      ...print,
+      ...signature,
       location,
       end: fn.endIndex,
       endLine: fn.endPosition.row + 1,
@@ -66,6 +73,6 @@ export class CloneIndex {
         ],
       })
     }
-    return results
+    return this.similar ? [...results, ...this.similar.pairs] : results
   }
 }

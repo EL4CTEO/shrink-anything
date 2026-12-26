@@ -32,7 +32,7 @@ export function moduleBoundary(statement: ts.Statement): boolean {
 /** A conservative whitelist. Even reads can invoke getters or throw (TDZ).
  * Object keys, spreads, template substitution and class initialization can
  * run arbitrary code. Never infer purity from an unused return value. */
-function inert(expression: ts.Expression, depth = 0): boolean {
+export function inert(expression: ts.Expression, depth = 0): boolean {
   if (depth > 64) return false
   if (
     ts.isLiteralExpression(expression) ||
@@ -71,7 +71,7 @@ function inert(expression: ts.Expression, depth = 0): boolean {
   return false
 }
 
-function inertClass(node: ts.ClassDeclaration): boolean {
+export function inertClass(node: ts.ClassDeclaration): boolean {
   if (node.heritageClauses?.some((clause) => clause.token === K.ExtendsKeyword)) return false
   if (node.modifiers?.some(ts.isDecorator)) return false
   return node.members.every((member) => {

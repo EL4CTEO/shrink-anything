@@ -7,7 +7,7 @@
 Plain `scan`, `explain` and `plan` read the project without running its code. `safe` means eligible for testing. `review` findings have no automatic edit. Check warnings and diffs for [analysis limits](languages.md), especially dynamic imports, plugins and external callers.
 
 - Recognized tests, generated files and matches for `.shrinkignore` or `--exclude` stay protected while supplying reference evidence.
-- `.gitignore` matches, nested repositories, symbolic links, dependency and build directories, and common secret filenames can be absent from the scan. Binary files, invalid UTF-8 and files over 2 MiB are hashed but unavailable for text analysis.
+- `.gitignore` matches, nested repositories, symbolic links, dependency and build directories, and common secret filenames can be absent from the scan. Binary files, invalid UTF-8 and files over 2 MiB are normally hashed without text analysis. Dependency mode permits larger root npm lockfiles.
 - `scan --cache` stores findings locally and still hashes inputs. Verification uses fresh analysis. Review diffs, logs and reports for sensitive details before sharing.
 
 Keep the same directory and scope flags throughout. Replace `HASH` with the plan’s `fingerprint`, which covers scanned paths, contents and protection flags. **Pass `--id` to keep your selection.** Replace `ID` with one or more comma-separated finding IDs. Omitting it can include other eligible edits.
@@ -22,11 +22,22 @@ shrink-anything cut --json --id ID --expect HASH -- npm test
 
 ## Choose a meaningful check
 
+### Optional analysis and measured builds
+
+- `--full` includes `--deep --graph --assets --deps`. Additional `--entry` paths matter for workers, scheduled jobs and nonstandard launchers. Missing roots and runtime loading can hide consumers. A protected directory stays protected even if nested rules try to re-include a file.
+- Root npm lockfiles up to 8 MiB can be parsed in `--deps` mode. Review manifest and lock changes together. Removed packages are pruned from the check copy. Your original `node_modules` stays untouched. Validate with a clean install in a separate checkout when your environment permits.
+- PNG optimization can change byte hashes. JSON compaction can change whitespace. Retain the originals for signed payloads, byte-sensitive caches or consumers that depend on formatting. Add `--exclude` when in doubt. The [asset checks](assets-optimizer.md) detect several integrity conventions but cannot discover every external consumer.
+- `--measure` omits the selected build output from copies so the command must regenerate it. `bundle` may grow sources and requires two matching original/edited comparisons. Review the [build evidence](bundle.md) and test application behavior, including custom resolution and deployment steps.
+- `pack` invokes local npm with lifecycle scripts and network requests disabled. Inspect every proposed exclusion. A verified tarball inventory cannot prove that a downstream consumer never reads one of those paths.
+
+### Check execution
+
 **Checks run with your permissions.** Trust the project, dependencies and command before running them. The check can access environment credentials, the network and files outside its temporary directory. Embedded absolute paths, editable installs and shared caches can still point at your checkout. Undo covers only Shrink Anything edits.
 
 - Put one noninteractive command after `--`. Use a project script for multiple steps. On Windows, `.cmd` and `.bat` shims reject arguments containing embedded double quotes, percent signs or newlines. Use the executable directly if needed.
 - Each baseline and trial gets a fresh copy of the live checkout. Copies can include Git-ignored files, `node_modules`, virtual environments and existing build output. They omit Git metadata, `.shrink`, selected caches and common secret filenames such as `.env`. Rebuild before testing if tests import `dist`. A stale build can pass with broken source.
-- A failed baseline stops verification. Trials must exit successfully and leave guarded source and test files as expected. A recognized pass count of zero fails. Once detected, the count cannot fall or disappear. If the runner’s output is unrecognized, only exit status and file checks are available.
+- A failed baseline stops verification. Trials must exit successfully and leave guarded source and test files as expected. A recognized positive failure count or zero passing tests fails the check even if a wrapper exits successfully. A recognized pass count cannot fall or disappear. If the runner’s output is unrecognized, only exit status and file checks are available.
+- Git-ignored source and test inputs covered by the copy guard must also match across verification copies and at delivery. Generated outputs, the complete installed dependency tree, process environment and external services are outside that guard. Keep them stable throughout the check.
 - Failed batches can split into smaller trials. The default budget allows 20 trials after the baseline. `--max-runs` limits trials and `--timeout` sets seconds per command, default 120. Copying, hashing and cleanup take additional time. Allow temporary disk space for dependencies and build outputs, plus memory and backup space for changed files.
 
 MCP can run the configured check even without `--allow-write`. That flag enables application and named undo. Review accepted IDs and inspect truncated diffs locally. The latest receipt works once, within five minutes, in the same server process.

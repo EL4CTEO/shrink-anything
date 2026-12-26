@@ -79,7 +79,8 @@ it('compares discovery warnings before reusing final analyzer warnings', async (
 
   mkdirSync(join(root, 'vendor-copy', '.git'), { recursive: true })
   const changed = await read()
-  expect(changed.fingerprint).toBe(first.fingerprint)
+  expect(changed.project.files).toEqual(first.project.files)
+  expect(changed.fingerprint).not.toBe(first.fingerprint)
   expect(changed.cached).toBe(false)
   expect(changed.project.warnings).toEqual([
     expect.stringContaining('nested repository'),
@@ -87,6 +88,7 @@ it('compares discovery warnings before reusing final analyzer warnings', async (
   ])
   const refreshed = await read()
   expect(refreshed.cached).toBe(true)
+  expect(refreshed.fingerprint).toBe(changed.fingerprint)
   expect(refreshed.project.warnings).toEqual(changed.project.warnings)
 })
 

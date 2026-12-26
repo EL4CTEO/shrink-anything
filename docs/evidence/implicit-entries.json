@@ -1,0 +1,102 @@
+{
+  "version": "1.5.0",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "arch": "x64",
+  "method": "discover(scope) then inspectGraph on the same snapshot with each graph version",
+  "prior": "Internal 1.5 development snapshot before the framework root guards",
+  "current": "1.5 release implementation with the framework root guards",
+  "projectExecution": false,
+  "lineEndings": "Checkout with line-ending conversion disabled",
+  "entryHash": "SHA-256 of the referenced file as checked out",
+  "command": "shrink-anything -C \"$SCOPE\" graph --json",
+  "reports": [
+    {
+      "repo": "vercel/next.js",
+      "commit": "6b45d4e075661ba72415f836a6a68661d3e64b7a",
+      "scope": "examples/mdx",
+      "entry": "mdx-components.tsx",
+      "files": 16,
+      "entryHash": "c65e01a6a09a29a150296aed34b3c1531571522df6592109d4c6d38170cc3f89",
+      "modules": 5,
+      "prior": {
+        "reachable": 4,
+        "groups": [
+          {
+            "paths": [
+              "mdx-components.tsx"
+            ],
+            "bytes": 227
+          }
+        ],
+        "warnings": []
+      },
+      "current": {
+        "reachable": 5,
+        "groups": [],
+        "warnings": [],
+        "reasons": [
+          "Framework or tooling entry"
+        ]
+      }
+    },
+    {
+      "repo": "themesberg/flowbite-react-template-remix",
+      "commit": "87a1cbb75273a2394d2b4d96c043ca7c75fa59fe",
+      "scope": ".",
+      "entry": "app/root.tsx",
+      "files": 24,
+      "entryHash": "a4ed92c334871339c2349092b7fcbe13c789500505cfd6a79536b5e1d3167d21",
+      "modules": 8,
+      "prior": {
+        "reachable": 7,
+        "groups": [
+          {
+            "paths": [
+              "app/root.tsx"
+            ],
+            "bytes": 904
+          }
+        ],
+        "warnings": []
+      },
+      "current": {
+        "reachable": 8,
+        "groups": [],
+        "warnings": [],
+        "reasons": [
+          "Framework or tooling entry"
+        ]
+      }
+    },
+    {
+      "repo": "vercel/ai-chatbot-svelte",
+      "commit": "9247ebb9a4bba39284e144c98b22a496c158c271",
+      "scope": ".",
+      "entry": "src/params/authType.ts",
+      "files": 188,
+      "entryHash": "2ce468fb6fad6d81f6635bbce230a76a1de94d32fafae1b1216abe830fae7838",
+      "modules": 61,
+      "prior": {
+        "reachable": 60,
+        "groups": [
+          {
+            "paths": [
+              "src/params/authType.ts"
+            ],
+            "bytes": 202
+          }
+        ],
+        "warnings": []
+      },
+      "current": {
+        "reachable": 61,
+        "groups": [],
+        "warnings": [],
+        "reasons": [
+          "Framework or tooling entry"
+        ]
+      }
+    }
+  ]
+}

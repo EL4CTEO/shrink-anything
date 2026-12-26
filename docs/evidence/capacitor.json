@@ -1,0 +1,210 @@
+{
+  "project": "capacitor-community/stripe",
+  "commit": "873ef1111e643beee27fe139dc707b8f63f4425e",
+  "scope": "demo/server",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "arch": "x64",
+  "npmInstall": "12.2.3",
+  "npmCheck": "11.21.3",
+  "install": "npm ci --ignore-scripts --no-audit --no-fund",
+  "command": "shrink-anything -C capserver --timeout 240 bundle dist/worker.js --patch \"$PWD/worker.patch\" --json -- node \"$PWD/worker-check.mjs\"",
+  "check": [
+    "npm run build:check",
+    "npm run typecheck",
+    "npm run lint",
+    "npm test"
+  ],
+  "checkSha256": "30cf2fac9569182bc4d2c6c087060536a6668b6a3cadfc389aa26a44b252478b",
+  "patchSha256": "5516cca8791fb4b4bd53a6d58285e1f951f8823847db55b24c610efa6c98cc1f",
+  "version": "1.5.0",
+  "status": "verified",
+  "fingerprint": "b150316b541dce56d6caae0e59f9ce48991384d969edf0feafa62735adca3822",
+  "candidates": [
+    {
+      "id": "439e8918e492",
+      "name": "zod",
+      "files": [
+        {
+          "path": "src/api.ts",
+          "line": 1,
+          "module": "zod",
+          "version": "4.6.6",
+          "members": [
+            "number",
+            "object",
+            "string"
+          ]
+        },
+        {
+          "path": "src/stripe-client.ts",
+          "line": 2,
+          "module": "zod",
+          "version": "4.6.6",
+          "members": [
+            "literal",
+            "number",
+            "object",
+            "string"
+          ]
+        }
+      ]
+    }
+  ],
+  "skipped": [],
+  "warnings": [],
+  "verification": {
+    "baseline": {
+      "code": 0,
+      "durationMs": 33233,
+      "tests": 14,
+      "ok": true,
+      "build": {
+        "kind": "file",
+        "files": 1,
+        "bytes": 1638168,
+        "gzipBytes": 234283,
+        "fingerprint": "9760020c476780243e63b2cfce0421de9db6a442129090d5362d1e04af67e2cc"
+      }
+    },
+    "trials": [
+      {
+        "ids": [
+          "439e8918e492"
+        ],
+        "check": {
+          "code": 0,
+          "durationMs": 27792,
+          "tests": 14,
+          "ok": true,
+          "build": {
+            "kind": "file",
+            "files": 1,
+            "bytes": 1046827,
+            "gzipBytes": 151218,
+            "fingerprint": "6652396d67edec6fad86b128281f93839ea0e78f67ae00da56c98cd1dd97ea85"
+          }
+        }
+      }
+    ],
+    "accepted": [
+      "439e8918e492"
+    ],
+    "rejected": [],
+    "skipped": [],
+    "measurement": {
+      "path": "dist/worker.js",
+      "before": {
+        "kind": "file",
+        "files": 1,
+        "bytes": 1638168,
+        "gzipBytes": 234283,
+        "fingerprint": "9760020c476780243e63b2cfce0421de9db6a442129090d5362d1e04af67e2cc"
+      },
+      "minSaved": 1,
+      "minGzipSaved": 0,
+      "after": {
+        "kind": "file",
+        "files": 1,
+        "bytes": 1046827,
+        "gzipBytes": 151218,
+        "fingerprint": "6652396d67edec6fad86b128281f93839ea0e78f67ae00da56c98cd1dd97ea85"
+      },
+      "saved": {
+        "files": 0,
+        "bytes": 591341,
+        "gzipBytes": 83065
+      }
+    }
+  },
+  "confirmation": {
+    "baseline": {
+      "code": 0,
+      "durationMs": 34096,
+      "tests": 14,
+      "ok": true,
+      "build": {
+        "kind": "file",
+        "files": 1,
+        "bytes": 1638168,
+        "gzipBytes": 234283,
+        "fingerprint": "9760020c476780243e63b2cfce0421de9db6a442129090d5362d1e04af67e2cc"
+      }
+    },
+    "trials": [
+      {
+        "ids": [
+          "439e8918e492"
+        ],
+        "check": {
+          "code": 0,
+          "durationMs": 33651,
+          "tests": 14,
+          "ok": true,
+          "build": {
+            "kind": "file",
+            "files": 1,
+            "bytes": 1046827,
+            "gzipBytes": 151218,
+            "fingerprint": "6652396d67edec6fad86b128281f93839ea0e78f67ae00da56c98cd1dd97ea85"
+          }
+        }
+      }
+    ],
+    "accepted": [
+      "439e8918e492"
+    ],
+    "rejected": [],
+    "skipped": [],
+    "measurement": {
+      "path": "dist/worker.js",
+      "before": {
+        "kind": "file",
+        "files": 1,
+        "bytes": 1638168,
+        "gzipBytes": 234283,
+        "fingerprint": "9760020c476780243e63b2cfce0421de9db6a442129090d5362d1e04af67e2cc"
+      },
+      "minSaved": 1,
+      "minGzipSaved": 0,
+      "after": {
+        "kind": "file",
+        "files": 1,
+        "bytes": 1046827,
+        "gzipBytes": 151218,
+        "fingerprint": "6652396d67edec6fad86b128281f93839ea0e78f67ae00da56c98cd1dd97ea85"
+      },
+      "saved": {
+        "files": 0,
+        "bytes": 591341,
+        "gzipBytes": 83065
+      }
+    }
+  },
+  "measurement": {
+    "path": "dist/worker.js",
+    "before": {
+      "kind": "file",
+      "files": 1,
+      "bytes": 1638168,
+      "gzipBytes": 234283,
+      "fingerprint": "9760020c476780243e63b2cfce0421de9db6a442129090d5362d1e04af67e2cc"
+    },
+    "minSaved": 1,
+    "minGzipSaved": 0,
+    "after": {
+      "kind": "file",
+      "files": 1,
+      "bytes": 1046827,
+      "gzipBytes": 151218,
+      "fingerprint": "6652396d67edec6fad86b128281f93839ea0e78f67ae00da56c98cd1dd97ea85"
+    },
+    "saved": {
+      "files": 0,
+      "bytes": 591341,
+      "gzipBytes": 83065
+    }
+  },
+  "sourceDeltaBytes": 128,
+  "changedFiles": 2
+}

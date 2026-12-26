@@ -109,7 +109,7 @@ test('coalesces a burst and preserves edits that arrive before a slow scan retur
   expect(source.close).toHaveBeenCalledOnce()
 })
 
-test('preserves initial-scan events and reports changed warnings with an identical fingerprint', async () => {
+test('preserves initial-scan events and invalidates a fingerprint when discovery loses visibility', async () => {
   const { root, options, events, write, stop } = fixture()
   mkdirSync(join(root, 'nested'))
   const { change } = simulate()
@@ -125,7 +125,8 @@ test('preserves initial-scan events and reports changed warnings with an identic
     if (!event.initial) stop()
   })
   expect(events).toHaveLength(2)
-  expect(events[1].analysis.fingerprint).toBe(events[0].analysis.fingerprint)
+  expect(events[1].analysis.project.files).toEqual(events[0].analysis.project.files)
+  expect(events[1].analysis.fingerprint).not.toBe(events[0].analysis.fingerprint)
   expect(events[1].analysis.project.warnings).toEqual([expect.stringMatching(/nested repository/)])
   expect(events[1]).toMatchObject({
     added: 1,

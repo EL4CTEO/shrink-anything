@@ -5,12 +5,80 @@ import { importedNames, moduleBoundary, privateNames, typeImport, walk } from '.
 import { guarded, lineOf, removeStatement, type ModuleFile } from './edits.js'
 import { unreachableGroups } from './graph.js'
 import { importFinding } from './imports.js'
+import { isJsx, jsxNames } from './jsx.js'
 
 interface Unit {
   index: number
   names: ts.Identifier[]
   statement: ts.Statement
   touchesValueImport: boolean
+  jsx?: boolean
+}
+
+/** A missing symbol on an untyped receiver is not a reason to retain a
+ * same-named local. Only the receiver can be a lexical read. Similarly,
+ * export aliases and direct re-exports name a public key or another module. */
+function nonLocalName(id: ts.Identifier): boolean {
+  const parent = id.parent
+  if (ts.isExportSpecifier(parent)) {
+    const declaration = parent.parent.parent
+    return (
+      ts.isExportDeclaration(declaration) &&
+      (!!declaration.moduleSpecifier || (parent.propertyName ?? parent.name) !== id)
+    )
+  }
+  if (ts.isQualifiedName(parent)) {
+    if (parent.right === id) return true
+    // Both names in import("./types").Models.User belong to ./types.
+    let qualifier = parent
+    while (ts.isQualifiedName(qualifier.parent)) qualifier = qualifier.parent
+    return ts.isImportTypeNode(qualifier.parent) && qualifier.parent.qualifier === qualifier
+  }
+  return (
+    (ts.isPropertyAccessExpression(parent) && parent.name === id) ||
+    ((ts.isPropertyAssignment(parent) ||
+      ts.isPropertySignatureDeclaration(parent) ||
+      ts.isMethodSignatureDeclaration(parent)) &&
+      parent.name === id) ||
+    (ts.isImportTypeNode(parent) && parent.qualifier === id) ||
+    ((ts.isBindingElement(parent) || ts.isImportSpecifier(parent)) && parent.propertyName === id)
+  )
+}
+
+/** When every occurrence outside the declaration is a lexical read, the
+ * name has no shadowing declaration in this module. Only use this shortcut
+ * to retain bindings. Unclear syntax, including property keys, falls back
+ * to the checker, as does each potential deletion. */
+function directRead(id: ts.Identifier, statement: ts.Statement): boolean {
+  const parent = id.parent
+  if (id.text === 'arguments') return false
+  if (ts.isQualifiedName(parent)) return ts.isImportDeclaration(statement)
+  if (ts.isTypeReferenceNode(parent))
+    return (
+      ts.isImportDeclaration(statement) ||
+      ts.isClassDeclaration(statement) ||
+      ts.isTypeAliasDeclaration(statement) ||
+      ts.isInterfaceDeclaration(statement)
+    )
+  if (ts.isTypeAliasDeclaration(statement) || ts.isInterfaceDeclaration(statement)) return false
+  return (
+    ts.isCallOrNewExpression(parent) ||
+    ts.isBinaryExpression(parent) ||
+    ts.isAsExpression(parent) ||
+    ts.isNonNullExpression(parent) ||
+    ts.isPostfixUnaryExpression(parent) ||
+    ts.isPrefixUnaryExpression(parent) ||
+    ts.isConditionalExpression(parent) ||
+    ts.isReturnStatement(parent) ||
+    ts.isTypeQueryNode(parent) ||
+    ts.isJsxExpression(parent) ||
+    ts.isElementAccessExpression(parent) ||
+    ts.isArrayLiteralExpression(parent) ||
+    ts.isShorthandPropertyAssignment(parent) ||
+    (ts.isPropertyAccessExpression(parent) && parent.expression === id) ||
+    ((ts.isPropertyAssignment(parent) || ts.isVariableDeclaration(parent)) && parent.initializer === id) ||
+    ((ts.isJsxOpeningLikeElement(parent) || ts.isJsxClosingElement(parent)) && /^[A-Z]/.test(id.text))
+  )
 }
 
 function privateFinding(file: ModuleFile, group: Unit[]): Proposal {
@@ -24,6 +92,7 @@ function privateFinding(file: ModuleFile, group: Unit[]): Proposal {
   const names = related.map((item) => item.name)
   const titleNames = names.slice(0, 4).join(', ') + (names.length > 4 ? ` and ${names.length - 4} more` : '')
   const importRisk = group.some((unit) => unit.touchesValueImport) && /\.[cm]?tsx?$/i.test(file.path)
+  const jsxRisk = group.some((unit) => unit.jsx)
   const evidence = [
     'No symbol path from exports, retained declarations or executable top-level statements.',
     'These module-private declarations have no detected initialization effects.',
@@ -32,6 +101,7 @@ function privateFinding(file: ModuleFile, group: Unit[]): Proposal {
     evidence.push(`Remove all ${group.length} statements together to avoid dangling references.`)
   if (importRisk)
     evidence.push('Removing the last use of a value import can change TypeScript import elision.')
+  if (jsxRisk) evidence.push('Removing JSX can change the factory or runtime imports emitted by a build.')
   return {
     ...related[0],
     related: related.slice(1),
@@ -39,8 +109,8 @@ function privateFinding(file: ModuleFile, group: Unit[]): Proposal {
     rule: 'ts.unreachable-group',
     title: `Unreachable private ${names.length === 1 ? 'declaration' : 'group'}: ${titleNames}`,
     evidence,
-    risk: importRisk ? 'review' : 'safe',
-    ...(importRisk
+    risk: importRisk || jsxRisk ? 'review' : 'safe',
+    ...(importRisk || jsxRisk
       ? {
           bytes: group.reduce(
             (size, unit) => size + Buffer.byteLength(unit.statement.getText(file.source)),
@@ -101,6 +171,7 @@ export async function analyzeFile(
   if (!graph.size) return []
 
   const occurrences: { id: ts.Identifier; owner?: Unit }[] = []
+  const ambiguous = new Set<string>()
   let dynamic = false
   let jsx = false
   for (const statement of source.statements) {
@@ -108,20 +179,23 @@ export async function analyzeFile(
     walk(statement, (node) => {
       if (ts.isIdentifier(node)) {
         if (node.text === 'eval') dynamic = true
-        if (byName.has(node.text)) occurrences.push({ id: node, owner })
+        const binding = byName.get(node.text)
+        if (binding && !nonLocalName(node)) {
+          occurrences.push({ id: node, owner })
+          if (node !== binding.id && !directRead(node, binding.unit.statement)) ambiguous.add(node.text)
+        }
       }
       if (ts.isWithStatement(node)) dynamic = true
-      if (ts.isJsxSelfClosingElement(node) || ts.isJsxElement(node) || ts.isJsxFragment(node)) jsx = true
+      if (isJsx(node)) {
+        jsx = true
+        if (owner) owner.jsx = true
+      }
     })
   }
   if (dynamic) return []
   if (jsx) {
-    for (const name of factories) {
+    for (const name of jsxNames(source.text, factories)) {
       const entry = byName.get(name)
-      if (entry) roots.add(entry.unit)
-    }
-    for (const pragma of source.text.matchAll(/@jsx(?:Frag)?\s+([\p{ID_Start}$_][\p{ID_Continue}$]*)/gu)) {
-      const entry = byName.get(pragma[1])
       if (entry) roots.add(entry.unit)
     }
   }
@@ -137,19 +211,44 @@ export async function analyzeFile(
     i = source.text.indexOf('/**', end + 2)
   }
 
-  const symbols = await checker.getSymbolAtLocation(occurrences.map((item) => item.id))
-  const resolved = new Map(occurrences.map((item, index) => [item.id, symbols[index]]))
+  for (const { id, owner } of occurrences) {
+    if (ambiguous.has(id.text)) continue
+    const binding = byName.get(id.text)!
+    if (binding.id === id) continue
+    if (!owner || ts.isImportDeclaration(binding.unit.statement)) roots.add(binding.unit)
+    else graph.get(owner)!.add(binding.unit)
+  }
+  // Set iteration includes newly retained helpers and their own dependencies.
+  for (const unit of roots) for (const target of graph.get(unit)!) roots.add(target)
+  if (roots.size === graph.size) return []
+  for (const edges of graph.values()) edges.clear()
+
+  // Even live imports matter to the import-elision check for dead helpers.
+  const valueDependencies = new Set<string>()
+  for (const { id, owner } of occurrences) {
+    if (!owner || roots.has(owner)) continue
+    const binding = byName.get(id.text)!
+    if (ts.isImportDeclaration(binding.unit.statement) && !typeImport(binding.id))
+      valueDependencies.add(id.text)
+  }
+  const pending = occurrences.filter(({ id, owner }) => {
+    const binding = byName.get(id.text)!
+    if (!roots.has(binding.unit)) return true
+    return valueDependencies.has(id.text) && (binding.id === id || (owner && !roots.has(owner)))
+  })
+  const symbols = await checker.getSymbolAtLocation(pending.map((item) => item.id))
+  const resolved = new Map(pending.map((item, index) => [item.id, symbols[index]]))
   // Shorthand names carry the object's property symbol. Trace the value
   // symbol instead, including parameters that shadow a top-level name.
   await Promise.all(
-    occurrences
-      .filter(({ id }) => ts.isShorthandPropertyAssignment(id.parent))
+    pending
+      .filter(({ id }) => ts.isShorthandPropertyAssignment(id.parent) && id.parent.name === id)
       .map(async ({ id }) => resolved.set(id, await checker.getShorthandAssignmentValueSymbol(id.parent))),
   )
   for (const { unit, id } of byName.values()) {
     if (resolved.get(id)?.declarations.length !== 1) roots.add(unit)
   }
-  for (const { id, owner } of occurrences) {
+  for (const { id, owner } of pending) {
     const binding = byName.get(id.text)!
     if (binding.id === id) continue
     const symbol = resolved.get(id)

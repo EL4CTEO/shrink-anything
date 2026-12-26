@@ -5,10 +5,12 @@ import { basename, extname, join } from 'node:path'
 import { Writable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { createGzip } from 'node:zlib'
-import { compare } from './edits.js'
+import { compare, digest } from './edits.js'
 
 export interface WeighOptions {
   gzip?: boolean
+  /** Include a deterministic digest of relative paths and complete contents. */
+  attest?: boolean
   signal?: AbortSignal
 }
 interface Weight {
@@ -56,6 +58,15 @@ function groupOf(path: string): BuildKind {
 // Hash all bytes and optionally measure one independent gzip stream per file.
 // Read-only, including hidden files inside the selected build output.
 export async function weigh(root: string, options: WeighOptions = {}) {
+  return measureArtifacts(root, options)
+}
+
+/** The verifier also needs a private file inventory. Keep it out of reports. */
+export async function measureArtifacts(
+  root: string,
+  options: WeighOptions,
+  onFile?: (path: string, bytes: number) => void,
+) {
   const { gzip, signal } = options
   const queue: { abs: string; path: string; size: number }[] = []
   async function visit(abs: string, rel: string) {
@@ -110,6 +121,7 @@ export async function weigh(root: string, options: WeighOptions = {}) {
   const groups = new Map<BuildKind, BuildGroup>()
   const duplicates = []
   for (const f of files) {
+    onFile?.(f.path, f.bytes)
     const original = seen.get(f.hash)
     if (original && f.bytes) duplicates.push({ path: f.path, original, bytes: f.bytes })
     else seen.set(f.hash, f.path)
@@ -122,6 +134,7 @@ export async function weigh(root: string, options: WeighOptions = {}) {
   }
   return {
     files: files.length,
+    ...(options.attest ? { fingerprint: digest(JSON.stringify(files.map((f) => [f.path, f.hash]))) } : {}),
     bytes: files.reduce((s, f) => s + f.bytes, 0),
     ...(gzip ? { gzipBytes: files.reduce((s, f) => s + (f.gzipBytes ?? 0), 0) } : {}),
     groups: [...groups.values()].sort((a, b) => b.bytes - a.bytes || compare(a.kind, b.kind)),

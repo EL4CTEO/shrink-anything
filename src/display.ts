@@ -1,7 +1,8 @@
 import { stripVTControlCharacters } from 'node:util'
 import stringWidth from 'string-width'
 import { createTwoFilesPatch } from 'diff'
-import { changesFor, indexOf } from './edits.js'
+import { changesFor, digest, indexOf } from './edits.js'
+import { profileFlags } from './scope.js'
 import { VERSION, type Analysis, type CheckedPlan } from './engine.js'
 import type { Finding, Kind, Session } from './model.js'
 
@@ -72,6 +73,23 @@ export function patch(analysis: Analysis, findings: Finding[]) {
   return changesFor(analysis.project, findings)
     .map((c) => {
       const f = files.get(c.path)!
+      if (c.after && (f.text === null || (f.ext === '.json' && f.bytes > 64 * 1024))) {
+        const what = f.text === null ? 'Binary replacement' : 'Large JSON edit'
+        return (
+          what +
+          ' ' +
+          c.path +
+          ' (' +
+          size(f.bytes) +
+          ' → ' +
+          size(c.after.length) +
+          ')\n- SHA-256 ' +
+          f.hash +
+          '\n+ SHA-256 ' +
+          digest(c.after) +
+          '\n'
+        )
+      }
       if (f.text === null || (c.after === null && f.bytes > 16384))
         return 'Delete ' + c.path + ' (' + size(f.bytes) + ', SHA-256 ' + f.hash + ')\n'
       const result = createTwoFilesPatch(
@@ -149,7 +167,9 @@ export function listing(a: Analysis, p: Palette, limit = 15, width = 98) {
     lines.push(
       '',
       p.muted('  Next   ') +
-        (a.options.deep ? 'Keep --deep  ·  ' : '') +
+        (profileFlags(a.options)
+          ? 'Keep ' + profileFlags(a.options) + (a.options.entries?.length ? ' and --entry' : '') + '  ·  '
+          : '') +
         (a.summary.eligible
           ? 'plan  ·  verify -- <check>'
           : 'explain ' + a.findings[0].id + (a.findings[0].rule === 'ts.unused-export' ? ' --surface' : '')) +
@@ -216,9 +236,24 @@ export function verdict(plan: CheckedPlan, p: Palette, session?: Session) {
   }
   if (rejected.length) lines.push(p.bad('  Rejected  ') + rejected.join(', '))
   if (skipped.length) lines.push(p.warn('  Unverified  ') + skipped.join(', '))
+  const measurement = plan.verification.measurement
+  if (measurement) {
+    const { path, before, after, saved } = measurement
+    const delta = (n: number) =>
+      n > 0 ? p.accent('−' + size(n)) : n === 0 ? p.muted('unchanged') : p.warn('+' + size(-n))
+    lines.push('', p.bold('  Build  ') + clean(path))
+    for (const k of ['bytes', 'gzipBytes'] as const) {
+      lines.push(
+        '  ' +
+          (k === 'bytes' ? 'Raw   ' : 'Gzip  ') +
+          size(before[k]) +
+          (after && saved ? ' → ' + size(after[k]) + '   ' + delta(saved[k]) : '   baseline only'),
+      )
+    }
+  }
   lines.push(
     '',
-    p.bold('  ' + accepted.length + ' verified · ' + size(plan.bytes)) +
+    p.bold('  ' + accepted.length + ' verified · ' + size(plan.bytes) + (measurement ? ' source' : '')) +
       '  ' +
       (session
         ? p.accent('Applied') + ' · ' + session.id + ' · run undo to restore'

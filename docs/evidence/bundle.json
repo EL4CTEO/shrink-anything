@@ -1,0 +1,212 @@
+{
+  "node": "v26.15.1",
+  "platform": "win32",
+  "reports": [
+    {
+      "project": "perplexity",
+      "version": "5.0.45",
+      "status": "verified",
+      "changedFiles": 6,
+      "sourceDeltaBytes": 317,
+      "skipped": 0,
+      "rawVerified": 283849,
+      "gzipVerified": 62889,
+      "runs": 4,
+      "checks": 6,
+      "before": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 463463,
+        "gzipBytes": 116032,
+        "fingerprint": "c36bcd6085b2075503650f97b92b3ba3b727e6a13a246561fda76335fb4566a8",
+        "signature": "dfe6463d07985e0547190a8afb0f8bdaa6fd6d72429213e24776c983f119bbe6",
+        "esbuild": "0.28.2",
+        "inputs": 117,
+        "locales": 64
+      },
+      "trial": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 179614,
+        "gzipBytes": 53143,
+        "fingerprint": "fb23c1925903caf359901fbfe4c505c5f33d7f40872aff849cdb68fbbbe856e0",
+        "signature": "dfe6463d07985e0547190a8afb0f8bdaa6fd6d72429213e24776c983f119bbe6",
+        "esbuild": "0.28.2",
+        "inputs": 42,
+        "locales": 1
+      },
+      "patchSha256": "7c18b76925bb56731a5b4f26b6e4457fabd4286d8c6569ddfa6ed4cb2bfc1209"
+    },
+    {
+      "project": "xai",
+      "version": "5.0.60",
+      "status": "verified",
+      "changedFiles": 23,
+      "sourceDeltaBytes": 1324,
+      "skipped": 0,
+      "rawVerified": 284878,
+      "gzipVerified": 62235,
+      "runs": 4,
+      "checks": 6,
+      "before": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 545990,
+        "gzipBytes": 135922,
+        "fingerprint": "1c1e9307b316740c9cf03866827acf8cf746bd8259351c42ad783991652c75b8",
+        "signature": "f83c35c3874e94e0e794d873c11114237f41ca6e3bcf8d571b7e0231bcfe07de",
+        "esbuild": "0.28.2",
+        "inputs": 139,
+        "locales": 64
+      },
+      "trial": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 261112,
+        "gzipBytes": 73687,
+        "fingerprint": "226af05b0857ac12325964d5b56e033e221ee630cccaba4858b4be8d88bb8c2c",
+        "signature": "f83c35c3874e94e0e794d873c11114237f41ca6e3bcf8d571b7e0231bcfe07de",
+        "esbuild": "0.28.2",
+        "inputs": 64,
+        "locales": 1
+      },
+      "patchSha256": "3076ee07ebe7e54e7acc2e06fd98d87d62d20ee8563d8c37b188c6a8d36e1ab4"
+    },
+    {
+      "project": "openai-compatible",
+      "version": "3.0.103",
+      "status": "verified",
+      "changedFiles": 9,
+      "sourceDeltaBytes": 557,
+      "skipped": 0,
+      "rawVerified": 285539,
+      "gzipVerified": 63403,
+      "runs": 4,
+      "checks": 6,
+      "before": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 473598,
+        "gzipBytes": 118637,
+        "fingerprint": "6d4db4dc34a13c4a109c186a3aba1152b0a41fb944b6039b9b90eb3f551291a3",
+        "signature": "4dcd6a006b0cda0d90d90ec5de07101afde6e86c27521c080edc36a67d868c53",
+        "esbuild": "0.28.2",
+        "inputs": 122,
+        "locales": 64
+      },
+      "trial": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 188059,
+        "gzipBytes": 55234,
+        "fingerprint": "8591e5e291f445753e47a1db6a6203ec6189061ff3e62aa76cd453149ed22a3e",
+        "signature": "4dcd6a006b0cda0d90d90ec5de07101afde6e86c27521c080edc36a67d868c53",
+        "esbuild": "0.28.2",
+        "inputs": 47,
+        "locales": 1
+      },
+      "patchSha256": "0a1e2c4bebdac4c48d370a9ea5aaa9e1e71dcc72bf5452eac76e760b55083f3c"
+    },
+    {
+      "project": "fireworks",
+      "version": "3.0.107",
+      "status": "rejected",
+      "skipped": 0,
+      "runs": 2,
+      "checks": 6,
+      "reason": "Build saved -19 gzip bytes. Required at least 0.",
+      "before": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 491907,
+        "gzipBytes": 123185,
+        "fingerprint": "bb35ccf5b09c9fee2faaa4058de3fb77ee6818f328a71fc6a9ac702d6f83b9a0",
+        "signature": "5568766c2102caf82c9dc908681888013b6fcb2d7be503f5ddb90c8be3d32fcc",
+        "esbuild": "0.28.2",
+        "inputs": 109,
+        "locales": 64
+      },
+      "trial": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 491740,
+        "gzipBytes": 123204,
+        "fingerprint": "bc14b16e64a183e1e370d8e81817a8cc5dbe1982d52f00c94b71977169799069",
+        "signature": "5568766c2102caf82c9dc908681888013b6fcb2d7be503f5ddb90c8be3d32fcc",
+        "esbuild": "0.28.2",
+        "inputs": 109,
+        "locales": 64
+      }
+    },
+    {
+      "project": "menu",
+      "version": "9a1fe86062195e9a0bf887ec5ce53f7233a9b4e9",
+      "status": "verified",
+      "changedFiles": 1,
+      "sourceDeltaBytes": -1,
+      "skipped": 0,
+      "rawVerified": 717924,
+      "gzipVerified": 108518,
+      "runs": 4,
+      "checks": 5,
+      "before": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 722260,
+        "gzipBytes": 109838,
+        "fingerprint": "73f18eb1f822c3d2d697bcc6756460e9145f3189f042a3abb694716e6e6df4f5",
+        "signature": "8464f8712f591900b23a6d908491d4f6663fe5e7c736693e880eb1614e9dd03b",
+        "esbuild": "0.21.5",
+        "inputs": 1453,
+        "locales": 0
+      },
+      "trial": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 4336,
+        "gzipBytes": 1320,
+        "fingerprint": "c5245e27cc25c1f1473c04a134f05bdb792ccec7eb9fa1fbd1183ea96b6f4975",
+        "signature": "8464f8712f591900b23a6d908491d4f6663fe5e7c736693e880eb1614e9dd03b",
+        "esbuild": "0.21.5",
+        "inputs": 10,
+        "locales": 0
+      },
+      "patchSha256": "a741ee57df3692074c8ee39e1b515660423ea5b753c81798e374efeaeb8fc0f0"
+    },
+    {
+      "project": "shrink",
+      "version": "v1.0.0",
+      "status": "verified",
+      "changedFiles": 1,
+      "sourceDeltaBytes": 113,
+      "skipped": 0,
+      "rawVerified": 292948,
+      "gzipVerified": 65440,
+      "runs": 4,
+      "checks": 7,
+      "before": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 394412,
+        "gzipBytes": 96232,
+        "fingerprint": "7d817333b55a5702288379dfd02d22e9d2fe809e777984537437130ee160f330",
+        "signature": "c8e9cbceb1800e6e57c31374f98e1af3e6be3ff3b40b79ae1b69b67f15423b98",
+        "esbuild": "0.28.2",
+        "inputs": 99,
+        "locales": 64
+      },
+      "trial": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 101464,
+        "gzipBytes": 30792,
+        "fingerprint": "436101505e1f1e66bc959c3aea21186542456b604f0d0119218994da5617289d",
+        "signature": "c8e9cbceb1800e6e57c31374f98e1af3e6be3ff3b40b79ae1b69b67f15423b98",
+        "esbuild": "0.28.2",
+        "inputs": 26,
+        "locales": 1
+      },
+      "patchSha256": "f2e296deda85c0838d603bc433ffb11919b9ee2ddf07975b0099552e27237247"
+    }
+  ]
+}

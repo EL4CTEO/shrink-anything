@@ -14,55 +14,69 @@
 
 <p align="center">
   <a href="docs/languages.md">25 languages</a> ·
-  <a href="docs/benchmarks.md">14 real projects</a> ·
+  <a href="docs/benchmarks.md">Real projects</a> ·
   <a href="docs/agents.md">MCP &amp; skill</a> ·
   <a href="https://github.com/EL4CTEO/shrink-anything/releases/latest">Download</a>
 </p>
 
-# Shrink Anything V1
+# Shrink Anything 1.5
 
-Find dead code, unused dependencies and unreferenced assets. Review the diff and run your tests on a copy. You choose what to remove and can undo it later.
+Find dead code, unused packages and oversized assets. Review the diff, run your tests in a copy and keep the changes that pass. Undo a session when you need to.
 
-![Reviewing unused code, an asset and a package in the Orchard demo](docs/assets/demo.gif)
+![Selecting changes, checking the diff and restoring the Orchard demo](docs/assets/demo.gif)
 
-In the demo, Shrink finds two functions unreachable from the rest of the app, an unused SVG and a dependency. The three edits remove **272 bytes** from the sample project. All three tests pass, then undo restores every file.
-
-[View a still frame](docs/assets/review.png)
+[View a still frame](docs/assets/review.png) · [Interactive results](docs/examples/Release-1.5.html) · [What's new](CHANGELOG.md)
 
 ## Quick start
 
-Use **Node.js 26+**. Install the CLI from the [GitHub release](https://github.com/EL4CTEO/shrink-anything/releases/tag/v1.0.0) and try it on a temporary project.
+Use **Node.js 26+**. Download the 1.5.0 `.tgz` from [Releases](https://github.com/EL4CTEO/shrink-anything/releases) and run these commands from the download folder.
 
-```sh
-npm install -g https://github.com/EL4CTEO/shrink-anything/releases/download/v1.0.0/el4cteo-shrink-anything-1.0.0.tgz
+~~~sh
+npm install -g ./el4cteo-shrink-anything-1.5.0.tgz
 shrink-anything demo
-```
+~~~
 
-In your project folder, run `shrink-anything` to open the interactive review. On Windows, you can also unzip the [x64 bundle](https://github.com/EL4CTEO/shrink-anything/releases/download/v1.0.0/Shrink-Anything-1.0.0-Windows-x64.zip) and double-click **Open Shrink Anything.cmd**.
-
-[Upgrading from 0.x](docs/migration.md) · [Building from source](docs/cli.md#first-run)
+On Windows x64, you can also unzip the portable bundle and double-click **Open Shrink Anything.cmd**. To run from a checkout, see [building from source](docs/cli.md#first-run).
 
 ## Everyday use
 
-Press **Space** to select a change, **d** to see the diff and **v** to test your selection. Press **?** for all shortcuts.
+Open `shrink-anything` in a project folder. Press **f** for a full scan, **Space** to select a change, **d** to review the diff and **v** to verify it. The console asks before writing.
 
-Prefer commands? Run these from your project folder.
+Prefer the command line? These three steps leave your project unchanged.
 
-```sh
-shrink-anything scan --deep
-shrink-anything plan --deep
-shrink-anything verify --deep -- npm test
-```
+~~~sh
+shrink-anything scan --full
+shrink-anything plan --full
+shrink-anything verify --full -- npm test
+~~~
 
-Use a test command you trust. Verification leaves the original files alone. The console asks before writing.
+Use your own trusted test command. Checks inherit your permissions. `cut` runs the checks again and writes passing changes. `undo` restores the latest session if the files still match.
 
-## Coverage
+## What can I shrink?
 
-Add `--deep` for checks across [25 languages](docs/languages.md). JavaScript and TypeScript use compiler symbols. The other languages use syntax trees and project references. Ambiguous findings stay in review.
+| Goal | Start here |
+| --- | --- |
+| Find unused code and similar functions in [25 languages](docs/languages.md) | `scan --deep` |
+| Trace JS/TS entry points and isolated modules | [`graph --html ../modules.html`](docs/graph.md) |
+| Measure unused npm packages on disk | [`deps`](docs/deps.md) |
+| Optimize PNGs and compact JSON data | [`scan --assets`](docs/assets-optimizer.md) |
+| Inspect the actual npm download | [`pack --html ../package.html`](docs/pack.md) |
+| Try smaller imports against a real build | [`bundle dist -- npm run test-and-build`](docs/bundle.md) |
 
-We scanned [14 open-source projects](docs/benchmarks.md), including Vue, Vite and Redux Toolkit. See [what we tested](docs/trials.md) for the actual edits and checks.
+`--full` combines the static passes. Package inspection and build commands run separately. Ambiguous findings stay in review.
 
-[CLI guide](docs/cli.md) · [AI agents](docs/agents.md) · [Safety](docs/safety.md) · [Apache 2.0](LICENSE) · [Credits](docs/credits.md)
+## On real projects
+
+| Project | What changed | Result |
+| --- | --- | ---: |
+| [Capacitor Stripe demo server](docs/research.md#a-complete-cloudflare-worker) | Worker JavaScript, 14 tests passed on all four builds | **36.1% smaller** |
+| [Git Town Action](docs/bundle.md#git-town-action) | Production JavaScript, 18 tests passed on all four builds | **23.9% smaller** |
+| [React Weather App](docs/deps.md) | Installed dependencies, identical Vite output | **61.3% smaller** |
+| [Zod 4.6.7](docs/pack.md) | Repacked npm tarball excluding tests and benchmarks | **29.6% smaller** |
+
+The measurements cover different things. [Read the evidence and rejected trials](docs/benchmarks.md) before comparing them with your own project.
+
+[CLI guide](docs/cli.md) · [MCP and agent skill](docs/agents.md) · [Safety](docs/safety.md) · [Upgrading](docs/migration.md) · [Apache 2.0](LICENSE) · [Credits](docs/credits.md)
 
 ## Star History
 

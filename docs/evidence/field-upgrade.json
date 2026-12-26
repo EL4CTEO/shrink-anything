@@ -1,0 +1,644 @@
+{
+  "node": "v26.15.1",
+  "platform": "win32",
+  "scope": "1.0.0 --deep vs 1.5.0 --full",
+  "before": {
+    "files": 7448,
+    "bytes": 64301822,
+    "eligible": 13,
+    "review": 375,
+    "near": 0,
+    "reducedFiles": 8,
+    "proposedBytes": 581,
+    "warnings": 17
+  },
+  "after": {
+    "files": 7448,
+    "bytes": 64301822,
+    "eligible": 132,
+    "review": 430,
+    "near": 84,
+    "reducedFiles": 108,
+    "proposedBytes": 2044552,
+    "warnings": 139
+  },
+  "rows": [
+    {
+      "project": "colinhacks/zod",
+      "revision": "43ef1883df72bf73116cd49c5f9e5be057a6ced1",
+      "before": {
+        "version": "1.0.0",
+        "sources": "9b256f23d7885e09008ed591b53c08c2ea036b4ec775ab2a42004a16ae34a152",
+        "files": 749,
+        "bytes": 15844832,
+        "protected": 350,
+        "eligible": 0,
+        "review": 48,
+        "near": 0,
+        "reducedFiles": 0,
+        "proposedBytes": 0,
+        "byRule": {},
+        "changeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "warnings": 1
+      },
+      "after": {
+        "version": "1.5.0",
+        "sources": "9b256f23d7885e09008ed591b53c08c2ea036b4ec775ab2a42004a16ae34a152",
+        "files": 749,
+        "bytes": 15844832,
+        "protected": 350,
+        "eligible": 32,
+        "review": 76,
+        "near": 28,
+        "reducedFiles": 32,
+        "proposedBytes": 1913664,
+        "byRule": {
+          "assets.png": {
+            "count": 30,
+            "bytes": 1913629
+          },
+          "simplify.concise-arrow": {
+            "count": 1,
+            "bytes": 24
+          },
+          "simplify.shorthand": {
+            "count": 1,
+            "bytes": 11
+          }
+        },
+        "changeDigest": "9ad87318b62ebf74a2f19aa03e08b0ad9137129cfd972970e85d7f6c84b541c6",
+        "compiler": "passed",
+        "warnings": 11
+      }
+    },
+    {
+      "project": "vuejs/core",
+      "revision": "2f58b13776679d67f1de87f45e148d72ea73ef9e",
+      "before": {
+        "version": "1.0.0",
+        "sources": "3396046e5620bfdd9719613a3043c937330a72e2f4ee69ca5ac5fa579fee07c7",
+        "files": 710,
+        "bytes": 7008681,
+        "protected": 336,
+        "eligible": 1,
+        "review": 6,
+        "near": 0,
+        "reducedFiles": 1,
+        "proposedBytes": 265,
+        "byRule": {
+          "ts.unreachable-group": {
+            "count": 1,
+            "bytes": 265
+          }
+        },
+        "changeDigest": "3ca0c15224991f7365277d395c09bbbf953382c4580546bd0042be56611d1a98",
+        "warnings": 2
+      },
+      "after": {
+        "version": "1.5.0",
+        "sources": "3396046e5620bfdd9719613a3043c937330a72e2f4ee69ca5ac5fa579fee07c7",
+        "files": 710,
+        "bytes": 7008681,
+        "protected": 336,
+        "eligible": 6,
+        "review": 7,
+        "near": 1,
+        "reducedFiles": 5,
+        "proposedBytes": 344,
+        "byRule": {
+          "ts.unreachable-group": {
+            "count": 1,
+            "bytes": 265
+          },
+          "simplify.concise-arrow": {
+            "count": 2,
+            "bytes": 46
+          },
+          "simplify.shorthand": {
+            "count": 3,
+            "bytes": 33
+          }
+        },
+        "changeDigest": "00d7322cdd9e7203a73bcef9494c907d862d0d0785a27456fe414827ea943579",
+        "compiler": "passed",
+        "warnings": 30
+      }
+    },
+    {
+      "project": "vitejs/vite",
+      "revision": "744c1c3c6a98234674b51a081467c4c17e16337f",
+      "before": {
+        "version": "1.0.0",
+        "sources": "4957203ad0a0055d84e974e476590dea908bc09606f92ca8b07179fee77d5574",
+        "files": 3090,
+        "bytes": 18567468,
+        "protected": 2516,
+        "eligible": 0,
+        "review": 37,
+        "near": 0,
+        "reducedFiles": 0,
+        "proposedBytes": 0,
+        "byRule": {},
+        "changeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "warnings": 3
+      },
+      "after": {
+        "version": "1.5.0",
+        "sources": "4957203ad0a0055d84e974e476590dea908bc09606f92ca8b07179fee77d5574",
+        "files": 3090,
+        "bytes": 18567468,
+        "protected": 2516,
+        "eligible": 4,
+        "review": 44,
+        "near": 7,
+        "reducedFiles": 4,
+        "proposedBytes": 86,
+        "byRule": {
+          "simplify.concise-arrow": {
+            "count": 2,
+            "bytes": 58
+          },
+          "simplify.shorthand": {
+            "count": 2,
+            "bytes": 28
+          }
+        },
+        "changeDigest": "832f61dcc74d48c5f61160ad7bc756aff6dceea1487d63623b8a8e8f1216c2d1",
+        "compiler": "passed",
+        "warnings": 71
+      }
+    },
+    {
+      "project": "expressjs/express",
+      "revision": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+      "before": {
+        "version": "1.0.0",
+        "sources": "f72f38ffa412e1a03dda2ba5cd27942c11d1538cde0dbc0afd730f9f9c23e661",
+        "files": 215,
+        "bytes": 726710,
+        "protected": 122,
+        "eligible": 0,
+        "review": 0,
+        "near": 0,
+        "reducedFiles": 0,
+        "proposedBytes": 0,
+        "byRule": {},
+        "changeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "warnings": 0
+      },
+      "after": {
+        "version": "1.5.0",
+        "sources": "f72f38ffa412e1a03dda2ba5cd27942c11d1538cde0dbc0afd730f9f9c23e661",
+        "files": 215,
+        "bytes": 726710,
+        "protected": 122,
+        "eligible": 5,
+        "review": 0,
+        "near": 0,
+        "reducedFiles": 5,
+        "proposedBytes": 37,
+        "byRule": {
+          "simplify.shorthand": {
+            "count": 5,
+            "bytes": 37
+          }
+        },
+        "changeDigest": "14fdce3d7fb8616dc0eda3fecd9909ecc60d24e0339ea9754f00eb3a39a77690",
+        "compiler": "passed",
+        "warnings": 1
+      }
+    },
+    {
+      "project": "pallets/flask",
+      "revision": "49943b5a94413a530761350f04e896f76e8d620e",
+      "before": {
+        "version": "1.0.0",
+        "sources": "e2e53df8e7a6f3163eb33fd7ef5e2f0dddd9a727b42e8c45441b1f27d079648a",
+        "files": 235,
+        "bytes": 1787460,
+        "protected": 86,
+        "eligible": 0,
+        "review": 11,
+        "near": 0,
+        "reducedFiles": 0,
+        "proposedBytes": 0,
+        "byRule": {},
+        "changeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "warnings": 0
+      },
+      "after": {
+        "version": "1.5.0",
+        "sources": "e2e53df8e7a6f3163eb33fd7ef5e2f0dddd9a727b42e8c45441b1f27d079648a",
+        "files": 235,
+        "bytes": 1787460,
+        "protected": 86,
+        "eligible": 12,
+        "review": 12,
+        "near": 1,
+        "reducedFiles": 8,
+        "proposedBytes": 57650,
+        "byRule": {
+          "assets.png": {
+            "count": 5,
+            "bytes": 57488
+          },
+          "simplify.python-elif": {
+            "count": 2,
+            "bytes": 76
+          },
+          "simplify.python-guard": {
+            "count": 5,
+            "bytes": 86
+          }
+        },
+        "changeDigest": "c8bc5f52ea2e43eba2fa30172179d7265cfa5b5e5cbc99f3741a44b324eb78fe",
+        "warnings": 0
+      }
+    },
+    {
+      "project": "gin-gonic/gin",
+      "revision": "27797b1555615c36e807deaa7fe0b8623475c425",
+      "before": {
+        "version": "1.0.0",
+        "sources": "ae4062c3cec0740ecf415e32691e1104951129c54978ff5eef375f987d7c376c",
+        "files": 134,
+        "bytes": 933675,
+        "protected": 64,
+        "eligible": 0,
+        "review": 1,
+        "near": 0,
+        "reducedFiles": 0,
+        "proposedBytes": 0,
+        "byRule": {},
+        "changeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "warnings": 1
+      },
+      "after": {
+        "version": "1.5.0",
+        "sources": "ae4062c3cec0740ecf415e32691e1104951129c54978ff5eef375f987d7c376c",
+        "files": 134,
+        "bytes": 933675,
+        "protected": 64,
+        "eligible": 3,
+        "review": 2,
+        "near": 1,
+        "reducedFiles": 3,
+        "proposedBytes": 37,
+        "byRule": {
+          "simplify.go-fields": {
+            "count": 3,
+            "bytes": 37
+          }
+        },
+        "changeDigest": "b4780ae33a2604efc8678314d63ed74f1a48bb17f0e5327d3e3bfd46f7360970",
+        "warnings": 1
+      }
+    },
+    {
+      "project": "tokio-rs/axum",
+      "revision": "de3d9b5265bcf389a9e3a2763fec1b3768c56bc1",
+      "before": {
+        "version": "1.0.0",
+        "sources": "026c2dc6e16343842a8c6e0198eae65bad31f7e96438419bc171ab26e016d6e0",
+        "files": 504,
+        "bytes": 2055792,
+        "protected": 214,
+        "eligible": 0,
+        "review": 66,
+        "near": 0,
+        "reducedFiles": 0,
+        "proposedBytes": 0,
+        "byRule": {},
+        "changeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "warnings": 1
+      },
+      "after": {
+        "version": "1.5.0",
+        "sources": "026c2dc6e16343842a8c6e0198eae65bad31f7e96438419bc171ab26e016d6e0",
+        "files": 504,
+        "bytes": 2055792,
+        "protected": 214,
+        "eligible": 1,
+        "review": 78,
+        "near": 22,
+        "reducedFiles": 1,
+        "proposedBytes": 105,
+        "byRule": {
+          "assets.json": {
+            "count": 1,
+            "bytes": 105
+          }
+        },
+        "changeDigest": "9b635344710d3a6448d7d698241cf08ebbf3175c527c523d688597ea9e589ef8",
+        "warnings": 1
+      }
+    },
+    {
+      "project": "axios/axios",
+      "revision": "336118113ba94460b58e93842315e8701163ab9f",
+      "before": {
+        "version": "1.0.0",
+        "sources": "3fd771109536e5c5227cc1ff0493047685dcf1711cee2d9da22f2e645500903c",
+        "files": 535,
+        "bytes": 5191350,
+        "protected": 227,
+        "eligible": 0,
+        "review": 3,
+        "near": 0,
+        "reducedFiles": 0,
+        "proposedBytes": 0,
+        "byRule": {},
+        "changeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "warnings": 1
+      },
+      "after": {
+        "version": "1.5.0",
+        "sources": "3fd771109536e5c5227cc1ff0493047685dcf1711cee2d9da22f2e645500903c",
+        "files": 535,
+        "bytes": 5191350,
+        "protected": 226,
+        "eligible": 17,
+        "review": 3,
+        "near": 0,
+        "reducedFiles": 16,
+        "proposedBytes": 65226,
+        "byRule": {
+          "assets.json": {
+            "count": 2,
+            "bytes": 35173
+          },
+          "assets.png": {
+            "count": 10,
+            "bytes": 29957
+          },
+          "simplify.concise-arrow": {
+            "count": 4,
+            "bytes": 88
+          },
+          "simplify.shorthand": {
+            "count": 1,
+            "bytes": 8
+          }
+        },
+        "changeDigest": "d669b48a531374046fe0c4031469c5b1bb5da5eaba431a5b374ee5c6dfb7b159",
+        "compiler": "passed",
+        "warnings": 7
+      }
+    },
+    {
+      "project": "psf/requests",
+      "revision": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+      "before": {
+        "version": "1.0.0",
+        "sources": "6c6f0cb19057431315352c1169e15b0abac1eff6a777cc60bec7d862caac6362",
+        "files": 123,
+        "bytes": 4436724,
+        "protected": 60,
+        "eligible": 0,
+        "review": 48,
+        "near": 0,
+        "reducedFiles": 0,
+        "proposedBytes": 0,
+        "byRule": {},
+        "changeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "warnings": 0
+      },
+      "after": {
+        "version": "1.5.0",
+        "sources": "6c6f0cb19057431315352c1169e15b0abac1eff6a777cc60bec7d862caac6362",
+        "files": 123,
+        "bytes": 4436724,
+        "protected": 60,
+        "eligible": 4,
+        "review": 48,
+        "near": 0,
+        "reducedFiles": 3,
+        "proposedBytes": 4260,
+        "byRule": {
+          "assets.png": {
+            "count": 2,
+            "bytes": 4228
+          },
+          "simplify.python-guard": {
+            "count": 2,
+            "bytes": 32
+          }
+        },
+        "changeDigest": "7fd91ca2b4e39046a13506651cbb1d7ec0b667fedce9d30daf9aad68295820d8",
+        "warnings": 0
+      }
+    },
+    {
+      "project": "reduxjs/redux-toolkit",
+      "revision": "69820b1eeba213891b8b32c113358c8b748801c6",
+      "before": {
+        "version": "1.0.0",
+        "sources": "66f2538ee3cad4d5fd4ade61e24cd7d056640b84d4e631e436c49797e3e6b6aa",
+        "files": 1021,
+        "bytes": 6662748,
+        "protected": 287,
+        "eligible": 12,
+        "review": 152,
+        "near": 0,
+        "reducedFiles": 7,
+        "proposedBytes": 316,
+        "byRule": {
+          "ts.unused-import": {
+            "count": 12,
+            "bytes": 316
+          }
+        },
+        "changeDigest": "2bcb90add7bd77a0f5b620cad9bd9520daf5aece694a19d38b86cd3e8d8e744c",
+        "warnings": 8
+      },
+      "after": {
+        "version": "1.5.0",
+        "sources": "66f2538ee3cad4d5fd4ade61e24cd7d056640b84d4e631e436c49797e3e6b6aa",
+        "files": 1021,
+        "bytes": 6662748,
+        "protected": 300,
+        "eligible": 37,
+        "review": 156,
+        "near": 22,
+        "reducedFiles": 29,
+        "proposedBytes": 2912,
+        "byRule": {
+          "assets.png": {
+            "count": 5,
+            "bytes": 2151
+          },
+          "graph.unused-export": {
+            "count": 11,
+            "bytes": 284
+          },
+          "ts.unused-import": {
+            "count": 12,
+            "bytes": 316
+          },
+          "simplify.concise-arrow": {
+            "count": 7,
+            "bytes": 140
+          },
+          "simplify.shorthand": {
+            "count": 2,
+            "bytes": 21
+          }
+        },
+        "changeDigest": "8c4a24d0dffc702114b18f31a15c2bcaa6b603e568bc8fafc056971bd3bb272d",
+        "compiler": "passed",
+        "warnings": 17
+      }
+    },
+    {
+      "project": "developit/mitt",
+      "revision": "6b41670516ed8e8b738612f60491995470aa63b3",
+      "before": {
+        "version": "1.0.0",
+        "sources": "e57d8556ac703d6775b34e2adc8bdbaea0487087a98f5edecd7c05d31c187375",
+        "files": 13,
+        "bytes": 24116,
+        "protected": 7,
+        "eligible": 0,
+        "review": 0,
+        "near": 0,
+        "reducedFiles": 0,
+        "proposedBytes": 0,
+        "byRule": {},
+        "changeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "warnings": 0
+      },
+      "after": {
+        "version": "1.5.0",
+        "sources": "e57d8556ac703d6775b34e2adc8bdbaea0487087a98f5edecd7c05d31c187375",
+        "files": 13,
+        "bytes": 24116,
+        "protected": 7,
+        "eligible": 0,
+        "review": 0,
+        "near": 0,
+        "reducedFiles": 0,
+        "proposedBytes": 0,
+        "byRule": {},
+        "changeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "warnings": 0
+      }
+    },
+    {
+      "project": "ai/nanoid",
+      "revision": "194748e3074ecf4252bde95afabf28141b83aade",
+      "before": {
+        "version": "1.0.0",
+        "sources": "700d45e2784d0317a3a22db0191af8bee0723af283ce6f23d4b75475214113f6",
+        "files": 46,
+        "bytes": 235332,
+        "protected": 20,
+        "eligible": 0,
+        "review": 2,
+        "near": 0,
+        "reducedFiles": 0,
+        "proposedBytes": 0,
+        "byRule": {},
+        "changeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "warnings": 0
+      },
+      "after": {
+        "version": "1.5.0",
+        "sources": "700d45e2784d0317a3a22db0191af8bee0723af283ce6f23d4b75475214113f6",
+        "files": 46,
+        "bytes": 235332,
+        "protected": 20,
+        "eligible": 1,
+        "review": 1,
+        "near": 0,
+        "reducedFiles": 1,
+        "proposedBytes": 19,
+        "byRule": {
+          "simplify.concise-arrow": {
+            "count": 1,
+            "bytes": 19
+          }
+        },
+        "changeDigest": "899380e464c84d76b9bcacd03423ad346b04bb850254f4cd7ce55524a33ed7f1",
+        "compiler": "passed",
+        "warnings": 0
+      }
+    },
+    {
+      "project": "google/uuid",
+      "revision": "2d3c2a9cc518326daf99a383f07c4d3c44317e4d",
+      "before": {
+        "version": "1.0.0",
+        "sources": "490d1db6b6af05d2fa1de355fcf8105eac7f85b637293aabee59caa869aa4ece",
+        "files": 33,
+        "bytes": 86837,
+        "protected": 13,
+        "eligible": 0,
+        "review": 0,
+        "near": 0,
+        "reducedFiles": 0,
+        "proposedBytes": 0,
+        "byRule": {},
+        "changeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "warnings": 0
+      },
+      "after": {
+        "version": "1.5.0",
+        "sources": "490d1db6b6af05d2fa1de355fcf8105eac7f85b637293aabee59caa869aa4ece",
+        "files": 33,
+        "bytes": 86837,
+        "protected": 13,
+        "eligible": 0,
+        "review": 0,
+        "near": 0,
+        "reducedFiles": 0,
+        "proposedBytes": 0,
+        "byRule": {},
+        "changeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "warnings": 0
+      }
+    },
+    {
+      "project": "more-itertools/more-itertools",
+      "revision": "dee080e17b6f9130c3e381f49578caa258e08a36",
+      "before": {
+        "version": "1.0.0",
+        "sources": "1895885222d763a879d85388063f82ff742cbcdbea0d615d1de7cf0421a02b38",
+        "files": 40,
+        "bytes": 740097,
+        "protected": 10,
+        "eligible": 0,
+        "review": 1,
+        "near": 0,
+        "reducedFiles": 0,
+        "proposedBytes": 0,
+        "byRule": {},
+        "changeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "warnings": 0
+      },
+      "after": {
+        "version": "1.5.0",
+        "sources": "1895885222d763a879d85388063f82ff742cbcdbea0d615d1de7cf0421a02b38",
+        "files": 40,
+        "bytes": 740097,
+        "protected": 10,
+        "eligible": 10,
+        "review": 3,
+        "near": 2,
+        "reducedFiles": 1,
+        "proposedBytes": 212,
+        "byRule": {
+          "simplify.python-guard": {
+            "count": 9,
+            "bytes": 187
+          },
+          "simplify.python-elif": {
+            "count": 1,
+            "bytes": 25
+          }
+        },
+        "changeDigest": "888c6e5f117f4efdc18e4aa0280bd6e9addec0ec3e8bc7389f6235cacc5c2fe4",
+        "warnings": 0
+      }
+    }
+  ]
+}

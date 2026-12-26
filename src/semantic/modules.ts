@@ -9,11 +9,42 @@ const conventionalEntry =
   /(?:^|\/)(?:__tests__|tests?|specs?|scripts?|bin|pages|routes|app|api|examples?|migrations|fixtures|stories|e2e|workers?|plugins?|\.storybook)\/|(?:^|\/)(?:index|main|entry|server|app|cli|mod|lib|middleware|worker|setup|bootstrap)\.|\.(?:config|test|spec|stories|setup|worker)\./i
 const stem = (name: string) => name.replace(/\.(?:[cm]?[jt]s|[jt]sx)$/i, '').toLowerCase()
 
+/** A computed load anywhere invalidates file-level findings. Detect it while
+ * collecting links, before requesting additional trees for protected files. */
+export function moduleRequests(source: ts.SourceFile): Set<string> | undefined {
+  const requests = new Set(source.referencedFiles.map((ref) => ref.fileName))
+  let computed = false
+  walk(source, (node) => {
+    if (ts.isStringLiteralLikeNode(node)) requests.add(node.text)
+    if (!ts.isCallExpression(node)) return
+    const expression = node.expression
+    const requireResolve =
+      ts.isPropertyAccessExpression(expression) &&
+      ts.isIdentifier(expression.expression) &&
+      expression.expression.text === 'require' &&
+      expression.name.text === 'resolve'
+    if (
+      expression.kind === ts.SyntaxKind.ImportKeyword ||
+      requireResolve ||
+      (ts.isIdentifier(expression) && expression.text === 'require')
+    ) {
+      if (!node.arguments.length || !ts.isStringLiteralLikeNode(node.arguments[0])) computed = true
+    }
+    if (
+      ts.isPropertyAccessExpression(expression) &&
+      /^(?:glob|globEager|context)$/.test(expression.name.text)
+    )
+      computed = true
+  })
+  return computed ? undefined : requests
+}
+
 /** File-level reports are evidence only. Public entrypoints may live outside
  * the scan. Use literal links, including protected files, package metadata,
  * aliases and JS paths that resolve to TS. Suppress this pass if the dependency
  * graph is incomplete or we detect a computed import. */
-export function moduleFindings(project: Project, files: ModuleFile[]): Proposal[] {
+export function moduleFindings(project: Project, links: Map<ModuleFile, Set<string>>): Proposal[] {
+  const files = [...links.keys()]
   if (files.length < 2) return []
   const byStem = new Map<string, ModuleFile[]>()
   const byName = new Map<string, ModuleFile[]>()
@@ -42,8 +73,7 @@ export function moduleFindings(project: Project, files: ModuleFile[]): Proposal[
       }
     }
   }
-  let computed = false
-  for (const file of files) {
+  for (const [file, requests] of links) {
     const { source } = file
     if (
       sources.get(file.path)?.protected ||
@@ -55,8 +85,8 @@ export function moduleFindings(project: Project, files: ModuleFile[]): Proposal[
     )
       roots.add(file)
     const out = edges.get(file)!
-    const link = (request: string) => {
-      for (const mapped of hints.resolve(request)) {
+    for (const request of requests) {
+      for (const mapped of hints.resolve(request.replace(/(?<=.)[?#].*$/, ''))) {
         const key = stem(mapped)
         for (const item of byStem.get(key) ?? byStem.get(key + '/index') ?? []) out.add(item)
       }
@@ -65,31 +95,6 @@ export function moduleFindings(project: Project, files: ModuleFile[]): Proposal[
       const matches = byStem.get(target) ?? byStem.get(target + '/index') ?? byName.get(path.basename(key))
       if (matches) for (const item of matches) out.add(item)
     }
-    for (const reference of source.referencedFiles) link(reference.fileName)
-    walk(source, (node) => {
-      if (ts.isStringLiteralLikeNode(node)) link(node.text)
-      if (ts.isCallExpression(node)) {
-        const expression = node.expression
-        const requireResolve =
-          ts.isPropertyAccessExpression(expression) &&
-          ts.isIdentifier(expression.expression) &&
-          expression.expression.text === 'require' &&
-          expression.name.text === 'resolve'
-        if (
-          expression.kind === ts.SyntaxKind.ImportKeyword ||
-          requireResolve ||
-          (ts.isIdentifier(expression) && expression.text === 'require')
-        ) {
-          if (!node.arguments.length || !ts.isStringLiteralLikeNode(node.arguments[0])) computed = true
-        }
-        if (
-          ts.isPropertyAccessExpression(expression) &&
-          /^(?:glob|globEager|context)$/.test(expression.name.text)
-        )
-          computed = true
-      }
-    })
-    if (computed) return []
   }
   if (!roots.size) return []
   const pending = [...roots]

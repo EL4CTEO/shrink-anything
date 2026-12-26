@@ -7,11 +7,12 @@ import { fileURLToPath } from 'node:url'
 import { Resvg } from '@resvg/resvg-js'
 import stringWidth from 'string-width'
 import { sample } from '../dist/demo.js'
-import { clean, palette } from '../dist/display.js'
+import { clean, palette, patch, verdict } from '../dist/display.js'
 import { select } from '../dist/edits.js'
-import { scan } from '../dist/engine.js'
+import { scan, check, deliver } from '../dist/engine.js'
+import { undo } from '../dist/transaction/index.js'
 import { breakdown, overview } from '../dist/ui/overview.js'
-import { browse, home, visible } from '../dist/ui/view.js'
+import { browse, home, visible, pageContent, panel } from '../dist/ui/view.js'
 
 process.env.SHRINK_THEME = 'dark'
 delete process.env.SHRINK_LOGO
@@ -37,7 +38,19 @@ async function orchard() {
       mkdirSync(dirname(target), { recursive: true })
       writeFileSync(target, content, { flag: 'wx' })
     }
-    return await scan(root)
+    const analysis = await scan(root)
+    if (!process.argv.includes('--frames')) return { analysis }
+    const plan = await check(analysis, undefined, {
+      argv: [process.execPath, '--test'],
+      timeoutMs: 30000,
+      maxRuns: 8,
+    })
+    if (plan.accepted.length !== analysis.summary.eligible || !plan.accepted.length)
+      throw Error('Orchard failed verification.')
+    const session = await deliver(analysis, plan)
+    await undo(root, session.id)
+    if ((await scan(root)).fingerprint !== analysis.fingerprint) throw Error('Orchard did not restore.')
+    return { analysis, plan, session }
   } finally {
     temp.remove()
   }
@@ -133,7 +146,7 @@ function render(name, columns, rows, view) {
   console.log(name, width + '×' + height)
 }
 
-const a = await orchard()
+const { analysis: a, plan, session } = await orchard()
 for (const warning of a.project.warnings) console.warn('Orchard scan warning:', clean(warning))
 const items = visible(a, 0, '')
 const cursor = items.findIndex((item) => item.kind === 'code' && item.risk === 'safe')
@@ -161,5 +174,20 @@ if (process.argv.includes('--frames')) {
     frame(next++, draw)
   }
   frame(next++, (s) => overview(s, a, groups))
-  frame(next, (s) => browse(s, a, state, items))
+  frame(next++, (s) => browse(s, a, state, items))
+  const drawPage = (title, body, confirm) => {
+    const lines = pageContent(body)
+    frame(next++, (s) =>
+      panel(s, title, lines(s), 0, confirm ? 'y  ' + confirm + '    Esc  Cancel' : '↑↓  Scroll    Esc  Back'),
+    )
+  }
+  const diff = patch(a, plan.accepted)
+  drawPage('Proposed diff', diff)
+  drawPage(
+    'Review verified changes',
+    verdict(plan, palette(false)) + '\n' + diff,
+    'Apply ' + plan.accepted.length + ' verified',
+  )
+  drawPage('Applied', verdict(plan, palette(false), session) + '\n' + session.paths.join('\n'))
+  drawPage('Restored', session.paths.length + ' file(s) restored.')
 }

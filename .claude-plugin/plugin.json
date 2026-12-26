@@ -1,7 +1,7 @@
 {
   "name": "shrink-anything",
-  "version": "1.0.0",
-  "description": "Find dead code, unused dependencies and assets. Review the diff, test changes on a copy and undo them later.",
+  "version": "1.5.0",
+  "description": "Trace dead code, unused packages and assets. Review changes in private copies, measure the build and keep an undo history.",
   "author": {
     "name": "EL4CTEO",
     "url": "https://github.com/EL4CTEO"
@@ -17,6 +17,9 @@
     "refactoring",
     "typescript",
     "mcp",
-    "cli"
+    "cli",
+    "bundle-size",
+    "unused-exports",
+    "duplicate-code"
   ]
 }

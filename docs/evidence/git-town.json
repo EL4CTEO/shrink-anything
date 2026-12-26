@@ -1,0 +1,200 @@
+{
+  "project": "git-town/action",
+  "commit": "38c9e072bf7d5ef8d9b0e787a8137510ba9d8471",
+  "scope": "Full Node 24 production GitHub action, dist/index.js",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "checks": [
+    "npm run build",
+    "npm run typecheck",
+    "npm run test:ci -- --maxWorkers=2 --minWorkers=1"
+  ],
+  "patchSha256": "46ea208caebf685afa8f5a09fa08e1efbf274184fa19744c1042186e9052de87",
+  "version": "1.5.0",
+  "status": "verified",
+  "fingerprint": "edb35d551d9cf34edff3738e2afb241fcd175a3b58d336d25450343a8452f662",
+  "candidates": [
+    {
+      "id": "78cab3e5e15e",
+      "name": "zod",
+      "files": [
+        {
+          "path": "src/config.ts",
+          "line": 4,
+          "module": "zod",
+          "version": "4.6.7",
+          "members": [
+            "object",
+            "array",
+            "string"
+          ]
+        },
+        {
+          "path": "src/locations/types.ts",
+          "line": 2,
+          "module": "zod",
+          "version": "4.6.7",
+          "members": [
+            "enum"
+          ]
+        }
+      ]
+    }
+  ],
+  "skipped": [],
+  "warnings": [],
+  "verification": {
+    "baseline": {
+      "code": 0,
+      "durationMs": 22775,
+      "tests": 18,
+      "ok": true,
+      "build": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 2438724,
+        "gzipBytes": 433984,
+        "fingerprint": "1aaffebe6fbc0a9b0785ea61f815cdfec7aff7f9c21a0c2eb895073f7af24a3d"
+      }
+    },
+    "trials": [
+      {
+        "ids": [
+          "78cab3e5e15e"
+        ],
+        "check": {
+          "code": 0,
+          "durationMs": 23276,
+          "tests": 18,
+          "ok": true,
+          "build": {
+            "kind": "directory",
+            "files": 1,
+            "bytes": 1854750,
+            "gzipBytes": 353455,
+            "fingerprint": "f291a80b85e17a81efa97a726e072dcba312b57092a5744d30ade3045c4285ec"
+          }
+        }
+      }
+    ],
+    "accepted": [
+      "78cab3e5e15e"
+    ],
+    "rejected": [],
+    "skipped": [],
+    "measurement": {
+      "path": "dist",
+      "before": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 2438724,
+        "gzipBytes": 433984,
+        "fingerprint": "1aaffebe6fbc0a9b0785ea61f815cdfec7aff7f9c21a0c2eb895073f7af24a3d"
+      },
+      "minSaved": 1,
+      "minGzipSaved": 0,
+      "after": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 1854750,
+        "gzipBytes": 353455,
+        "fingerprint": "f291a80b85e17a81efa97a726e072dcba312b57092a5744d30ade3045c4285ec"
+      },
+      "saved": {
+        "files": 0,
+        "bytes": 583974,
+        "gzipBytes": 80529
+      }
+    }
+  },
+  "confirmation": {
+    "baseline": {
+      "code": 0,
+      "durationMs": 18092,
+      "tests": 18,
+      "ok": true,
+      "build": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 2438724,
+        "gzipBytes": 433984,
+        "fingerprint": "1aaffebe6fbc0a9b0785ea61f815cdfec7aff7f9c21a0c2eb895073f7af24a3d"
+      }
+    },
+    "trials": [
+      {
+        "ids": [
+          "78cab3e5e15e"
+        ],
+        "check": {
+          "code": 0,
+          "durationMs": 49269,
+          "tests": 18,
+          "ok": true,
+          "build": {
+            "kind": "directory",
+            "files": 1,
+            "bytes": 1854750,
+            "gzipBytes": 353455,
+            "fingerprint": "f291a80b85e17a81efa97a726e072dcba312b57092a5744d30ade3045c4285ec"
+          }
+        }
+      }
+    ],
+    "accepted": [
+      "78cab3e5e15e"
+    ],
+    "rejected": [],
+    "skipped": [],
+    "measurement": {
+      "path": "dist",
+      "before": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 2438724,
+        "gzipBytes": 433984,
+        "fingerprint": "1aaffebe6fbc0a9b0785ea61f815cdfec7aff7f9c21a0c2eb895073f7af24a3d"
+      },
+      "minSaved": 1,
+      "minGzipSaved": 0,
+      "after": {
+        "kind": "directory",
+        "files": 1,
+        "bytes": 1854750,
+        "gzipBytes": 353455,
+        "fingerprint": "f291a80b85e17a81efa97a726e072dcba312b57092a5744d30ade3045c4285ec"
+      },
+      "saved": {
+        "files": 0,
+        "bytes": 583974,
+        "gzipBytes": 80529
+      }
+    }
+  },
+  "measurement": {
+    "path": "dist",
+    "before": {
+      "kind": "directory",
+      "files": 1,
+      "bytes": 2438724,
+      "gzipBytes": 433984,
+      "fingerprint": "1aaffebe6fbc0a9b0785ea61f815cdfec7aff7f9c21a0c2eb895073f7af24a3d"
+    },
+    "minSaved": 1,
+    "minGzipSaved": 0,
+    "after": {
+      "kind": "directory",
+      "files": 1,
+      "bytes": 1854750,
+      "gzipBytes": 353455,
+      "fingerprint": "f291a80b85e17a81efa97a726e072dcba312b57092a5744d30ade3045c4285ec"
+    },
+    "saved": {
+      "files": 0,
+      "bytes": 583974,
+      "gzipBytes": 80529
+    }
+  },
+  "sourceDeltaBytes": 22,
+  "changedFiles": 2
+}

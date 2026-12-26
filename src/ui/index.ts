@@ -10,6 +10,7 @@ import { breakdown, overview, overviewWindow } from './overview.js'
 import { filters, reconcile, sorts, toggleEligible, visible, type BrowserState } from './results.js'
 import { backspace } from './text.js'
 import { actions, browse, home, pageSize } from './view.js'
+import { profileFlags } from '../scope.js'
 
 interface InteractiveOptions extends ScanOptions {
   timeoutMs: number
@@ -18,6 +19,9 @@ interface InteractiveOptions extends ScanOptions {
 }
 const plain = palette(false)
 const guide = [
+  'Home   f  Full scan   p  Inspect npm package',
+  'Full adds private code, module graphs, dependency and asset checks.',
+  '',
   '↑ ↓    Move           ← →    Change category',
   'Enter  Evidence       /      Search',
   'i      Overview       r      Rescan',
@@ -25,6 +29,7 @@ const guide = [
   'Space  Toggle mark    a      Mark ready',
   'd      Diff           v      Verify',
   'w      Warnings       ?      Guide',
+  'g      Module path for a JavaScript or TypeScript file',
   'Esc    Clear or back  q      Leave view',
   '',
   'Search names, paths, rules or IDs.',
@@ -43,7 +48,10 @@ const guide = [
   'A successful check covers only what it exercises.',
   'Changes require a separate confirmation and can be undone from history.',
   '',
-  'CLI  ·  shrink-anything scan --json',
+  'CLI  ·  shrink-anything scan --full',
+  '       shrink-anything graph --html ../graph.html',
+  '       shrink-anything pack --html ../package.html',
+  '       shrink-anything bundle dist -- npm run test-and-build',
   '       shrink-anything plan --only code',
   '       shrink-anything verify -- npm test',
   '       shrink-anything report --format html --out shrink.html',
@@ -115,6 +123,7 @@ async function browser(term: Terminal, a: Analysis, options: InteractiveOptions)
     note: '',
     sort: sorts[0],
   }
+  let graph: { analysis: Analysis; data: import('../graph/index.js').GraphReport } | undefined
   // Rebuild only when the view changes. Arrow keys never re-sort the scan.
   let hits = visible(a, state.filter, state.query, state)
   function update(focus?: string) {
@@ -147,6 +156,26 @@ async function browser(term: Terminal, a: Analysis, options: InteractiveOptions)
       continue
     }
     if (name === 'q') return false
+    if (name === 'g') {
+      if (!f || !/\.[cm]?[jt]sx?$/i.test(f.path)) {
+        state.note = 'Select a JavaScript or TypeScript file.'
+        continue
+      }
+      const { inspectGraph, explainGraph } = await import('../graph/index.js')
+      const { renderGraph } = await import('../inspect-cli.js')
+      if (graph?.analysis !== a) {
+        const data = await term.progress('Tracing modules', (signal) =>
+          inspectGraph(a.project, { entries: options.entries, signal }),
+        )
+        graph = { analysis: a, data }
+      }
+      if (!graph.data.nodes.some((n) => n.path === f.path)) {
+        state.note = 'This file has no module path in the current graph.'
+        continue
+      }
+      await term.page('Module path', renderGraph(graph.data, plain, 24, explainGraph(graph.data, f.path)))
+      continue
+    }
     if (name === 'escape') {
       if (state.query) state.query = ''
       else if (state.markedOnly) state.markedOnly = false
@@ -216,8 +245,23 @@ async function browser(term: Terminal, a: Analysis, options: InteractiveOptions)
     }
     const selected = select(a.findings, [...state.marked])
     const diff = patch(a, selected)
+    let impact = ''
+    if (selected.some((f) => f.rule === 'deps.npm-prune')) {
+      const { dependencyImpact } = await import('../deps/index.js')
+      const info = await term.progress('Measuring local packages', () =>
+        dependencyImpact(a.project, selected),
+      )
+      impact =
+        '\nInstall impact  ' +
+        info.packages.length +
+        ' package paths · ' +
+        size(info.measuredBytes) +
+        ' measured' +
+        (info.unmeasured ? ' · ' + info.unmeasured + ' unknown' : '') +
+        '\nRun npm ci after applying the lockfile change.\n'
+    }
     if (name === 'd') {
-      await term.page(state.stale ? 'Stale scan / Diff' : 'Proposed diff', diff)
+      await term.page(state.stale ? 'Stale scan / Diff' : 'Proposed diff', impact + diff)
       continue
     }
     const argv = options.argv.length ? options.argv : await term.command(suggested(a.project))
@@ -230,6 +274,7 @@ async function browser(term: Terminal, a: Analysis, options: InteractiveOptions)
           '\n' +
           selected.length +
           ' selected across all filters.' +
+          impact +
           '\nRuns in a copy with your permissions. Original files stay in place.\n\n' +
           diff,
         'Run checks',
@@ -295,6 +340,11 @@ export async function finishTerminal() {
 export async function interactive(initial: string | undefined, options: InteractiveOptions) {
   const term = new Terminal()
   let cursor = 0
+  const startedFull = profileFlags(options) === '--full'
+  let full = startedFull
+  const standard = startedFull
+    ? { ...options, full: false, graph: !!options.entries?.length, deep: false, assets: false, deps: false }
+    : options
   try {
     term.open()
     const start = initial ?? (await chooseFolder(term))
@@ -302,9 +352,37 @@ export async function interactive(initial: string | undefined, options: Interact
     let root = start
     const canSwitch = !options.argv.length
     while (true) {
-      term.draw((screen) => home(screen, root, cursor, canSwitch))
+      term.draw((screen) => home(screen, root, cursor, canSwitch, full))
       const { name, str } = await term.key()
       if (name === 'escape' || name === 'q') return
+      if (name === 'f') {
+        full = !full
+        continue
+      }
+      if (name === 'p') {
+        try {
+          if (
+            await term.page(
+              'Inspect npm package',
+              'Run npm pack offline in a private copy. Lifecycle scripts are disabled.\nYour original project remains unchanged.',
+              'Inspect package',
+            )
+          ) {
+            const { optimizePack, renderPack } = await import('../pack/index.js')
+            const data = await term.progress('Packing offline', (signal) =>
+              optimizePack(root, { signal, timeoutMs: options.timeoutMs }),
+            )
+            await term.page(
+              'Package preview',
+              renderPack(data, 30) + '\n\nUse pack --html ../package.html for a searchable report.',
+            )
+          }
+        } catch (error) {
+          if (error instanceof Exit) throw error
+          await term.page('Could not inspect package', String((error as Error).message))
+        }
+        continue
+      }
       if (name === 'o' && canSwitch) {
         const folder = await chooseFolder(term, root)
         if (folder) {
@@ -322,8 +400,9 @@ export async function interactive(initial: string | undefined, options: Interact
       try {
         if (cursor === 0) {
           do {
-            const analysis = await explore(term, root, options, 'Explore project')
-            if (!(await browser(term, analysis, options))) break
+            const settings = full ? { ...options, full: true } : standard
+            const analysis = await explore(term, root, settings, full ? 'Full scan' : 'Explore project')
+            if (!(await browser(term, analysis, settings))) break
           } while (true)
         } else if (cursor === 1) await restore(term, root)
         else if (cursor === 2) {

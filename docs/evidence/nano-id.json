@@ -1,0 +1,45 @@
+{
+  "project": "ai/nanoid",
+  "commit": "194748e3074ecf4252bde95afabf28141b83aade",
+  "scope": "Existing Node test suite, arrow expression in index.js",
+  "node": "v26.15.1",
+  "cmd": "shrink-anything verify --deep --only simplify -- node --test \"test/*.test.js\"",
+  "version": "1.5.0",
+  "applied": false,
+  "bytes": 19,
+  "baseline": {
+    "code": 0,
+    "durationMs": 8028,
+    "tests": 91,
+    "ok": true
+  },
+  "trials": [
+    {
+      "ids": [
+        "532d273f410b"
+      ],
+      "check": {
+        "code": 0,
+        "durationMs": 5511,
+        "tests": 91,
+        "ok": true
+      }
+    }
+  ],
+  "accepted": [
+    "532d273f410b"
+  ],
+  "rejected": [],
+  "skipped": [],
+  "inputs": [
+    {
+      "path": "index.js",
+      "before": 6376,
+      "after": 6357,
+      "sha256": "9f655431a451093d4d71a25676a14c895be0ccc87756ffcdbd17eaba7c6b6147",
+      "afterSha256": "bd2385549e09666236b5aed9d3f64c0eef63c61dfef9a253230fc6a15ea0dbdb"
+    }
+  ],
+  "beforeBytes": 6376,
+  "afterBytes": 6357
+}

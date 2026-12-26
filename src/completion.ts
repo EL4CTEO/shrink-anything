@@ -6,6 +6,7 @@ const defaults = new Map<string, readonly string[]>([
   ['--only', kinds],
   ['--format', ['html', 'svg', 'markdown', 'sarif', 'json', 'agent']],
   ['--fail-on', ['safe', 'any']],
+  ['--review', ['tests', 'benchmarks', 'examples', 'docs']],
 ])
 
 // Embed only literal shell words. Descriptions, defaults and project values are

@@ -4,6 +4,7 @@ import { select } from './edits.js'
 import { kinds, report, type Analysis } from './engine.js'
 import { clipboard } from './html/clipboard.js'
 import { shortlist } from './html/shortlist.js'
+import { profileFlags } from './scope.js'
 
 // Geometry from docs/assets/wordmark.svg. Both palettes share the same master.
 export const wordmark =
@@ -69,7 +70,7 @@ export function html(a: Analysis): string {
     }
   })
   const canSelect = items.some((item) => item.status === 'ready')
-  const scoped = Boolean(a.options.only?.length || a.options.exclude?.length)
+  const scoped = Boolean(a.options.only?.length || a.options.exclude?.length || a.options.entries?.length)
   const snapshot =
     typeof fingerprint === 'string' && /^[a-f0-9]{64}$/.test(fingerprint) ? fingerprint : undefined
   const title = escape(s.name)
@@ -180,7 +181,7 @@ export function html(a: Analysis): string {
   </footer>
 </main>
 <div id="notice" role="status" hidden></div>
-<script type="application/json" id="data">${json({ labels, findings: items, scoped, fingerprint: snapshot, ...(a.options.deep ? { deep: true } : {}) })}</script>
+<script type="application/json" id="data">${json({ labels, findings: items, scoped, fingerprint: snapshot, flags: profileFlags(a.options) })}</script>
 <script>${app}</script>
 </body></html>`
 }
@@ -191,8 +192,8 @@ const app = String.raw`
 'use strict'
 ${shortlist}
 const $ = id => document.getElementById(id)
-const { labels, findings, fingerprint, scoped, deep } = JSON.parse($('data').textContent)
-const picks = makeShortlist(fingerprint,deep)
+const { labels, findings, fingerprint, scoped, flags } = JSON.parse($('data').textContent)
+const picks = makeShortlist(fingerprint,flags)
 const detail = $('detail'), rows = $('rows'), query = $('query')
 const small = matchMedia('(max-width: 860px)')
 const theme = dark => {
@@ -218,7 +219,7 @@ const badge = item => item.status === 'ready'
   ? el('span','badge safe','Ready') : item.status === 'overlap'
     ? el('span','badge overlap','Overlap') : el('span','badge review','Review')
 const count = n => n.toLocaleString('en-US')
-const scopeNote = 'This scan used filters. Add the same --only or --exclude options after shrink-anything.'
+const scopeNote = 'This scan used filters. Add the same --only, --exclude or --entry options after shrink-anything.'
 let timer
 function notice(text) {
   clearTimeout(timer)

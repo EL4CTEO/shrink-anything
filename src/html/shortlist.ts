@@ -1,8 +1,8 @@
 // Shared by the inline viewer and its tests. Keep selection independent of
 // the current search, sort order and page. The engine already resolved overlaps.
 export const shortlist = String.raw`
-function makeShortlist(fingerprint,deep) {
-  const command = deep === true ? 'shrink-anything --deep ' : 'shrink-anything '
+function makeShortlist(fingerprint,flags) {
+  const command = 'shrink-anything ' + (flags && typeof flags === 'string' && /^(?:--(?:full|deep|assets|graph|deps)(?: |$))+$/.test(flags) ? flags+' ' : '')
   const limit = 100
   const picked = new Map()
   function canExplain(item) {

@@ -77,7 +77,7 @@ function candidates(file: ModuleFile, parent: Class, className: string, complete
 
 /** Limit reports to named top-level classes. When an entire class is already
  * a candidate there is no incremental saving from a second finding. */
-function collect(files: ModuleFile[], protectedPaths: Set<string>, findings: Proposal[], complete: boolean) {
+function collect(files: ModuleFile[], findings: Proposal[], complete: boolean) {
   const dead = new Set<string>()
   for (const finding of findings) {
     if (finding.rule !== 'ts.unreachable-group') continue
@@ -87,11 +87,7 @@ function collect(files: ModuleFile[], protectedPaths: Set<string>, findings: Pro
   const methods: Method[] = []
   for (const file of files) {
     const { source } = file
-    if (
-      protectedPaths.has(file.path) ||
-      source.isDeclarationFile ||
-      (!ts.isExternalModule(source) && !source.statements.some(moduleBoundary))
-    )
+    if (source.isDeclarationFile || (!ts.isExternalModule(source) && !source.statements.some(moduleBoundary)))
       continue
     for (const statement of source.statements) {
       if (
@@ -164,11 +160,11 @@ function isReflection(node: ts.Identifier): boolean {
 export async function methodFindings(
   files: ModuleFile[],
   checker: Checker,
-  protectedPaths: Set<string>,
   findings: Proposal[],
   complete: boolean,
+  loadProtected: () => Promise<ModuleFile[] | undefined>,
 ): Promise<Proposal[]> {
-  const methods = collect(files, protectedPaths, findings, complete)
+  const methods = collect(files, findings, complete)
   if (!methods.length) return []
   const graph = new Map(methods.map((item) => [item, new Set<Method>()]))
   const roots = new Set<Method>()
@@ -190,9 +186,8 @@ export async function methodFindings(
     }
   }
 
-  for (const file of files) {
+  async function visit(file: ModuleFile) {
     const own = local.get(file) ?? []
-    if (!own.length && !exposed.size) continue
     const refs: Key[] = []
     const mentions = new Set<string>()
     let dynamic = false
@@ -236,7 +231,7 @@ export async function methodFindings(
     if (!own.length) {
       for (const ref of refs)
         if (ts.isIdentifier(ref)) for (const item of byKey.get(ref.text)!) roots.add(item)
-      continue
+      return
     }
     // getReferencesToSymbolInFile omits private identifiers on some compiler
     // versions. Resolve each occurrence, including '#field in object', instead.
@@ -262,6 +257,24 @@ export async function methodFindings(
       const owner = ts.isMethodDeclaration(node) ? byNode.get(node) : undefined
       if (owner && owner.parent === target.parent) graph.get(owner)!.add(target)
       else roots.add(target)
+    }
+  }
+  // Only a class's own file can contribute edges between its methods.
+  // Other files can only retain ordinary properties, never lexical #names.
+  // Once all ordinary methods are live no outside evidence can change this.
+  for (const file of local.keys()) await visit(file)
+  const pending = () =>
+    unreachableGroups(graph, roots).some((group) => group.some((item) => ts.isIdentifier(item.key)))
+  if (exposed.size && pending()) {
+    for (const file of files) if (!local.has(file)) await visit(file)
+    if (pending()) {
+      const protectedFiles = await loadProtected()
+      if (protectedFiles) {
+        for (const file of protectedFiles) await visit(file)
+      } else {
+        // A missing tree makes external references uncertain.
+        for (const item of methods) if (ts.isIdentifier(item.key)) roots.add(item)
+      }
     }
   }
   return unreachableGroups(graph, roots).map(report)

@@ -32,12 +32,58 @@ function previousAttribute(node: Node): Node | null {
   return prev?.type === 'attribute_item' ? prev : null
 }
 
-function rustTest(node: Node): boolean {
+/** Only positive test predicates exclude production code. In particular,
+ * cfg(any(test, feature = "...")) and cfg_attr(test, ...) can ship. */
+function rustTestAttribute(attr: Node): boolean {
+  // The Rust grammar can parse the first #![...] as a shebang.
+  if (attr.type === 'shebang') {
+    const cfg = /^#!\[\s*cfg\s*\((.*)\)\s*\]/.exec(attr.text)?.[1]?.trim()
+    if (!cfg) return false
+    if (/^test\s*,?$/.test(cfg)) return true
+    const all = /^all\s*\((.*)\)\s*,?$/.exec(cfg)?.[1]?.replace(/"[^"\\]*"/g, '""')
+    return !!all && /^[\w\s,="]+$/.test(all) && all.split(',').some((part) => part.trim() === 'test')
+  }
+  const attribute = attr.namedChildren.find((child) => child?.type === 'attribute')
+  const name = attribute?.firstNamedChild?.text
+  if (!name) return false
+  if (/(?:^|::\s*)(?:test|bench|rstest|fixture|test_case|quickcheck)$/.test(name)) return true
+  if (name !== 'cfg') return false
+  const args = attribute?.childForFieldName('arguments')
+  const terms = args?.namedChildren.filter((child) => child && !child.type.endsWith('comment'))
+  if (!terms?.length) return false
+  if (terms.length === 1) return terms[0]?.text === 'test'
+  const all = terms[1]
+  if (terms.length !== 2 || terms[0]?.text !== 'all' || all?.type !== 'token_tree') return false
+  const tokens = all.children.filter((child) => child && !child.type.endsWith('comment'))
+  return tokens.some(
+    (term, i) =>
+      term?.type === 'identifier' &&
+      term.text === 'test' &&
+      [',', '('].includes(tokens[i - 1]?.type ?? '') &&
+      [',', ')'].includes(tokens[i + 1]?.type ?? ''),
+  )
+}
+
+/** Inner attributes apply to the whole module. Leave unfamiliar ones for
+ * review even when no individual function has an attribute of its own. */
+export function rustScope(scope: Node): 'test' | 'attributed' | undefined {
+  let attributed = false
+  for (let attr = scope.firstNamedChild; attr; attr = attr.nextNamedSibling) {
+    if (attr.type.endsWith('comment')) continue
+    if (attr.type !== 'inner_attribute_item' && attr.type !== 'shebang') break
+    if (rustTestAttribute(attr)) return 'test'
+    attributed = true
+  }
+  return attributed ? 'attributed' : undefined
+}
+
+export function rustTest(node: Node): boolean {
   for (let item: Node | null = node; item; item = item.parent) {
     if (item.type === 'mod_item' && item.childForFieldName('name')?.text === 'tests') return true
+    if (item.type === 'declaration_list' && rustScope(item) === 'test') return true
     if (!item.type.endsWith('_item')) continue
     for (let attr = previousAttribute(item); attr; attr = previousAttribute(attr)) {
-      if (/\b(?:test|bench|rstest|fixture)\b/.test(attr.text)) return true
+      if (rustTestAttribute(attr)) return true
     }
   }
   return false
@@ -91,12 +137,13 @@ function followedByString(node: Node): boolean {
 type Decision = { review: string } | { safe: string } | { skip: true }
 
 export function filePolicy(language: SourceLanguage, root: Node, path: string, text: string) {
+  const rustGuard = language === 'rust' && rustScope(root)
   const imports = language === 'go' ? root.descendantsOfType('import_spec') : []
   const dotImport = imports.some((n) => n?.childForFieldName('name')?.type === 'dot')
   const moduleGuard = language === 'python' ? pythonModuleGuard(text) : undefined
 
   return ({ node, name, kind }: Declaration): Decision => {
-    if (language === 'rust' && rustTest(node)) return { skip: true }
+    if (language === 'rust' && (rustGuard === 'test' || rustTest(node))) return { skip: true }
     if (kind !== 'function') {
       return {
         review: 'Members, types and constants may participate in external contracts or initialization.',
@@ -126,7 +173,7 @@ export function filePolicy(language: SourceLanguage, root: Node, path: string, t
       ) {
         return { review: 'Visible or nested Rust items may be part of a module or trait contract.' }
       }
-      if (previousAttribute(node) || node.descendantsOfType('extern_modifier').length) {
+      if (rustGuard || previousAttribute(node) || node.descendantsOfType('extern_modifier').length) {
         return { review: 'Attributes or an external ABI may expose or register this symbol.' }
       }
       // Rust items can affect other code even inside a never-called function.

@@ -37,11 +37,17 @@ const verbatim = /string|regex|char_literal|jsx_text|^class_definition$/
  * newline after return and a different Python indentation, even when the words
  * on the page match. Literal text is opaque, including embedded whitespace.
  */
-export function fingerprint(fn: Node, body: Node, language: string) {
+export function fingerprint(
+  fn: Node,
+  body: Node,
+  language: string,
+  word?: (type: string, value: string | number) => number,
+) {
   // An assignment to a global or nonlocal is not evidence of a local binding.
   const rename = language === 'ecma' || (language === 'python' && !/\b(?:global|nonlocal)\b/.test(body.text))
   const tokens: (number | string | null)[] = [language, parameters(fn).length]
   const originals: string[] = []
+  const sequence: number[] = []
   let meaningful = 0
   let next = 0
   let tooDeep = false
@@ -74,6 +80,7 @@ export function fingerprint(fn: Node, body: Node, language: string) {
       const text = node.text
       const slot = type === 'identifier' && !preserve ? names.get(text) : undefined
       tokens.push(slot ?? text)
+      if (word && !punctuation.has(type) && sequence.length <= 2048) sequence.push(word(type, slot ?? text))
       if (slot !== undefined) originals.push(text)
       return
     }
@@ -96,6 +103,7 @@ export function fingerprint(fn: Node, body: Node, language: string) {
   const multiple = blocks.has(body.type) && named(body).length > 1
   if (tooDeep || meaningful < (multiple ? 8 : 14)) return null
   return {
+    sequence,
     key: hash('sha256', JSON.stringify(tokens), 'base64url'),
     spelling: hash('sha256', JSON.stringify(originals), 'base64url'),
     meaningful,

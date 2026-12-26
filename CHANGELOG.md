@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.5.0
+
+### Measure what ships
+
+- Run [`bundle dist -- <check>`](docs/bundle.md) to try narrower Zod 4 and Lucide React imports. Two matching build comparisons, the configured checks and raw and gzip limits must all pass before a patch or write.
+- Add `--measure dist` to `verify` or `cut` to test ordinary reductions against a fresh build. Set minimum raw and gzip savings independently.
+- Inspect [actual npm tarballs](docs/pack.md) with `pack`. Review a proposed exclusion, enforce a download budget or export an offline HTML report. Package scripts stay disabled.
+
+### Review a complete project
+
+- `scan --full` combines four optional passes. `--graph` follows JS/TS roots and import chains, `--deps` plans synchronized npm manifest and lock updates, `--assets` recompresses eligible PNGs and compacts JSON data, and `--deep` adds language checks and similar function reviews.
+- Use `graph path/to/module.ts` to see why a file stays. Add `--entry` for launchers the scanner cannot infer. Export the graph with `--html`.
+- Inspect installed bytes with `deps`. Try additional JS/TS, Python and Go simplifications with `--deep --only simplify`. Inline Rust test modules stay out of automatic edits and duplicate comparisons.
+- The console adds **f** for full scans, **g** for JS/TS module evidence and **p** for package inspection. Existing MCP tools gain graph, dependencies, optional offline package inspection and operator-selected build limits.
+
+### Performance and protection
+
+- Share a TypeScript compiler session for linked and local analysis and avoid unnecessary syntax tree transfers. [Timing methodology and tradeoffs](docs/semantics-15.md).
+- Keep protected directories protected across nested ignore rules. Invalidate saved selections and receipts when discovery becomes incomplete. Protect signed and integrity-referenced media even in a duplicate-only scan.
+- Export reversible binary PNG patches and read historical media from Git objects. Keep the existing `.shrink/v1` history. Regenerate saved plans and CI baselines when changing analysis scope.
+
+[Real projects and limitations](docs/benchmarks.md) · [CLI reference](docs/cli.md) · [Safety](docs/safety.md)
+
 ## 1.0.0
 
 - Review unused code, dependencies and assets in the keyboard console or from a script. Select changes by ID and save the plan for later.

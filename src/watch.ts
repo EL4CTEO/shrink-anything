@@ -3,6 +3,7 @@ import { realpath } from 'node:fs/promises'
 import { isAbsolute, join, parse } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { tokens } from './baseline.js'
+import { profile } from './scope.js'
 import { ignoredDirectory, secret } from './discover.js'
 import { scan, type Analysis, type ScanOptions } from './engine.js'
 
@@ -91,7 +92,7 @@ export async function watch(
   const inspect = changes()
   const config: ScanOptions = {
     only: options.only?.slice(),
-    deep: options.deep,
+    ...profile(options),
     exclude: options.exclude?.slice(),
     progress: options.progress,
     signal,

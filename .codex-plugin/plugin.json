@@ -1,7 +1,7 @@
 {
   "name": "shrink-anything",
-  "version": "1.0.0",
-  "description": "Find dead code, unused dependencies and assets. Review the diff, test changes on a copy and undo them later.",
+  "version": "1.5.0",
+  "description": "Trace dead code, unused packages and assets. Review changes in private copies, measure the build and keep an undo history.",
   "author": {
     "name": "EL4CTEO",
     "url": "https://github.com/EL4CTEO"
@@ -17,23 +17,26 @@
     "refactoring",
     "typescript",
     "mcp",
-    "cli"
+    "cli",
+    "bundle-size",
+    "unused-exports",
+    "duplicate-code"
   ],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Shrink Anything",
-    "shortDescription": "Find and test unused code",
-    "longDescription": "Find unused code, dependencies and assets, inspect a diff and test selected edits on a copy. Use shrink_inspect to review findings and shrink_change to verify a plan with a configured check. Writing changes requires explicit configuration. The CLI can also check build sizes and restore a saved session.",
+    "shortDescription": "Review code, packages and build size",
+    "longDescription": "Trace modules from entry points, check dependencies and review proposed edits. Use shrink_inspect to examine a project and shrink_change to verify selected changes against your own checks. Writes require explicit configuration. The CLI also compares production builds and npm downloads.",
     "category": "Developer Tools",
     "developerName": "EL4CTEO",
     "websiteURL": "https://github.com/EL4CTEO/shrink-anything",
     "supportURL": "https://github.com/EL4CTEO/shrink-anything/issues",
     "logo": "./.claude-plugin/icon.png",
     "defaultPrompt": [
-      "Scan this repo for dead code with shrink-anything",
-      "Shrink this project: shrink-anything cut -- npm test",
-      "Weigh dist and cut dead weight with shrink-anything"
+      "Scan this project for unused code and show the evidence.",
+      "Explain which modules keep my dependencies in use.",
+      "Measure how much smaller my build gets after the changes I select."
     ]
   }
 }

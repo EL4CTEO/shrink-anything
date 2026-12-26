@@ -1,0 +1,184 @@
+{
+  "description": "Independent npm installation and retained package file comparisons. A separate direct Vite build ran twice per installation for the weather app only. No application tests, browser sessions or npm scripts ran.",
+  "npm": "12.2.3",
+  "checkoutLineEndings": "CRLF",
+  "originalCommand": "npm ci --ignore-scripts --no-audit --no-fund",
+  "reducedCommand": "npm ci --ignore-scripts --offline --no-audit --no-fund",
+  "replay": "scripts/deps-bench.mjs",
+  "cases": [
+    {
+      "source": "https://github.com/adrianhajdin/project_modern_ui_ux_gpt3/tree/16457b4ebf5c96aad723519a86076b8d339ce024",
+      "version": "1.5.0",
+      "name": "gpt3",
+      "node": "v26.15.1",
+      "platform": "win32",
+      "arch": "x64",
+      "lockfileVersion": 2,
+      "selected": [
+        "@testing-library/jest-dom, @testing-library/user-event",
+        "web-vitals"
+      ],
+      "editedBytes": {
+        "package-lock.json": 17850,
+        "package.json": 122
+      },
+      "before": {
+        "files": 35302,
+        "bytes": 254669445
+      },
+      "after": {
+        "files": 34617,
+        "bytes": 250972022
+      },
+      "declarations": 3,
+      "removedPackages": 22,
+      "transitive": 19,
+      "measuredBytes": 3697423,
+      "matchedRemovalPaths": true,
+      "identicalRetainedPackages": true,
+      "originalSha256": {
+        "package.json": "ec1d87f6197db9ffe1957a05205aaa3454ef3e4ddb8dd188447241833d827d83",
+        "package-lock.json": "e29b25c53d6636a91363a16d4d346f755f2938beaf90627d6b072b208a946b19"
+      },
+      "reducedSha256": {
+        "package.json": "edccdf8d3d8918bdaa3dbd1f5ee15d071889ecc53b71e4bd7bcd8fd2f0cb1915",
+        "package-lock.json": "216c94b77b0e7d79e30cfcc4948c0bd96f38c4e805c95599ec08384a4e8b07a4"
+      }
+    },
+    {
+      "source": "https://github.com/jonasschmedtmann/ultimate-react-course/tree/5c38ad0e9f5067d4a486e8ee5d7bed36268fbbb8/10-react-quiz/final",
+      "version": "1.5.0",
+      "name": "react-quiz",
+      "node": "v26.15.1",
+      "platform": "win32",
+      "arch": "x64",
+      "lockfileVersion": 3,
+      "selected": [
+        "@testing-library/jest-dom",
+        "web-vitals"
+      ],
+      "editedBytes": {
+        "package-lock.json": 16701,
+        "package.json": 74
+      },
+      "before": {
+        "files": 37412,
+        "bytes": 235726988
+      },
+      "after": {
+        "files": 36998,
+        "bytes": 234015599
+      },
+      "declarations": 2,
+      "removedPackages": 38,
+      "transitive": 36,
+      "measuredBytes": 1711389,
+      "matchedRemovalPaths": true,
+      "identicalRetainedPackages": true,
+      "originalSha256": {
+        "package.json": "a3c733aff6e13ec81e5c57b331f03319fb14b5efe4de9f5c0a4f43ef33fa1d95",
+        "package-lock.json": "8497a2cbfc5ead01bc193931529785281ef1dd315a90d9fe8004b78b8797c49e"
+      },
+      "reducedSha256": {
+        "package.json": "e7427e8054fae9f57e39080a14ec11eef0e81c80c97f4e1b3bf1b3b3566ca6dc",
+        "package-lock.json": "c5fbc094cc631313743f85d1ba80a0c8093de8ec39c00eda1b5cccaaeccfc628"
+      }
+    },
+    {
+      "source": "https://github.com/Shubhamgirase2004/React-Weather-App/tree/452824e2836a4ecdf47cb4a1a09617fe88d68e79",
+      "version": "1.5.0",
+      "name": "weatherapp",
+      "node": "v26.15.1",
+      "platform": "win32",
+      "arch": "x64",
+      "lockfileVersion": 3,
+      "selected": [
+        "@mui/icons-material",
+        "@fontsource/roboto",
+        "react-icons"
+      ],
+      "editedBytes": {
+        "package-lock.json": 1729,
+        "package.json": 105
+      },
+      "before": {
+        "files": 32491,
+        "bytes": 177356281
+      },
+      "after": {
+        "files": 10258,
+        "bytes": 68717149
+      },
+      "declarations": 3,
+      "removedPackages": 3,
+      "transitive": 0,
+      "measuredBytes": 108639132,
+      "matchedRemovalPaths": true,
+      "identicalRetainedPackages": true,
+      "originalSha256": {
+        "package.json": "2a82fc1b1f56856ee7303109556009964ca5b622f978b7a283f2c3afdabfaa9c",
+        "package-lock.json": "1e2cda7d0244c41a94747fd91dcb4c5354d90ef44da57d68988642c87361c832"
+      },
+      "reducedSha256": {
+        "package.json": "3009426f625a9d82f81094d6ef7a972f32c383786ee87e2b17d0bdd0f9e6021f",
+        "package-lock.json": "0dc9f1ddd12742d15cefa5a9d106b224b90fb7ff8f4c7a34bc18a2236603b48a"
+      },
+      "packages": [
+        {
+          "path": "node_modules/@fontsource/roboto",
+          "name": "@fontsource/roboto",
+          "version": "5.2.5",
+          "installedBytes": 4230111
+        },
+        {
+          "path": "node_modules/@mui/icons-material",
+          "name": "@mui/icons-material",
+          "version": "7.0.0",
+          "installedBytes": 18220962
+        },
+        {
+          "path": "node_modules/react-icons",
+          "name": "react-icons",
+          "version": "5.5.0",
+          "installedBytes": 86188059
+        }
+      ],
+      "productionBuild": {
+        "tool": "Vite 6.2.3",
+        "command": "node node_modules/vite/bin/vite.js build --config vite.config.js --outDir dist",
+        "runsPerInstall": 2,
+        "transformedModules": 477,
+        "identicalOutputs": true,
+        "measurement": "Per-file raw byte count, gzipSync size and SHA-256. All four builds produced the following files.",
+        "bytes": 378849,
+        "gzip": 120779,
+        "files": [
+          {
+            "path": "assets/index-DIJxMns-.js",
+            "bytes": 375282,
+            "gzip": 118808,
+            "sha256": "35eb601939a016ec46197ddbbaa94d214ecc1848493da5ebaf9324aa488c5234"
+          },
+          {
+            "path": "assets/index-DQr7hDho.css",
+            "bytes": 1325,
+            "gzip": 713,
+            "sha256": "83c3153628801e661ea865c7db01657d8e9f7653a46c9983fe22bdf7e9319208"
+          },
+          {
+            "path": "index.html",
+            "bytes": 745,
+            "gzip": 483,
+            "sha256": "38bd42546933a4dd75401cf78049497b5a02c423d3ff28c20fc3fcef0245e48d"
+          },
+          {
+            "path": "vite.svg",
+            "bytes": 1497,
+            "gzip": 775,
+            "sha256": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb"
+          }
+        ]
+      }
+    }
+  ]
+}

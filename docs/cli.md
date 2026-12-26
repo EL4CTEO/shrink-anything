@@ -2,9 +2,11 @@
 
 [Back to Shrink Anything](../README.md) · [Language coverage](languages.md)
 
-Use `--deep` for language-specific edits across 25 languages. Repeat it when verifying a saved plan.
+Use `scan` for a quick review or `scan --full` for every static pass. Keep the same scope when inspecting an ID or verifying a saved plan.
 
 ## First run
+
+`shrink-anything --help` shows the everyday commands. Use `--help-all` for the full list or `shrink-anything scan --help` for one workflow.
 
 Use Node.js 26 or newer. From a source checkout, install the pinned dependencies and build once.
 
@@ -17,7 +19,7 @@ node dist/cli.js demo
 
 The demo creates a small shopping cart project, verifies three changes against its tests, applies them there and checks the restored bytes. Your working tree stays untouched.
 
-To use the short command from other projects, install the local build on your own machine with `npm install --global .`. Alternatively, keep calling the built `dist/cli.js` with Node. The Windows bundle also includes `shrink-anything.cmd`. This guide describes the local **1.0.0** build. The previously published Rust series has a different interface.
+To use the short command from other projects, install the local build on your own machine with `npm install --global .`. Alternatively, call the built `dist/cli.js` with Node. The Windows bundle also includes `shrink-anything.cmd`. This guide describes **1.5.0**. The previously published Rust series has a different interface.
 
 ~~~sh
 shrink-anything -C path/to/project
@@ -37,6 +39,31 @@ The screen adapts to narrow terminals. Set `SHRINK_THEME=light` or `SHRINK_THEME
 
 Run `shrink-anything completion powershell` to print a completion script. Review it, save it to a new file and dot-source the file with `. ./shrink-completion.ps1`. For `bash`, `zsh` or `fish`, substitute your shell name and use `source` on the saved file. Zsh requires `compinit` first. The command never changes shell profiles.
 
+## Choose how much to inspect
+
+At the home screen, press **f** to switch between standard and full scans or **p** to inspect an npm package after confirmation. Press **g** on a JS/TS finding to inspect its module connections. You can also use one pass at a time.
+
+| Option | Scope |
+| --- | --- |
+| `--deep` | Additional private code checks, concise expressions and near-duplicate review across [supported languages](languages.md) |
+| `--graph` | [Trace JS/TS roots and exports](graph.md). Repeat `--entry path/to/start.ts` to include extra launchers. |
+| `--deps` | [Private npm applications and workspaces](deps.md) with root package-lock v2 or v3 |
+| `--assets` | [Lossless PNG optimization and JSON whitespace removal](assets-optimizer.md) |
+| `--full` | All four passes above. No build, install or package command is executed. |
+
+Use `--only code,file,dep,asset,duplicate,simplify` to filter kinds. Repeat `--exclude` to protect additional inputs. Keep your flags and entries when using another command on the same IDs. Dependencies require checking consumers beyond the selected files. Coverage warnings can make proposals review-only.
+
+~~~sh
+shrink-anything graph --html ../modules.html
+shrink-anything deps --json
+shrink-anything pack --review tests,benchmarks --html ../package.html
+shrink-anything pack --fail-over 500KiB
+shrink-anything bundle dist --min-gzip-saved 2KiB -- npm run test-and-build
+shrink-anything verify --full --measure dist --min-saved 1KiB -- npm run test-and-build
+~~~
+
+`pack` uses offline npm with scripts disabled in copies. The ceiling applies to the **current** download. [`bundle`](bundle.md) runs your trusted build and compares real outputs twice before offering a result. Use `--patch ../build.patch` to save a proposal, or `--write` to apply verified imports with undo. Choose a new output file for every export.
+
 ## A review from the command line
 
 ~~~sh
@@ -50,7 +77,7 @@ shrink-anything verify -- npm test
 
 A scan reads the project without executing project scripts. **Ready to test** (`safe` in JSON) means the scanner can construct an edit. **Review** means a human must decide how to proceed. No review finding enters a cut.
 
-`plan` shows the patch and the project fingerprint. Start with one change on unfamiliar code. Replace the placeholders below with the ID and fingerprint you reviewed. Repeat any `--deep`, `-C`, `--only` and `--exclude` options throughout.
+`plan` shows the patch and the project fingerprint. Start with one change on unfamiliar code. Replace the placeholders below with the ID and fingerprint you reviewed. Keep the project directory, scan flags, `--entry` paths, `--only` filters and `--exclude` patterns the same throughout.
 
 ~~~sh
 shrink-anything explain <id>
@@ -86,9 +113,9 @@ A failing baseline stops the run. A failing batch is split within the trial budg
 | Can I see changes while I work? | `watch --only code,dep` · [Live scans](watch.md) |
 | Which individual JS/TS exports lack a visible consumer? | `surface` · [Export review](surface.md) |
 | Which private declarations can disappear together? | `scan --only code` · [How symbol analysis works](analysis.md) |
-| Which source modules may be unused? | `scan --only file` · manual review |
+| Which source modules may be unused? | `scan --graph --only file` · [JS/TS groups](graph.md) |
 | Which packages or assets have no observed consumer? | `scan --only dep,asset,duplicate` · [Inventory rules](inventory.md) |
-| Which functions look alike or could be simpler? | `scan --only duplicate,simplify` · manual review |
+| Which functions look alike or could be simpler? | `scan --deep --only duplicate,simplify` · [Scope](languages.md) |
 | Did the distribution actually shrink? | `weigh dist --against previous-dist --gzip` |
 | Will this build fit our limits? | `weigh dist --budget budget.json --html ../weight.html` · [Build budgets](budgets.md) |
 | How can I share this with a reviewer? | `report --format html --out ../review.html` · [Offline shortlist](review.md) |

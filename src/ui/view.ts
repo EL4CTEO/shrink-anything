@@ -45,7 +45,7 @@ export function frame(s: Screen, body: string[], footer: string) {
   lines.push(p.faint(rule(w)), footer)
   return lines.map((l) => '  ' + (stringWidth(l) > w ? fit(l, w) : l))
 }
-export function home(s: Screen, root: string, cursor: number, canSwitch = true) {
+export function home(s: Screen, root: string, cursor: number, canSwitch = true, full = false) {
   const { w, h, p } = s
   const project = stringWidth(clean(root)) <= w - 19 ? root : '…/' + basename(root)
   const tall = h >= 22 && w >= 60 && process.env.SHRINK_LOGO !== 'plain'
@@ -59,7 +59,7 @@ export function home(s: Screen, root: string, cursor: number, canSwitch = true) 
             '',
             p.bold(p.ink('SHRINK ') + p.accent('ANYTHING')) + '   ' + p.muted('v' + VERSION),
             '',
-            p.ink('Find unused code. Test each change.'),
+            p.ink('Find waste. Verify every change.'),
             '',
             p.muted(fit(project, w - 19)),
             '',
@@ -71,12 +71,23 @@ export function home(s: Screen, root: string, cursor: number, canSwitch = true) 
     const active = cursor === i
     const lead = active ? p.accent('› ') : '  '
     const key = p.muted(' ' + (i + 1) + '   ')
-    const detail = w >= 65 ? p.muted(fit(desc, w - 31)) : ''
+    const hint = i === 0 && full ? 'Code, graph, dependencies and assets' : desc
+    const detail = w >= 65 ? p.muted(fit(hint, w - 31)) : ''
     const text = lead + key + (active ? p.bold(p.accent(pad(title, 22))) : p.ink(pad(title, 22))) + detail
     lines.push(active ? p.active(pad(text, w)) : text)
     if (h >= 24) lines.push('')
   }
-  if (h >= 26) lines.push('  ' + p.muted('Nothing changes until you confirm.'))
+  if (h < 24) lines.push('')
+  lines.push(
+    '  ' +
+      p.muted('Scan  ') +
+      (full ? p.accent('Full') : p.ink('Standard')) +
+      '   ' +
+      shortcut(p, 'f', full ? 'Standard' : 'Full') +
+      '   ' +
+      shortcut(p, 'p', w >= 60 ? 'Inspect package' : 'Package'),
+  )
+  if (h >= 26) lines.push('', '  ' + p.muted('Nothing changes until you confirm.'))
   return frame(
     s,
     lines,
@@ -232,6 +243,59 @@ export function wrap(input: string, width: number) {
   }
   if (line) lines.push(line)
   return lines
+}
+
+const segments = new Intl.Segmenter('en', { granularity: 'grapheme' })
+
+/** Reflow a long diff once per width. Scrolling should not walk a megabyte
+ * of source text or repeatedly measure a shrinking suffix of the same line. */
+export function pageContent(text: string) {
+  const rows = text.split('\n').map((t) => clean(t.replace(/\r$/, '').replaceAll('\t', '  ')))
+  let latest: { w: number; p: Palette; lines: string[] } | undefined
+  return ({ w, p }: Screen) => {
+    if (latest?.w === w && latest.p === p) return latest.lines
+    const lines: string[] = []
+    const width = Math.max(2, w)
+    for (const row of rows) {
+      const style = row.startsWith('+')
+        ? p.accent
+        : row.startsWith('-')
+          ? p.bad
+          : row.startsWith('@@')
+            ? p.muted
+            : p.ink
+      if (row.length <= width && stringWidth(row) <= width) {
+        lines.push(style(row))
+      } else if (!/[^\x20-\x7e]/.test(row)) {
+        for (let i = 0; i < row.length; i += width) lines.push(style(row.slice(i, i + width)))
+      } else {
+        let start = 0,
+          used = 0,
+          word = 0,
+          prior = 0
+        for (const { segment, index } of segments.segment(row)) {
+          const columns = stringWidth(segment)
+          if (used + columns > width && index > start) {
+            // Avoid stranding the last glyph of a short Unicode word on a new line.
+            const soft = word > start && prior >= width * 0.75 && used - prior + columns <= width
+            const cut = soft ? word : index
+            lines.push(style(row.slice(start, cut)))
+            start = cut
+            used = soft ? used - prior : 0
+            prior = 0
+          }
+          used += columns
+          if (segment === ' ') {
+            word = index + segment.length
+            prior = used
+          }
+        }
+        lines.push(style(row.slice(start)))
+      }
+    }
+    latest = { w, p, lines }
+    return lines
+  }
 }
 export function panel(s: Screen, title: string, content: string[], offset = 0, footer = 'Esc  Back') {
   const { w, h, p } = s

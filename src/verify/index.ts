@@ -1,8 +1,8 @@
-import { changesFor } from '../edits.js'
+import { changesFor, bundleChanges } from '../edits.js'
 import type { CheckResult, Finding, Project, Verification, VerifyOptions } from '../model.js'
 import { applyEphemeral } from '../transaction/index.js'
 import { runCheck } from './run.js'
-import { guardInputs, inCopy } from './workspace.js'
+import { guardInputs, inCopy, supplementalInputs } from './workspace.js'
 
 function ids(findings: Finding[]) {
   return findings.map((finding) => finding.id)
@@ -25,34 +25,85 @@ export async function verify(
   project: Project,
   findings: Finding[],
   options: VerifyOptions,
+  supplement: ReturnType<typeof supplementalInputs> = supplementalInputs(project, options.signal),
+): Promise<Verification> {
+  return verifyPlan(project, findings, options, changesFor, supplement)
+}
+
+export async function verifyBundle(
+  project: Project,
+  findings: Finding[],
+  options: VerifyOptions,
+  supplement: ReturnType<typeof supplementalInputs> = supplementalInputs(project, options.signal),
+) {
+  if (!options.measure || (options.minSaved ?? 0) < 1 || (options.minGzipSaved ?? -1) < 0)
+    throw new Error('Bundle rewrites need measured raw savings and a gzip gate.')
+  return verifyPlan(project, findings, options, bundleChanges, supplement)
+}
+
+async function verifyPlan(
+  project: Project,
+  findings: Finding[],
+  options: VerifyOptions,
+  materialize: typeof changesFor,
+  supplement: ReturnType<typeof supplementalInputs>,
 ): Promise<Verification> {
   validate(options)
   const { signal, onProgress, maxRuns } = options
   signal?.throwIfAborted()
   if (new Set(ids(findings)).size !== findings.length) throw new Error('Duplicate finding IDs')
   // Fail before invoking user code if the input is not a valid, disjoint edit plan.
-  if (findings.length) changesFor(project, findings)
+  if (findings.length) materialize(project, findings)
+  const gate =
+    options.measure !== undefined || options.minSaved !== undefined || options.minGzipSaved !== undefined
+      ? await (await import('./measure.js')).buildGate(project, options)
+      : undefined
 
   let minimum: number | undefined
   async function check(plan: Finding[]): Promise<CheckResult> {
-    const changes = changesFor(project, plan)
-    return inCopy(project, signal, async (cwd) => {
-      const mutation = await guardInputs(cwd, project, changes, signal)
-      if (changes.length) await applyEphemeral(cwd, changes)
-      const result = await runCheck(cwd, project.root, options, project.inputRoot)
-      if (!result.ok) return result
-      const path = await mutation()
-      if (path !== undefined) return { ...result, ok: false, reason: 'Check changed project input: ' + path }
-      if (minimum !== undefined && (result.tests === undefined || result.tests < minimum)) {
-        const reason =
-          result.tests === undefined
-            ? 'Check stopped reporting test counts'
-            : `Passing test count fell from ${minimum} to ${result.tests}`
-        return { ...result, ok: false, reason }
-      }
-      minimum = result.tests
-      return result
-    })
+    const changes = materialize(project, plan)
+    return inCopy(
+      project,
+      signal,
+      async (cwd) => {
+        const mutation = await guardInputs(cwd, project, changes, signal, gate?.path, supplement)
+        if (changes.length) await applyEphemeral(cwd, changes)
+        if (plan.some((finding) => finding.rule === 'deps.npm-prune')) {
+          const { pruneInstalledCopy } = await import('../deps/index.js')
+          await pruneInstalledCopy(cwd, project, plan)
+        }
+        await gate?.ensureClean(cwd)
+        const result: CheckResult = await runCheck(cwd, project.root, options, project.inputRoot)
+        if (!result.ok) return result
+        const path = await mutation()
+        if (path !== undefined)
+          return { ...result, ok: false, reason: 'Check changed project input: ' + path }
+        if (minimum !== undefined && (result.tests === undefined || result.tests < minimum)) {
+          const reason =
+            result.tests === undefined
+              ? 'Check stopped reporting test counts'
+              : `Passing test count fell from ${minimum} to ${result.tests}`
+          return { ...result, ok: false, reason }
+        }
+        if (gate) {
+          try {
+            result.build = await gate.read(cwd)
+            const reason = gate.evaluate(result.build)
+            if (reason) return { ...result, ok: false, reason }
+          } catch (error) {
+            signal?.throwIfAborted()
+            return {
+              ...result,
+              ok: false,
+              reason: 'Cannot measure build. ' + (error instanceof Error ? error.message : String(error)),
+            }
+          }
+        }
+        minimum = result.tests
+        return result
+      },
+      gate?.path,
+    )
   }
 
   onProgress?.('Running baseline in a private copy')
@@ -109,5 +160,7 @@ export async function verify(
   if (findings.length) await attempt(findings)
   signal?.throwIfAborted()
   result.accepted = ids(accepted)
+  if (accepted.length) await supplement.assertCurrent()
+  if (gate?.measurement) result.measurement = gate.measurement
   return result
 }

@@ -13,15 +13,21 @@ export interface SourceFile {
 }
 export interface Project {
   root: string
+  /** Historical Git snapshots must never read binaries from today's checkout. */
+  readBinary?: (path: string) => Promise<Buffer>
   /** Original spelling for redirecting check arguments. Never used for writes. */
   inputRoot?: string
   files: SourceFile[]
+  /** Fixed at discovery. Later analyzer warnings must not change the snapshot identity. */
+  discoveryWarnings?: readonly string[]
   /** Warnings on incomplete discovery, etc. */
   warnings: string[]
 }
 export type Kind = 'code' | 'file' | 'dep' | 'asset' | 'duplicate' | 'simplify'
 export type Edit =
-  { path: string; start: number; end: number; replacement: string } | { path: string; delete: true }
+  | { path: string; start: number; end: number; replacement: string }
+  | { path: string; delete: true }
+  | { path: string; binary: string }
 export interface Location {
   path: string
   line: number
@@ -35,6 +41,8 @@ export interface Proposal extends Location {
   title: string
   evidence: string[]
   related?: Location[]
+  /** Exact edit distance on normalized tokens for a reported near-duplicate pair. */
+  similarity?: { distance: number; leftTokens: number; rightTokens: number; percent: number }
   /** Estimate of bytes removable; optional for ranged edits. */
   bytes?: number
   edits?: Edit[]
@@ -64,6 +72,23 @@ export interface CheckResult {
   /** Short, bounded tail for user diagnostics. */
   output: string
   reason?: string
+  /** Files newly emitted by this check in the verification copy. */
+  build?: BuildSample
+}
+export interface BuildSample {
+  fingerprint: string
+  kind: 'file' | 'directory'
+  files: number
+  bytes: number
+  gzipBytes: number
+}
+export interface BuildMeasurement {
+  path: string
+  before: BuildSample
+  after?: BuildSample
+  saved?: Pick<BuildSample, 'files' | 'bytes' | 'gzipBytes'>
+  minSaved: number
+  minGzipSaved?: number
 }
 export interface Trial {
   ids: string[]
@@ -75,6 +100,7 @@ export interface Verification {
   accepted: string[]
   rejected: string[]
   skipped: string[]
+  measurement?: BuildMeasurement
 }
 export interface VerifyOptions {
   argv: string[]
@@ -82,4 +108,10 @@ export interface VerifyOptions {
   maxRuns: number
   signal?: AbortSignal
   onProgress?: (message: string) => void
+  /** Require a fresh build output relative to each disposable copy. */
+  measure?: string
+  /** Minimum raw size reduction. Defaults to zero when measuring. */
+  minSaved?: number
+  /** Optional minimum reduction in the sum of independent gzip streams. */
+  minGzipSaved?: number
 }

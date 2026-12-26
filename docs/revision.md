@@ -49,4 +49,4 @@ Git may convert line endings on checkout. That can change the total bytes and fi
 - Normal discovery exclusions apply, including common secret filenames. Links and nested repositories supply no contents. Historical names must be portable UTF-8 paths, without path traversal, Windows device names, short-name aliases or case and Unicode normalization collisions.
 - The revision reader accepts up to 100,000 tree entries, a 16 MiB tree listing, 64 MiB per blob and 256 MiB of blob reads in total, including ignore-list reads. Git processes have a 60-second timeout each. As in `scan`, text analysis requires valid UTF-8 up to 2 MiB. Keep the working tree stable during comparison.
 
-For CI without local Git history, see the [saved baseline workflow](../README.md#reports-automation-and-limits).
+For CI without local Git history, see the [saved baseline workflow](cli.md#reports-automation-and-limits).

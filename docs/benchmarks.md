@@ -1,5 +1,78 @@
 # Field benchmarks
 
+## 1.5 results
+
+[Open the interactive comparisons](examples/Release-1.5.html) in a browser after downloading the HTML. The report is self-contained. Run `node scripts/impact.mjs ../results.html` after building to regenerate it from the evidence in this checkout.
+
+An application bundle, the contents of `node_modules`, a compressed package download and a source checkout answer different questions. Do not add these reductions. Each row below measures the same input with and without one change, on Windows x64. The evidence includes package versions, commits, hashes and the checks that ran.
+
+| Target and scope | Before → after in bytes | What passed |
+| --- | ---: | --- |
+| [Capacitor Stripe demo server](research.md#a-complete-cloudflare-worker) · whole Worker | 1,638,168 → 1,046,827 | Wrangler dry run, type check, lint and 14 tests on all four builds. [JSON](evidence/capacitor.json) |
+| [Git Town Action](bundle.md#git-town-action) · production JavaScript | 2,438,724 → 1,854,750 | Build, type check and 18 tests on all four builds. [JSON](evidence/git-town.json) |
+| [React Weather App](deps.md) · installed packages | 177,356,281 → 68,717,149 | Clean installs and four byte-identical Vite builds. Deployment savings were zero. [JSON](evidence/deps.json) |
+| [Zod 4.6.7](pack.md) · repacked npm download | 1,141,941 → 803,798 | Optional test and benchmark exclusions, registry hash, independent repack and targeted ESM/CommonJS imports. [JSON](evidence/pack.json) |
+| [qs 6.17.2](pack.md) · repacked npm download | 118,230 → 63,807 | Same packaging checks and nested-query smoke tests. [JSON](evidence/pack.json) |
+| [fast-uri 3.1.9](pack.md) · repacked npm download | 50,086 → 21,033 | Same packaging checks and URI parsing tests. [JSON](evidence/pack.json) |
+
+Both original and edited build hashes repeated for the two full applications. The Worker saved **83,065 gzip bytes** and the GitHub Action saved **80,529 gzip bytes**. Both changes increased source length. These results depend on the imports, bundler and entry points. Check the [reproduction guide](bundle.md) for all six additional entry-level trials.
+
+### Results we did not count
+
+- [Fireworks](evidence/bundle.json) shrank by 167 raw bytes and grew by 19 gzip bytes. The CLI rejected it and emitted no patch.
+- [Microsoft AI Engineering Coach](research.md#a-packaged-vs-code-extension) produced a 17.02% smaller VSIX in a research trial. Both full test runs reported 4,259 passes, 7 failures and 5 skips. Six filesystem failures passed on a targeted rerun. A locale-dependent assertion failed on both versions. We record a build observation only.
+- [DrawDB](evidence/graph.json) had nine changes totaling 1,380 source bytes. The isolated local esbuild outputs were identical. External packages were excluded and the full Vite app and browser tests were not run.
+- Three [framework regressions](research.md#framework-entry-points) in a development build would have removed required files in Next.js, Remix and SvelteKit. The release keeps these files. Avoided deletions earn no savings.
+
+### Source and asset checks
+
+| Real project | Proposed reduction | Validation |
+| --- | ---: | --- |
+| [Nano ID](evidence/nano-id.json) | 19 source bytes | Original and trial each passed 91 Node tests. |
+| [Express](evidence/express.json) | 37 source bytes | All 1,290 Mocha tests passed on both versions with the same 15-second per-test timeout. A previous 2-second trial timed out and produced no patch. |
+| [more-itertools](python-reductions.md) | 212 source bytes | Both runs had 927 passes and 18 skips. Undo restored the original bytes. [JSON](evidence/python-unseeded.json) |
+| [go-cmp](go-reductions.md) | 15 source bytes | Both runs had 733 verbose PASS records including subtests. The additional debug check and exact restoration passed. [JSON](evidence/go.json) |
+| [18 asset checkouts](assets-optimizer.md) | 4,442,258 asset bytes | 98 changed PNGs and 111 JSON data files in memory. Pixel, metadata and token checks, without running the projects. [JSON](evidence/assets.json) |
+
+The [asset round trip](evidence/asset-verify.json) applied 92 of those PNG and JSON changes in disposable copies of Zod, Axios and US states GeoJSON. Content checks passed and the edited files went from 7,532,769 to 4,067,166 bytes. Named undo restored all 1,339 copied files. These 3,465,603 saved bytes are included in the 18-checkout estimate. The checks exercised asset content and undo, without running the projects.
+
+A separate [React Weather verification](evidence/weather-verify.json) checked that all three packages actually disappeared in the trial, compared every Vite output hash and left the checkout untouched. Raw build size stayed at 378,849 bytes and gzip stayed at 120,779 bytes. Application tests and browser interactions were outside this check.
+
+These are original upstream inputs without injected dead code. The small source changes provide real correctness checks, while the much larger distribution wins come from separately measured production artifacts.
+
+### Same 14 projects, two versions
+
+The [paired scans](evidence/field-upgrade.json) matched all 7,448 input paths and file hashes across 64,301,822 bytes. Each version used its broadest static mode, `1.0 --deep` and `1.5 --full`. The 1.5 scan proposed **77 source changes** worth **1,821 bytes**, up from 13 worth 581 bytes. It also proposed 52 PNG and three JSON changes worth **2,042,731 bytes**. These are disjoint changes materialized in memory. An extra 84 near-duplicate matches require review and count for zero savings.
+
+| Checkout | 1.0 source B | 1.5 source B | 1.5 asset B | 1.5 warnings |
+| --- | ---: | ---: | ---: | ---: |
+| Zod | 0 | 35 | 1,913,629 | 11 |
+| Vue | 265 | 344 | 0 | 30 |
+| Vite | 0 | 86 | 0 | 71 |
+| Express | 0 | 37 | 0 | 1 |
+| Flask | 0 | 162 | 57,488 | 0 |
+| Gin | 0 | 37 | 0 | 1 |
+| Axum | 0 | 0 | 105 | 1 |
+| Axios | 0 | 96 | 65,130 | 7 |
+| Requests | 0 | 32 | 4,228 | 0 |
+| Redux Toolkit | 316 | 761 | 2,151 | 17 |
+| Mitt | 0 | 0 | 0 | 0 |
+| Nano ID | 0 | 19 | 0 | 0 |
+| UUID | 0 | 0 | 0 | 0 |
+| more-itertools | 0 | 212 | 0 | 0 |
+
+The broader scan recorded 139 warnings, up from 17. These flag coverage limits such as dynamic imports. The scan protected ten generated service workers in Redux Toolkit after manual review found an explicit instruction against modification. JS/TS edits passed a syntax and binding preflight. A separate [esbuild comparison](evidence/source-compare.json) checked all 55 JS/TS proposals across 45 files. Transformed outputs matched directly on 44 files and after tree shaking on the last one. The scan did not run upstream test suites. See the separate trials above for tested changes.
+
+Build both versions and obtain the clean checkouts pinned below. Run `node scripts/field-upgrade.mjs ../field ../built-v1.0.0 ../comparison.json` from the 1.5 checkout. Use a new output filename. The runner stops if the commit, checkout state or source digests do not match.
+
+### Performance
+
+In the same 1.0 host with only the semantic analyzer swapped, the median code-only scan fell 48.5% on Vue, 36.7% on Zod and 19.6% on Redux Toolkit. A separate [Fast Anything V5 workload](semantics-15.md#independent-check-with-fast-anything-v5) compared 710 Vue files with matching results in nine pairs. See the [complete timing and compiler counters](evidence/semantic.json) and [Fast V5 records](evidence/fast-v5.json).
+
+The [verification copier](verification-speed.md) ran faster in six of eight paired trials on two large local fixtures. System load varied. These are local results with different workloads. There is no single multiplier for all projects or for a full scan.
+
+## 1.0 historical measurements
+
 Shrink Anything 1.0.0 scanned **7,448 files across 14 pinned projects**. The 13 eligible changes would remove an estimated **581 bytes from the source trees**. This estimate excludes review findings. Verified savings and build size require separate measurements.
 
 These were read-only static scans. The runner did not install project dependencies, apply edits or run project tests. The [five project trials](./trials.md) document separate checks.

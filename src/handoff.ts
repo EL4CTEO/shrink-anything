@@ -6,7 +6,9 @@ import { formatPatch, structuredPatch } from 'diff'
 import { discover } from './discover.js'
 import { changesFor, digest, fingerprint, indexOf, select } from './edits.js'
 import { type Analysis, VERSION } from './engine.js'
-import type { Finding } from './model.js'
+import { profileKey } from './scope.js'
+import type { Change, Finding, Project } from './model.js'
+import { imagePatch } from './image-patch.js'
 import { checkDirectory, createPrivate, prepare, validatePaths } from './transaction/files.js'
 
 const maxIds = 10_000
@@ -23,9 +25,9 @@ function handoffPath(file: string) {
   return path
 }
 
-function destination(file: string, a: Analysis) {
+function destination(file: string, project: Project) {
   const path = handoffPath(file)
-  const rel = relative(a.project.root, path)
+  const rel = relative(project.root, path)
   if (!isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + sep))
     throw new Error('Choose a new file outside the project. Writing inside can invalidate the scan.')
   if (lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink())
@@ -115,7 +117,7 @@ function decode(raw: string) {
 
 function scope(a: Analysis) {
   // Glob text may itself contain sensitive names. Do not copy it into a plan.
-  return token([a.options.only ?? null, a.options.exclude ?? [], ...(a.options.deep ? ['deep'] : [])])
+  return token([a.options.only ?? null, a.options.exclude ?? [], ...profileKey(a.options)])
 }
 
 async function fresh(a: Analysis) {
@@ -162,7 +164,7 @@ function manifest(a: Analysis, ids: string[], reviewed?: Finding[]) {
 }
 
 export async function savePlan(file: string, a: Analysis, items: Finding[]): Promise<void> {
-  const path = destination(file, a)
+  const path = destination(file, a.project)
   await fresh(a)
   const ids = items.map((f) => f.id)
   const raw = JSON.stringify(manifest(a, ids, items), null, 2) + '\n'
@@ -174,7 +176,9 @@ export async function savePlan(file: string, a: Analysis, items: Finding[]): Pro
 export async function fromPlan(file: string, a: Analysis): Promise<string[]> {
   const plan = decode(await readPlan(file))
   if (plan.scope !== scope(a))
-    throw new Error('Plan scope mismatch. Repeat the same --deep, --only and --exclude flags in order.')
+    throw new Error(
+      'Plan scope mismatch. Repeat the same analysis options, entry points, --only and --exclude flags in order.',
+    )
   if (plan.fingerprint !== a.fingerprint) throw new Error('Project changed. Review a new plan.')
   await fresh(a)
   if (manifest(a, plan.ids).digest !== plan.digest)
@@ -183,15 +187,20 @@ export async function fromPlan(file: string, a: Analysis): Promise<string[]> {
 }
 
 export async function savePatch(file: string, a: Analysis, items: Finding[]): Promise<void> {
-  const path = destination(file, a)
   await fresh(a)
   const ids = items.map((f) => f.id)
   const { changes } = selection(a, ids, items)
-  const files = indexOf(a.project)
+  saveChangesPatch(file, a.project, changes)
+}
+
+export function saveChangesPatch(file: string, project: Project, changes: Change[]) {
+  const path = destination(file, project)
+  const files = indexOf(project)
   let bytes = 0
   for (const change of changes) {
     const source = files.get(change.path)!
-    if (source.text === null || source.text.includes('\0') || change.after?.includes(0))
+    const png = source.ext === '.png' && source.text === null && !!change.after
+    if (!png && (source.text === null || source.text.includes('\0') || change.after?.includes(0)))
       throw new Error('Cannot export binary, oversized or non-UTF-8 content in ' + change.path)
     bytes += source.bytes
   }
@@ -200,9 +209,16 @@ export async function savePatch(file: string, a: Analysis, items: Finding[]): Pr
   // It only reads files. Generate all hunks before creating the destination.
   const parts: string[] = []
   bytes = 0
-  for (const { path, before, after } of prepare(a.project.root, changes)) {
+  for (const { path, before, after } of prepare(project.root, changes)) {
     if (process.platform !== 'win32' && before.mode !== 0o644 && before.mode !== 0o755)
       throw new Error('Git cannot preserve the permissions of ' + path)
+    if (after && files.get(path)?.text === null) {
+      const binary = imagePatch(path, before.bytes, after.bytes, before.mode)
+      bytes += Buffer.byteLength(binary)
+      if (bytes > maxPatch) throw new Error('Patch exceeds 32 MiB. Select fewer IDs.')
+      parts.push(binary)
+      continue
+    }
     const patch = structuredPatch(
       'a/' + path,
       after ? 'b/' + path : '/dev/null',

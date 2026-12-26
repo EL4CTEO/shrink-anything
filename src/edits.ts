@@ -8,13 +8,34 @@ export const indexOf = (project: Project) => new Map(project.files.map((file) =>
 /** Bind all inputs including protected consumers. A new reference invalidates a reviewed plan. */
 export function fingerprint(project: Project): string {
   const hash = createHash('sha256')
+  if (project.discoveryWarnings?.length)
+    hash.update(JSON.stringify(['discovery', ...project.discoveryWarnings]))
   for (const f of project.files) hash.update(JSON.stringify([f.path, f.hash, f.protected]))
   return hash.digest('hex')
+}
+
+function binaryReplacement(file: SourceFile, encoded: string): Buffer {
+  if (
+    file.text !== null ||
+    file.ext !== '.png' ||
+    !encoded ||
+    encoded.length > 4 * Math.ceil(Math.min(file.bytes, 8 * 1024 * 1024) / 3)
+  )
+    throw new Error('Invalid binary edit: ' + file.path)
+  const data = Buffer.from(encoded, 'base64')
+  if (
+    data.length >= file.bytes ||
+    data.toString('base64') !== encoded ||
+    data.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a'
+  )
+    throw new Error('Invalid binary replacement: ' + file.path)
+  return data
 }
 
 function width(file: SourceFile, edit: Edit) {
   if (file.protected) throw new Error('Protected path: ' + file.path)
   if ('delete' in edit) return file.bytes
+  if ('binary' in edit) return file.bytes - binaryReplacement(file, edit.binary).length
   const { text } = file
   if (
     text === null ||
@@ -65,7 +86,7 @@ export function normalize(project: Project, proposals: Proposal[]): Finding[] {
 }
 
 export function overlaps(a: Edit, b: Edit) {
-  return a.path === b.path && ('delete' in a || 'delete' in b || (a.start < b.end && b.start < a.end))
+  return a.path === b.path && (!('start' in a) || !('start' in b) || (a.start < b.end && b.start < a.end))
 }
 
 /** Stable greedy selection handles nested findings without double-counting savings. */
@@ -96,6 +117,17 @@ export function select(findings: Finding[], ids?: string[]): Finding[] {
 }
 
 export function changesFor(project: Project, findings: Finding[]): Change[] {
+  return materialize(project, findings, false)
+}
+
+/** Separate path for measured import changes. Never used by a source scan or a receipt. */
+export function bundleChanges(project: Project, findings: Finding[]): Change[] {
+  if (findings.some((f) => f.rule !== 'bundle.named-imports' || f.edits?.some((e) => !('start' in e))))
+    throw new Error('Expected only import rewrites in the measured bundle plan.')
+  return materialize(project, findings, true)
+}
+
+function materialize(project: Project, findings: Finding[], measured: boolean): Change[] {
   const files = indexOf(project)
   const paths = new Map<string, Edit[]>()
   for (const finding of findings) {
@@ -110,6 +142,11 @@ export function changesFor(project: Project, findings: Finding[]): Change[] {
   for (const [path, edits] of paths) {
     const file = files.get(path)
     if (!file) throw new Error('Unknown path: ' + path)
+    if (edits.length === 1 && 'binary' in edits[0]) {
+      if (file.protected) throw new Error('Protected path: ' + path)
+      changes.push({ path, hash: file.hash, after: binaryReplacement(file, edits[0].binary) })
+      continue
+    }
     for (const edit of edits) width(file, edit)
     if (edits.length === 1 && 'delete' in edits[0]) {
       changes.push({ path, hash: file.hash, after: null })
@@ -121,13 +158,13 @@ export function changesFor(project: Project, findings: Finding[]): Change[] {
     let offset = 0
     const chunks: string[] = []
     for (const edit of edits) {
-      if ('delete' in edit || edit.start < offset) throw new Error('Conflicting edits: ' + path)
+      if (!('start' in edit) || edit.start < offset) throw new Error('Conflicting edits: ' + path)
       chunks.push(source.slice(offset, edit.start), edit.replacement)
       offset = edit.end
     }
     chunks.push(source.slice(offset))
     const after = Buffer.from(chunks.join(''))
-    if (after.length >= file.bytes) throw new Error('Change does not shrink ' + path)
+    if (!measured && after.length >= file.bytes) throw new Error('Change does not shrink ' + path)
     changes.push({ path, hash: file.hash, after })
   }
   return changes.sort((a, b) => compare(a.path, b.path))

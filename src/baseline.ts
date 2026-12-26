@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { digest, indexOf } from './edits.js'
+import { profileKey } from './scope.js'
 import { kinds, type Analysis } from './engine.js'
 import type { Edit, Finding, Location, SourceFile } from './model.js'
 
@@ -18,7 +19,7 @@ function scope(a: Analysis) {
     .filter((file) => /(?:^|\/)\.(?:gitignore|shrinkignore)$/.test(file.path))
     .map((file) => token([file.path, file.text === null ? file.hash : lf(file.text)]))
     .sort()
-  return token([only, a.options.exclude ?? [], ignores, ...(a.options.deep ? ['deep'] : [])])
+  return token([only, a.options.exclude ?? [], ignores, ...profileKey(a.options)])
 }
 
 function read(raw: string): { scope: string; entries: string[] } {
@@ -132,6 +133,8 @@ export function tokens(a: Pick<Analysis, 'project' | 'findings'>): string[] {
   function span(edit: Edit) {
     const file = source(edit.path)
     if ('delete' in edit) return token([edit.path, 'delete', file.hash])
+    if ('binary' in edit)
+      return token([edit.path, 'binary', file.hash, digest(Buffer.from(edit.binary, 'base64'))])
     if (
       file.text === null ||
       !Number.isSafeInteger(edit.start) ||
@@ -170,7 +173,7 @@ export function compareBaseline(
   const baseline = read(raw)
   if (baseline.scope !== expected)
     throw new Error(
-      'Baseline scope mismatch. Match --deep, --only, --exclude and project ignore rules or save a new baseline.',
+      'Baseline scope mismatch. Match --deep, --only, --exclude, analysis options, entry points and project ignore rules or save a new baseline.',
     )
   const counts = new Map<string, number>()
   for (const key of baseline.entries) counts.set(key, (counts.get(key) ?? 0) + 1)
