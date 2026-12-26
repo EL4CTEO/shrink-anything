@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { lstat, readFile, readdir, realpath } from 'node:fs/promises'
-import { extname, join, parse } from 'node:path'
+import { extname, join, parse, resolve } from 'node:path'
 import ignore, { type Ignore } from 'ignore'
 import { compare, digest } from './edits.js'
 import type { Project, SourceFile } from './model.js'
@@ -209,9 +209,10 @@ export async function discover(
   options: DiscoveryOptions = {},
   ignores?: Map<string, string>,
 ): Promise<Project> {
+  const inputRoot = resolve(directory)
   const root = await realpath(directory)
   if (parse(root).root === root) throw new Error('Choose a project folder instead of the filesystem root.')
-  return discoverTree(
+  const project = await discoverTree(
     root,
     {
       async entries(base) {
@@ -233,4 +234,6 @@ export async function discover(
     options,
     ignores,
   )
+  if (inputRoot !== root) project.inputRoot = inputRoot
+  return project
 }

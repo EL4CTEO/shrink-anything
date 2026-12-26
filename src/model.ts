@@ -13,6 +13,8 @@ export interface SourceFile {
 }
 export interface Project {
   root: string
+  /** Original spelling for redirecting check arguments. Never used for writes. */
+  inputRoot?: string
   files: SourceFile[]
   /** Warnings on incomplete discovery, etc. */
   warnings: string[]

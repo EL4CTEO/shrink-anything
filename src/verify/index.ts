@@ -39,7 +39,7 @@ export async function verify(
     return inCopy(project, signal, async (cwd) => {
       const mutation = await guardInputs(cwd, project, changes, signal)
       if (changes.length) await applyEphemeral(cwd, changes)
-      const result = await runCheck(cwd, project.root, options)
+      const result = await runCheck(cwd, project.root, options, project.inputRoot)
       if (!result.ok) return result
       const path = await mutation()
       if (path !== undefined) return { ...result, ok: false, reason: 'Check changed project input: ' + path }

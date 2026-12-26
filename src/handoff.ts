@@ -1,4 +1,4 @@
-import { constants, lstatSync, type BigIntStats } from 'node:fs'
+import { constants, lstatSync, realpathSync, type BigIntStats } from 'node:fs'
 import { lstat, open, realpath } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
@@ -15,7 +15,9 @@ const maxPatch = 32 * 1024 * 1024
 const token = (value: unknown) => digest(JSON.stringify(value))
 
 function handoffPath(file: string) {
-  const path = resolve(file)
+  // Windows may give the process an 8.3 working directory. Normalize only the
+  // inherited cwd. Explicit parent links still have to pass checkDirectory.
+  const path = isAbsolute(file) ? resolve(file) : resolve(realpathSync.native('.'), file)
   validatePaths([{ path: basename(path) }])
   checkDirectory(dirname(path))
   return path

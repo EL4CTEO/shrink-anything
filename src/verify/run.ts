@@ -7,12 +7,17 @@ import { CheckOutput } from './output.js'
 const windows = process.platform === 'win32'
 const system = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32')
 
-function command(cwd: string, original: string, argv: string[]) {
+function command(cwd: string, original: string, argv: string[], inputRoot?: string) {
+  // Absolute arguments can use either the original spelling (e.g. RUNNER~1)
+  // or its native real path. Remap both, including paths not yet created.
+  const roots = inputRoot ? [original, inputRoot] : [original]
   const relocate = (value: string) => {
     if (!isAbsolute(value)) return value
-    const path = relative(original, value)
-    if (path === '..' || path.startsWith('..' + sep) || isAbsolute(path)) return value
-    return join(cwd, path)
+    for (const root of roots) {
+      const path = relative(root, value)
+      if (path !== '..' && !path.startsWith('..' + sep) && !isAbsolute(path)) return join(cwd, path)
+    }
+    return value
   }
   // npm sets INIT_CWD and adds the original project's toolchain to PATH.
   // Avoid running that copy, or leaving a Git hook pointed at its original index.
@@ -84,7 +89,12 @@ function killTree(child: ChildProcess) {
   child.stderr?.destroy()
 }
 
-export async function runCheck(cwd: string, original: string, options: VerifyOptions): Promise<CheckResult> {
+export async function runCheck(
+  cwd: string,
+  original: string,
+  options: VerifyOptions,
+  inputRoot?: string,
+): Promise<CheckResult> {
   const { signal, timeoutMs } = options
   signal?.throwIfAborted()
   const started = performance.now()
@@ -92,7 +102,7 @@ export async function runCheck(cwd: string, original: string, options: VerifyOpt
   const elapsed = () => Math.round(performance.now() - started)
   let child
   try {
-    const { file, args, ...settings } = command(cwd, original, options.argv)
+    const { file, args, ...settings } = command(cwd, original, options.argv, inputRoot)
     child = spawn(file, args, {
       ...settings,
       cwd,

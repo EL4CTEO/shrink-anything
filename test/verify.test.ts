@@ -97,6 +97,37 @@ test('baseline and trials get independent copies of uncommitted inputs and insta
   expect(readFileSync(join(root, 'a.txt'), 'utf8')).toBe('alpha')
 })
 
+test('verification redirects both spellings of a project root, even for nonexistent outputs', async (context) => {
+  const root = fixture(`
+    import assert from 'node:assert/strict'
+    import { join } from 'node:path'
+    const [existing, output, other] = process.argv.slice(2)
+    assert.equal(existing, join(process.cwd(), 'a.txt'))
+    assert.equal(output, '--output=' + join(process.cwd(), 'build', 'new.txt'))
+    assert.ok(other.endsWith('alias-sibling'))
+    assert.ok(!other.startsWith(process.cwd()))
+  `)
+  const base = directory()
+  const alias = join(base, 'alias')
+  try {
+    symlinkSync(root, alias, process.platform === 'win32' ? 'junction' : 'dir')
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'EPERM') context.skip('Directory links unavailable')
+    throw error
+  }
+  const project = await discover(alias)
+  const result = await verify(project, [], {
+    ...options,
+    argv: [
+      ...options.argv,
+      join(project.root, 'a.txt'),
+      '--output=' + join(alias, 'build', 'new.txt'),
+      alias + '-sibling',
+    ],
+  })
+  expect(result.baseline.ok, result.baseline.output).toBe(true)
+})
+
 test('isolates bad cuts and never accepts incompatible edits independently', async () => {
   const root = fixture(`
     if (!fs.existsSync('b.txt') || (!fs.existsSync('a.txt') && !fs.existsSync('d.txt'))) {
